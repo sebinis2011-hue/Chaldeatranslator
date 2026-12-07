@@ -1,0 +1,130 @@
+package com.sebinis2011.chaldeatranslator.translation
+
+import com.sebinis2011.chaldeatranslator.inference.InferenceEngine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+data class TranslationInput(
+    val text: String,
+    val profile: ContentProfile = ContentProfile.DIALOGUE,
+    val context: String? = null,
+    val character: String? = null,
+    val requestReview: Boolean = false,
+    val maxTokens: Int = 1024
+)
+
+data class AssistantReview(
+    val feedback: String,
+    val completed: Boolean,
+    val error: String? = null
+)
+
+data class TranslationOutput(
+    val translation: String,
+    val validation: ValidationResult,
+    val review: AssistantReview? = null
+)
+
+/**
+ * Orchestrates translation and an optional second-pass review using the same
+ * InferenceEngine instance. The Mutex prevents concurrent use of one native
+ * model/context and guarantees that review runs only after translation.
+ *
+ * Review is advisory: it never replaces or edits the translated text.
+ */
+class TranslationPipeline(
+    private val engine: InferenceEngine,
+    private val glossary: GlossaryDocument
+) {
+    private val inferenceMutex = Mutex()
+
+    suspend fun translate(input: TranslationInput): TranslationOutput {
+        require(input.text.isNotBlank()) { "El texto original está vacío." }
+        require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
+
+        return inferenceMutex.withLock {
+            val prompt = TranslationCore.buildPrompt(
+                text = input.text,
+                glossary = glossary,
+                profile = input.profile,
+                context = input.context,
+                character = input.character
+            )
+            val translated = engine.translate(prompt, input.maxTokens).trim()
+            require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+
+            val validation = TranslationCore.validate(input.text, translated, glossary)
+            val review = if (input.requestReview) {
+                runCatching {
+                    val reviewPrompt = buildReviewPrompt(input, translated, validation)
+                    engine.translate(reviewPrompt, REVIEW_MAX_TOKENS).trim()
+                }.fold(
+                    onSuccess = { feedback ->
+                        if (feedback.isBlank()) {
+                            AssistantReview(
+                                feedback = "",
+                                completed = false,
+                                error = "La revisión no devolvió observaciones."
+                            )
+                        } else {
+                            AssistantReview(feedback = feedback, completed = true)
+                        }
+                    },
+                    onFailure = {
+                        AssistantReview(
+                            feedback = "",
+                            completed = false,
+                            error = "No se pudo completar la revisión auxiliar."
+                        )
+                    }
+                )
+            } else {
+                null
+            }
+
+            TranslationOutput(
+                translation = translated,
+                validation = validation,
+                review = review
+            )
+        }
+    }
+
+    private fun buildReviewPrompt(
+        input: TranslationInput,
+        translated: String,
+        validation: ValidationResult
+    ): String = buildString {
+        appendLine("REVISIÓN DE CALIDAD DE UNA TRADUCCIÓN DE FATE/GRAND ORDER")
+        appendLine("Actúas como revisor lingüístico auxiliar. No vuelvas a traducir.")
+        appendLine("Compara el original y la traducción buscando solo errores concretos.")
+        appendLine("Revisa fidelidad, omisiones, añadidos, voz del personaje, tono y términos Fate.")
+        appendLine("No inventes contexto ni marques preferencias estilísticas como errores.")
+        appendLine("Si no encuentras un problema demostrable, responde exactamente: SIN OBSERVACIONES.")
+        appendLine("Si encuentras problemas, enuméralos brevemente e incluye una corrección sugerida por problema.")
+        appendLine("No reescribas la traducción completa y no cambies el texto original.")
+        input.character?.takeIf { it.isNotBlank() }?.let { appendLine("Personaje: $it") }
+        input.context?.takeIf { it.isNotBlank() }?.let { appendLine("Contexto: $it") }
+        if (validation.errors.isNotEmpty()) {
+            appendLine("Alertas deterministas del validador:")
+            validation.errors.forEach { appendLine("- $it") }
+        }
+        if (validation.warnings.isNotEmpty()) {
+            appendLine("Advertencias deterministas:")
+            validation.warnings.forEach { appendLine("- $it") }
+        }
+        appendLine()
+        appendLine("<source_text>")
+        appendLine(input.text)
+        appendLine("</source_text>")
+        appendLine()
+        appendLine("<candidate_translation>")
+        appendLine(translated)
+        appendLine("</candidate_translation>")
+        append("INFORME DEL REVISOR:")
+    }
+
+    private companion object {
+        const val REVIEW_MAX_TOKENS = 160
+    }
+}
