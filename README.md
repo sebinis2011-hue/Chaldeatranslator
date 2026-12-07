@@ -4,38 +4,42 @@ Traductor literario para videojuegos y novelas visuales, con ejecución local y 
 
 ## Estado del proyecto
 
-La base incluye construcción de prompts, selección contextual de terminología Fate, validación terminológica y una API FastAPI que se comunica con un servidor llama.cpp compatible con la API de OpenAI.
+La base incluye prompts compatibles con el formato de restricciones \`instTrans\` de Index-Translate, selección contextual de terminología Fate, validación terminológica y una API FastAPI que se comunica con un servidor llama.cpp compatible con la API de OpenAI.
 
 El modo local mantiene **un único modelo de traducción: Index Translate 2B Q4_K_M**. Qwen no forma parte de la configuración. El repositorio no incluye los pesos GGUF ni aloja un modelo de IA.
 
 ## Ejecutar en Android con Termux
 
 1. Clona este repositorio dentro del almacenamiento privado de Termux.
-2. Ejecuta `bash scripts/termux-setup.sh` para instalar herramientas, compilar `llama-server` y preparar el entorno Python.
-3. Coloca `Index-Translate-2B.Q4_K_M.gguf` en `$HOME/models/`.
+2. Ejecuta \`bash scripts/termux-setup.sh\` para instalar herramientas, compilar \`llama-server\` y preparar el entorno Python.
+3. Coloca \`Index-Translate-2B.Q4_K_M.gguf\` en \`$HOME/models/\`.
 4. Inicia ambos procesos:
 
-```bash
+\`\`\`bash
 bash scripts/termux-local.sh start
-```
+\`\`\`
 
-El lanzador selecciona el modelo registrado `index_translate_2b`. Para consultar el registro: `.venv/bin/python -m core.model_registry list`. Si el archivo está en otra ubicación, define `CHALDEA_MODEL_PATH` con la ruta exacta.
+El lanzador selecciona el modelo registrado \`index_translate_2b\`. Para consultar el registro: \`.venv/bin/python -m core.model_registry list\`. Si el archivo está en otra ubicación, define \`CHALDEA_MODEL_PATH\`.
 
-El servidor y la API escuchan únicamente en `127.0.0.1`; no se exponen a la red Wi-Fi. Para detenerlos, usa `bash scripts/termux-local.sh stop`. Consulta [la guía detallada de Termux](docs/DEVELOPMENT_ENVIRONMENT.md).
+El servidor y la API escuchan únicamente en \`127.0.0.1\`; no se exponen a la red Wi-Fi. Para detenerlos, usa \`bash scripts/termux-local.sh stop\`. Consulta [la guía detallada de Termux](docs/DEVELOPMENT_ENVIRONMENT.md).
 
-La compilación se realiza en el teléfono y puede tardar, calentar el dispositivo y consumir varios GB temporales. Mantén el teléfono ventilado y cierra otras aplicaciones pesadas. El modelo no se descarga automáticamente.
+## Calidad de traducción
+
+Los prompts separan restricciones obligatorias de indicaciones de estilo y contexto. La terminología fija se envía como mapeo obligatorio; la terminología contextual se presenta como orientación. La solicitud usa temperatura \`0\` y desactiva el modo de razonamiento del modelo para traducción directa.
+
+La calidad literaria no se da por demostrada hasta probar el GGUF local con fragmentos representativos y referencias revisadas. Consulta [el protocolo de calidad](docs/TRANSLATION_QUALITY.md).
 
 ## Desarrollo y pruebas
 
 - Python recomendado: 3.12.
-- Instala las dependencias: `python -m pip install -r requirements.txt`.
-- Comprueba la sintaxis: `python -m compileall -q api core tests`.
-- Ejecuta las pruebas: `python -m unittest discover -s tests -v`.
+- Instala las dependencias: \`python -m pip install -r requirements.txt\`.
+- Comprueba la sintaxis: \`python -m compileall -q api core tests\`.
+- Ejecuta las pruebas: \`python -m unittest discover -s tests -v\`.
 - GitHub Actions valida Python 3.12 y 3.13, dependencias, scripts Bash y pruebas unitarias.
 
 ## API HTTP
 
-La API ofrece `GET /health`, `GET /health/ready` y `POST /v1/translate`. Consulta [la documentación de la API](docs/API.md).
+La API ofrece \`GET /health\`, \`GET /health/ready\` y \`POST /v1/translate\`. Consulta [la documentación de la API](docs/API.md).
 
 ## Privacidad y costes
 
