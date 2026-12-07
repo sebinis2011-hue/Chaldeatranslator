@@ -1,6 +1,6 @@
 import json
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from core.engine import EngineUnavailableError, LlamaCppServerEngine
 
@@ -38,6 +38,11 @@ class TestLlamaCppServerEngine(unittest.TestCase):
         payload = json.loads(request.data.decode("utf-8"))
         self.assertEqual(payload["model"], "test-model")
         self.assertEqual(payload["max_tokens"], 64)
+        self.assertEqual(payload["temperature"], 0)
+        self.assertEqual(
+            payload["chat_template_kwargs"],
+            {"enable_thinking": False},
+        )
 
     def test_translate_rejects_malformed_response(self):
         with patch("core.engine.urlopen", return_value=FakeResponse({"choices": []})):
