@@ -6,24 +6,24 @@ Traductor literario para videojuegos y novelas visuales, con ejecución local y 
 
 La base incluye construcción de prompts, selección contextual de terminología Fate, validación terminológica y una API FastAPI que se comunica con un servidor llama.cpp compatible con la API de OpenAI.
 
-La API y el motor de inferencia son componentes separados. El repositorio no incluye el modelo GGUF ni aloja un modelo de IA.
+El modo local mantiene **un único modelo de traducción: Index Translate 2B Q4_K_M**. Qwen no forma parte de la configuración. El repositorio no incluye los pesos GGUF ni aloja un modelo de IA.
 
 ## Ejecutar en Android con Termux
 
-El modo local permite ejecutar llama.cpp y la API en el mismo teléfono, sin Render ni un servidor de inferencia externo.
-
 1. Clona este repositorio dentro del almacenamiento privado de Termux.
 2. Ejecuta `bash scripts/termux-setup.sh` para instalar herramientas, compilar `llama-server` y preparar el entorno Python.
-3. Coloca un modelo GGUF compatible en `$HOME/models/`.
-4. Inicia ambos procesos con:
+3. Coloca `Index-Translate-2B.Q4_K_M.gguf` en `$HOME/models/`.
+4. Inicia ambos procesos:
 
 ```bash
-CHALDEA_MODEL_PATH="$HOME/models/TU_MODELO.gguf" bash scripts/termux-local.sh start
+bash scripts/termux-local.sh start
 ```
+
+El lanzador selecciona el modelo registrado `index_translate_2b`. Para consultar el registro: `.venv/bin/python -m core.model_registry list`. Si el archivo está en otra ubicación, define `CHALDEA_MODEL_PATH` con la ruta exacta.
 
 El servidor y la API escuchan únicamente en `127.0.0.1`; no se exponen a la red Wi-Fi. Para detenerlos, usa `bash scripts/termux-local.sh stop`. Consulta [la guía detallada de Termux](docs/DEVELOPMENT_ENVIRONMENT.md).
 
-La compilación se realiza en el teléfono y puede tardar, calentar el dispositivo y consumir varios GB temporales. Mantén el teléfono ventilado, conectado a corriente si es seguro y cierra otras aplicaciones pesadas. El modelo no se descarga automáticamente.
+La compilación se realiza en el teléfono y puede tardar, calentar el dispositivo y consumir varios GB temporales. Mantén el teléfono ventilado y cierra otras aplicaciones pesadas. El modelo no se descarga automáticamente.
 
 ## Desarrollo y pruebas
 
