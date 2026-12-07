@@ -35,16 +35,25 @@ Puedes consultar el registro y la ruta que resolverá el lanzador:
 Para usar otra ubicación del mismo modelo, define `CHALDEA_MODEL_PATH`. No cambia el modelo admitido:
 
 ```bash
-CHALDEA_MODEL_PATH="$HOME/Downloads/Index-Translate-2B.Q4_K_M.gguf" \
-  bash scripts/termux-local.sh start
+CHALDEA_MODEL_PATH="$HOME/Downloads/Index-Translate-2B.Q4_K_M.gguf" bash scripts/termux-local.sh start
 ```
+
+## Traducción literaria
+
+Los prompts usan el formato de restricciones `instTrans` documentado por el equipo de Index-Translate:
+
+- **Hard constraints**: fidelidad completa, ausencia de omisiones o añadidos, preservación de estructura y mapeos terminológicos obligatorios del glosario Fate.
+- **Notes**: español latinoamericano natural (es-419), registro del tipo de contenido, voz del personaje y contexto narrativo.
+- Solo se inyectan entradas del glosario cuyos términos fuente aparecen en el fragmento. Los términos contextuales se presentan como orientación, no como sustituciones ciegas.
+- La solicitud a llama.cpp usa temperatura `0` y `enable_thinking=false`, siguiendo la guía de inferencia de Index-Translate para traducción directa.
+
+Esto adapta el formato de instrucciones del modelo; no garantiza por sí solo una traducción literaria perfecta. La calidad real debe revisarse con fragmentos de prueba y referencias humanas aprobadas. Consulta [el protocolo de calidad](TRANSLATION_QUALITY.md).
 
 ## Requisitos
 
 - Termux actualizado, instalado desde una fuente oficial del proyecto.
 - Android ARM64 (aarch64).
-- Espacio libre suficiente para clonar y compilar llama.cpp, instalar dependencias y almacenar el GGUF.
-- El GGUF de Index Translate 2B en cuantización Q4_K_M.
+- Espacio libre suficiente para clonar y compilar llama.cpp, instalar dependencias y almacenar el GGUF de Q4_K_M.
 
 ## Instalación
 

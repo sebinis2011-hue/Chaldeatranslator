@@ -1,7 +1,7 @@
-"""Adaptador HTTP para un servidor llama.cpp compatible con OpenAI.
+"""HTTP adapter for a llama.cpp server using the OpenAI-compatible API.
 
-El modelo no se descarga ni se inicia desde la API. El servidor llama.cpp
-se ejecuta por separado y se configura mediante CHALDEA_LLAMACPP_URL.
+The model is not downloaded or started by the API. The llama.cpp server
+runs separately and is configured through CHALDEA_LLAMACPP_URL.
 """
 
 import json
@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 
 class EngineUnavailableError(RuntimeError):
-    """El motor de traduccion no esta configurado o no responde."""
+    """Raised when the translation engine is not configured or unavailable."""
 
 
 class LlamaCppServerEngine:
@@ -41,7 +41,14 @@ class LlamaCppServerEngine:
                     return False
                 payload = json.loads(response.read().decode("utf-8"))
                 return isinstance(payload, dict) and payload.get("status") == "ok"
-        except (HTTPError, URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError):
+        except (
+            HTTPError,
+            URLError,
+            TimeoutError,
+            OSError,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+        ):
             return False
 
     def translate(self, prompt, max_tokens=512):
@@ -56,6 +63,7 @@ class LlamaCppServerEngine:
             "temperature": 0,
             "max_tokens": max_tokens,
             "stream": False,
+            "chat_template_kwargs": {"enable_thinking": False},
         }
         request = Request(
             self.base_url + "/v1/chat/completions",
