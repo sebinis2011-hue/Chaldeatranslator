@@ -3,7 +3,8 @@ set -Eeuo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LLAMA_SERVER="${CHALDEA_LLAMA_SERVER:-$HOME/llama.cpp/build/bin/llama-server}"
-MODEL="${CHALDEA_MODEL_PATH:-$HOME/models/Index-Translate-2B.Q4_K_M.gguf}"
+MODEL_ID="${CHALDEA_MODEL_ID:-index_translate_2b}"
+MODEL_PATH_OVERRIDE="${CHALDEA_MODEL_PATH:-}"
 ENGINE_PORT="${CHALDEA_ENGINE_PORT:-8080}"
 API_PORT="${CHALDEA_API_PORT:-8000}"
 CTX_SIZE="${CHALDEA_CTX_SIZE:-2048}"
@@ -47,8 +48,16 @@ case "${1:-}" in
   start)
     command -v curl >/dev/null 2>&1 || fail "Instala curl con: pkg install curl"
     [ -x "$LLAMA_SERVER" ] || fail "No se encuentra llama-server. Ejecuta scripts/termux-setup.sh primero."
-    [ -f "$MODEL" ] || fail "No se encuentra el modelo GGUF: $MODEL. Define CHALDEA_MODEL_PATH."
     [ -x "$UVICORN" ] || fail "No existe el entorno Python. Ejecuta scripts/termux-setup.sh primero."
+
+    MODEL_ARGS=(resolve --id "$MODEL_ID")
+    if [ -n "$MODEL_PATH_OVERRIDE" ]; then
+      MODEL_ARGS+=(--path-override "$MODEL_PATH_OVERRIDE")
+    fi
+    MODEL="$("$VENV/bin/python" -m core.model_registry "${MODEL_ARGS[@]}")" \
+      || fail "No se pudo resolver el modelo '$MODEL_ID'."
+    [ -f "$MODEL" ] || fail "No se encuentra $MODEL_ID en $MODEL. Coloca el GGUF recomendado en ~/models/ o define CHALDEA_MODEL_PATH."
+
     mkdir -p "$STATE_DIR" "$CONFIG_DIR" "$LOG_DIR"
     chmod 700 "$CONFIG_DIR" "$STATE_DIR" "$LOG_DIR"
     umask 077
@@ -60,12 +69,13 @@ case "${1:-}" in
     CHALDEA_API_KEY="$(cat "$API_KEY_FILE")"
     export CHALDEA_LLAMACPP_URL="http://127.0.0.1:$ENGINE_PORT"
     export CHALDEA_ENGINE_TIMEOUT="${CHALDEA_ENGINE_TIMEOUT:-180}"
+    export CHALDEA_MODEL_NAME="Index Translate 2B"
 
     if is_running "$ENGINE_PID"; then
       echo "llama-server ya está iniciado."
     else
       rm -f "$ENGINE_PID"
-      echo "Iniciando llama.cpp (contexto=$CTX_SIZE, hilos=$THREADS)..."
+      echo "Iniciando Index Translate 2B (contexto=$CTX_SIZE, hilos=$THREADS)..."
       nohup "$LLAMA_SERVER" -m "$MODEL" \
         --host 127.0.0.1 --port "$ENGINE_PORT" \
         --ctx-size "$CTX_SIZE" --threads "$THREADS" --parallel 1 \
@@ -95,7 +105,7 @@ case "${1:-}" in
       echo "Iniciando API local..."
       (
         cd "$PROJECT_ROOT"
-        export CHALDEA_API_KEY CHALDEA_LLAMACPP_URL CHALDEA_ENGINE_TIMEOUT
+        export CHALDEA_API_KEY CHALDEA_LLAMACPP_URL CHALDEA_ENGINE_TIMEOUT CHALDEA_MODEL_NAME
         nohup "$UVICORN" api.main:app --host 127.0.0.1 --port "$API_PORT" --workers 1 \
           >"$LOG_DIR/api.log" 2>&1 &
         echo $! > "$API_PID"
@@ -118,6 +128,7 @@ case "${1:-}" in
 
     echo
     echo "ChaldeaTranslator está listo SOLO en este teléfono."
+    echo "Modelo: Index Translate 2B (Q4_K_M)"
     echo "API: http://127.0.0.1:$API_PORT"
     echo "Documentación: http://127.0.0.1:$API_PORT/docs"
     echo "Clave local guardada en: $API_KEY_FILE"
@@ -130,7 +141,7 @@ case "${1:-}" in
     ;;
   status)
     if is_running "$ENGINE_PID"; then
-      echo "llama-server: proceso activo"
+      echo "llama-server: proceso activo (Index Translate 2B)"
     else
       echo "llama-server: detenido"
     fi
