@@ -170,10 +170,11 @@ def _build_glossary_constraints(glossary, source_text=None):
         term_id = term.get("id") or source_label
 
         if mode in ("fixed", "preserve") and preserve_fixed:
-            hard_constraints.append(
-                f"Terminology mapping: {source_label} -> {target}. "
-                f"Keep the target spelling exactly as written."
-            )
+            for source_term in sources:
+                hard_constraints.append(
+                    f"Terminology mapping: {source_term} -> {target}. "
+                    "Keep the target spelling exactly as written."
+                )
         elif mode == "contextual" and respect_context:
             soft_notes.append(
                 f"Context-sensitive term ({term_id}): {source_label}. "
