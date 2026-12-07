@@ -4,44 +4,75 @@
 
 El modo local ejecuta dos procesos dentro de Termux:
 
-1. `llama-server` carga el modelo GGUF y ofrece la API compatible con OpenAI en `127.0.0.1:8080`.
+1. `llama-server` carga **Index Translate 2B Q4_K_M**, el único modelo registrado y recomendado para este proyecto.
 2. FastAPI conecta con ese motor y expone ChaldeaTranslator en `127.0.0.1:8000`.
 
-Todo permanece en el teléfono. Los puertos están vinculados a loopback, no a `0.0.0.0`, por lo que no se publica el servicio a otros dispositivos de la red.
+Todo permanece en el teléfono. Los puertos están vinculados a loopback, no se publican a otros dispositivos de la red.
 
-### Requisitos
+## Modelo admitido
+
+| Identificador | Modelo | Archivo GGUF |
+|---|---|---|
+| `index_translate_2b` | Index Translate 2B | `Index-Translate-2B.Q4_K_M.gguf` |
+
+Se conserva un solo modelo para evitar duplicar descargas, consumo de almacenamiento y configuraciones que no han sido validadas en este proyecto. Qwen no forma parte del registro ni se selecciona como alternativa.
+
+El repositorio no incluye los pesos GGUF ni los descarga automáticamente. Usa una copia legítima del modelo y comprueba su licencia y procedencia antes de descargarla.
+
+La ruta predeterminada es:
+
+```bash
+$HOME/models/Index-Translate-2B.Q4_K_M.gguf
+```
+
+Puedes consultar el registro y la ruta que resolverá el lanzador:
+
+```bash
+.venv/bin/python -m core.model_registry list
+.venv/bin/python -m core.model_registry resolve
+```
+
+Para usar otra ubicación del mismo modelo, define `CHALDEA_MODEL_PATH`. No cambia el modelo admitido:
+
+```bash
+CHALDEA_MODEL_PATH="$HOME/Downloads/Index-Translate-2B.Q4_K_M.gguf" \
+  bash scripts/termux-local.sh start
+```
+
+## Requisitos
 
 - Termux actualizado, instalado desde una fuente oficial del proyecto.
 - Android ARM64 (aarch64).
-- Espacio libre suficiente para clonar y compilar llama.cpp, instalar dependencias y almacenar el GGUF. La compilación puede necesitar varios GB temporales.
-- Un modelo GGUF compatible con llama.cpp. El repositorio no lo descarga ni incluye sus pesos.
+- Espacio libre suficiente para clonar y compilar llama.cpp, instalar dependencias y almacenar el GGUF.
+- El GGUF de Index Translate 2B en cuantización Q4_K_M.
 
-### Instalación
-
-Desde el directorio donde clonaste este repositorio:
+## Instalación
 
 ```bash
 bash scripts/termux-setup.sh
 ```
 
-El script instala Clang, CMake, Git, Python, curl y `libandroid-spawn`; clona llama.cpp si aún no existe; compila el objetivo `llama-server` con OpenMP desactivado y prepara un entorno virtual Python. No instala servicios remotos ni descarga un modelo.
+El script instala Clang, CMake, Git, Python, curl y `libandroid-spawn`; clona llama.cpp si aún no existe; compila `llama-server` y prepara un entorno virtual Python. No instala servicios remotos ni descarga pesos del modelo.
 
-### Modelo e inicio
+## Inicio y configuración
 
-Guarda el GGUF en el directorio privado de Termux, por ejemplo `$HOME/models/`. Después:
+Con el GGUF en `$HOME/models/`:
 
 ```bash
-CHALDEA_MODEL_PATH="$HOME/models/TU_MODELO.gguf" bash scripts/termux-local.sh start
+bash scripts/termux-local.sh start
 ```
 
-El nombre `TU_MODELO.gguf` es un marcador: reemplázalo por el nombre real del archivo. Puedes ajustar el consumo de memoria con variables de entorno:
+El identificador predeterminado es `index_translate_2b`. Si se define un identificador desconocido (por ejemplo, uno retirado), el lanzador se detiene con un error claro en lugar de cambiar silenciosamente de modelo.
 
-- `CHALDEA_CTX_SIZE=2048` (predeterminado; bajar a 1024 si falta memoria).
-- `CHALDEA_THREADS=4` (predeterminado; ajustable).
-- `CHALDEA_BUILD_JOBS=2` (hilos de compilación; usa 1 si el teléfono se queda sin memoria).
-- `CHALDEA_MODEL_PATH` para la ruta exacta del modelo.
+Variables de entorno:
 
-### Control y diagnóstico
+- `CHALDEA_MODEL_ID=index_translate_2b`: identificador del modelo registrado.
+- `CHALDEA_MODEL_PATH`: ubicación alternativa del mismo GGUF.
+- `CHALDEA_CTX_SIZE=2048`: contexto predeterminado; baja a 1024 si falta memoria.
+- `CHALDEA_THREADS=4`: hilos de CPU.
+- `CHALDEA_BUILD_JOBS=2`: hilos de compilación.
+
+## Control y diagnóstico
 
 ```bash
 bash scripts/termux-local.sh status
@@ -51,16 +82,11 @@ bash scripts/termux-local.sh stop
 
 La clave de la API se genera localmente y se guarda con permisos privados en `$HOME/.config/chaldeatranslator/api.key`. No la publiques ni la subas a Git. Los registros quedan en `$HOME/.local/share/chaldeatranslator/logs/`.
 
-La API y llama.cpp se enlazan a `127.0.0.1` exclusivamente. No cambies el host a `0.0.0.0` para usarlo desde Internet; eso requiere autenticación, TLS, controles de acceso y una revisión de seguridad adicional.
+La API y llama.cpp se enlazan a `127.0.0.1` exclusivamente. No cambies el host a `0.0.0.0` para usarlo desde Internet sin una revisión de seguridad adicional.
 
-### Límites reales
+## Límites reales
 
-- El modelo se ejecuta en CPU por defecto; no se promete aceleración GPU en Termux.
-- La velocidad depende del modelo, cuantización, temperatura y memoria disponible.
+- El lanzador usa CPU por defecto; no promete aceleración GPU en Termux.
+- La velocidad depende del teléfono, la cuantización, el contexto y la memoria disponible.
 - Android puede detener procesos en segundo plano por batería o memoria. Mantén Termux abierto mientras traduces.
-- Una compilación local no garantiza que cualquier GGUF funcione. Revisa la licencia, formato y requisitos del modelo antes de descargarlo.
 - OCR contextual y memoria persistente todavía no forman parte del modo local.
-
-## Entorno remoto opcional
-
-GitHub Codespaces permite editar y ejecutar pruebas, pero no es necesario para la inferencia local. Su disponibilidad depende de la cuota gratuita de la cuenta. No habilites facturación ni agregues un método de pago para este proyecto.
