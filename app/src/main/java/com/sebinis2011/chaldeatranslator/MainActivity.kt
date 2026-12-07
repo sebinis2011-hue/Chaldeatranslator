@@ -3,19 +3,72 @@ package com.sebinis2011.chaldeatranslator
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DarkColorScheme
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.sebinis2011.chaldeatranslator.translation.ContentProfile
+
+private val ChaldeaNavy = Color(0xFF0B1020)
+private val ChaldeaPanel = Color(0xFF151E32)
+private val ChaldeaPanelRaised = Color(0xFF1C2942)
+private val ChaldeaGold = Color(0xFFE6BC70)
+private val ChaldeaMint = Color(0xFF78D8C8)
+private val ChaldeaMuted = Color(0xFF9AAAC2)
+private val ChaldeaLine = Color(0xFF2A3A55)
+
+private val ChaldeaColors: DarkColorScheme = darkColorScheme(
+    primary = ChaldeaGold,
+    onPrimary = ChaldeaNavy,
+    secondary = ChaldeaMint,
+    onSecondary = ChaldeaNavy,
+    background = ChaldeaNavy,
+    onBackground = Color(0xFFF3F5FA),
+    surface = ChaldeaPanel,
+    onSurface = Color(0xFFF3F5FA),
+    surfaceVariant = ChaldeaPanelRaised,
+    onSurfaceVariant = ChaldeaMuted,
+    outline = ChaldeaLine
+)
+
+private enum class AppSection(val label: String, val glyph: String) {
+    TRANSLATE("Traducir", "T"),
+    LIBRARY("Biblioteca", "B"),
+    SETTINGS("Ajustes", "A")
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,40 +79,282 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ChaldeaApp() {
-    var source by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("Motor IA todavía no integrado.") }
+    var section by remember { mutableStateOf(AppSection.TRANSLATE) }
 
-    MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
+    MaterialTheme(colorScheme = ChaldeaColors) {
+        Scaffold(
+            containerColor = ChaldeaNavy,
+            bottomBar = {
+                NavigationBar(containerColor = ChaldeaPanel) {
+                    AppSection.entries.forEach { item ->
+                        NavigationBarItem(
+                            selected = section == item,
+                            onClick = { section = item },
+                            icon = { Text(item.glyph, fontWeight = FontWeight.Bold) },
+                            label = { Text(item.label) }
+                        )
+                    }
+                }
+            }
+        ) { padding ->
+            when (section) {
+                AppSection.TRANSLATE -> TranslationDashboard(
+                    modifier = Modifier.padding(padding)
+                )
+                AppSection.LIBRARY -> LibraryScreen(
+                    modifier = Modifier.padding(padding)
+                )
+                AppSection.SETTINGS -> SettingsScreen(
+                    modifier = Modifier.padding(padding)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TranslationDashboard(modifier: Modifier = Modifier) {
+    var sourceText by remember { mutableStateOf("") }
+    var selectedProfile by remember { mutableStateOf(ContentProfile.DIALOGUE) }
+    var status by remember { mutableStateOf("El motor local todavía no está conectado.") }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        HeaderBlock()
+        RuntimeCard()
+        SectionHeading("Nueva traducción", "FGO · Novelas visuales · Texto narrativo")
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(22.dp)
+        ) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
-                Text("ChaldeaTranslator", style = MaterialTheme.typography.headlineMedium)
-                Text("Aplicación Android nativa · versión de desarrollo")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LanguagePill("EN", "Origen")
+                    Text("→", color = ChaldeaGold, modifier = Modifier.padding(top = 8.dp))
+                    LanguagePill("ES-419", "Destino")
+                }
+                Text(
+                    "Texto original",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ChaldeaMuted
+                )
                 OutlinedTextField(
-                    value = source,
-                    onValueChange = { source = it },
+                    value = sourceText,
+                    onValueChange = { sourceText = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Texto original") },
-                    minLines = 5
+                    placeholder = { Text("Pega aquí el diálogo o fragmento de FGO…") },
+                    minLines = 5,
+                    maxLines = 9,
+                    shape = RoundedCornerShape(14.dp)
+                )
+                Text(
+                    "Perfil narrativo",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ChaldeaMuted
+                )
+                ProfileRow(
+                    profiles = listOf(ContentProfile.DIALOGUE, ContentProfile.NARRATION),
+                    selected = selectedProfile,
+                    onSelect = { selectedProfile = it }
+                )
+                ProfileRow(
+                    profiles = listOf(ContentProfile.THOUGHT, ContentProfile.ABILITY),
+                    selected = selectedProfile,
+                    onSelect = { selectedProfile = it }
                 )
                 Button(
                     onClick = {
-                        status = if (source.isBlank()) {
-                            "Escribe un texto antes de traducir."
+                        status = if (sourceText.isBlank()) {
+                            "Añade un texto para preparar la traducción."
                         } else {
-                            "El texto está listo. Falta integrar y cargar el modelo GGUF."
+                            "Texto recibido. La interfaz está lista; falta conectar el motor GGUF."
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Preparar traducción") }
-                Text(status, style = MaterialTheme.typography.bodyMedium)
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChaldeaGold,
+                        contentColor = ChaldeaNavy
+                    )
+                ) {
+                    Text("Preparar traducción", fontWeight = FontWeight.Bold)
+                }
+                Text(status, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        SectionHeading("Resultado", "La salida aparecerá aquí cuando el motor esté integrado")
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(22.dp)
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Text("ESPAÑOL LATINO", color = ChaldeaMint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
                 Text(
-                    "El motor actual no realiza inferencia todavía. Esta pantalla no simula una traducción.",
-                    style = MaterialTheme.typography.bodySmall
+                    "Tu traducción conservará la voz del personaje, el contexto y la terminología del glosario.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("Sin traducciones simuladas · Inferencia local pendiente", color = ChaldeaMuted, fontSize = 11.sp)
+            }
+        }
+        Text(
+            "CHALDEA TRANSLATION SYSTEM  /  BUILD EXPERIMENTAL",
+            color = ChaldeaMuted,
+            fontSize = 9.sp,
+            letterSpacing = 1.2.sp,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+    }
+}
+
+@Composable
+private fun HeaderBlock() {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("CHALDEA", color = ChaldeaGold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+            Text("TRANSLATION DIVISION", color = ChaldeaMuted, fontSize = 10.sp, letterSpacing = 1.sp)
+        }
+        Text(
+            "Traductor de campo",
+            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Text("Traducción literaria privada, directamente en tu dispositivo.", color = ChaldeaMuted)
+    }
+}
+
+@Composable
+private fun RuntimeCard() {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = ChaldeaPanelRaised),
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(15.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("MOTOR DE TRADUCCIÓN", color = ChaldeaMuted, fontSize = 10.sp, letterSpacing = 1.sp)
+                Text("Index Translate 2B", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Modelo local · GGUF", color = ChaldeaMuted, fontSize = 12.sp)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("ESTADO", color = ChaldeaMuted, fontSize = 10.sp, letterSpacing = 1.sp)
+                Text("NO CONECTADO", color = ChaldeaGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Integración pendiente", color = ChaldeaMuted, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun LanguagePill(code: String, caption: String) {
+    Column(
+        modifier = Modifier
+            .background(ChaldeaPanelRaised, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(code, color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(caption, color = ChaldeaMuted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun ProfileRow(
+    profiles: List<ContentProfile>,
+    selected: ContentProfile,
+    onSelect: (ContentProfile) -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        profiles.forEach { profile ->
+            FilterChip(
+                selected = selected == profile,
+                onClick = { onSelect(profile) },
+                label = {
+                    Text(
+                        when (profile) {
+                            ContentProfile.DIALOGUE -> "Diálogo"
+                            ContentProfile.NARRATION -> "Narración"
+                            ContentProfile.THOUGHT -> "Pensamiento"
+                            ContentProfile.ABILITY -> "Habilidad"
+                        }
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun LibraryScreen(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        SectionHeading("Biblioteca", "Historial y recursos locales")
+        Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Aún no hay traducciones guardadas", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "El historial local se añadirá después de conectar el motor y definir el almacenamiento privado.",
+                    color = ChaldeaMuted
                 )
             }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Glosario Fate", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Recurso integrado en el proyecto · edición y búsqueda pendientes.", color = ChaldeaMuted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        SectionHeading("Ajustes", "Privacidad y funcionamiento")
+        SettingsRow("Procesamiento", "Diseñado para inferencia local")
+        SettingsRow("Conexión", "No se requiere cuenta ni API de pago")
+        SettingsRow("Modelo", "Index Translate 2B · integración pendiente")
+        SettingsRow("Datos", "El historial persistente aún no está implementado")
+        Text(
+            "Esta versión no envía el texto a un servicio remoto. Las funciones de inferencia todavía no están conectadas.",
+            color = ChaldeaMuted,
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+@Composable
+private fun SettingsRow(title: String, detail: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(title, color = ChaldeaGold, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = ChaldeaMuted, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
