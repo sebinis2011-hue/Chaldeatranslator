@@ -97,7 +97,11 @@ class TestPromptGlossarySelection(unittest.TestCase):
             prompt,
         )
         self.assertIn(
-            "Terminology mapping: Command Spell, 令呪 -> Command Spell.",
+            "Terminology mapping: Command Spell -> Command Spell.",
+            prompt,
+        )
+        self.assertIn(
+            "Terminology mapping: 令呪 -> Command Spell.",
             prompt,
         )
         self.assertNotIn("Noble Phantasm", prompt)
