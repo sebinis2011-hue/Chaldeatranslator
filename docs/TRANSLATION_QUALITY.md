@@ -47,6 +47,6 @@ Anotar también cada error concreto y su corrección aprobada. Un promedio alto 
 
 ## Registro por cambio
 
-Registrar en cada experimento: commit, versión del prompt, modelo/cuanti­zación, parámetros, fragmentos usados, salidas, referencias, calificaciones y errores. Cambiar una sola variable principal por experimento para poder atribuir el resultado.
+Registrar en cada experimento: commit, versión del prompt, modelo/cuantización, parámetros, fragmentos usados, salidas, referencias, calificaciones y errores. Cambiar una sola variable principal por experimento para poder atribuir el resultado.
 
-La primera implementación de \`instTrans\` es una mejora de compatibilidad con el formato oficial de instrucciones de Index-Translate; su ganancia literaria todavía debe confirmarse ejecutando el modelo local con el conjunto de pruebas.
+La primera implementación de `instTrans` es una mejora de compatibilidad con el formato oficial de instrucciones de Index-Translate; su ganancia literaria todavía debe confirmarse ejecutando el modelo local con el conjunto de pruebas.
