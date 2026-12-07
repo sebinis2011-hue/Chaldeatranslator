@@ -54,7 +54,7 @@ case "${1:-}" in
     if [ -n "$MODEL_PATH_OVERRIDE" ]; then
       MODEL_ARGS+=(--path-override "$MODEL_PATH_OVERRIDE")
     fi
-    MODEL="$("$VENV/bin/python" -m core.model_registry "${MODEL_ARGS[@]}")" \
+    MODEL="$(cd "$PROJECT_ROOT" && "$VENV/bin/python" -m core.model_registry "${MODEL_ARGS[@]}")" \
       || fail "No se pudo resolver el modelo '$MODEL_ID'."
     [ -f "$MODEL" ] || fail "No se encuentra $MODEL_ID en $MODEL. Coloca el GGUF recomendado en ~/models/ o define CHALDEA_MODEL_PATH."
 
