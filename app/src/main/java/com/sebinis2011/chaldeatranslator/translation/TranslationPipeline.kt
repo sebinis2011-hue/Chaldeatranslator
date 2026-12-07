@@ -1,6 +1,7 @@
 package com.sebinis2011.chaldeatranslator.translation
 
 import com.sebinis2011.chaldeatranslator.inference.InferenceEngine
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -55,29 +56,27 @@ class TranslationPipeline(
 
             val validation = TranslationCore.validate(input.text, translated, glossary)
             val review = if (input.requestReview) {
-                runCatching {
+                try {
                     val reviewPrompt = buildReviewPrompt(input, translated, validation)
-                    engine.translate(reviewPrompt, REVIEW_MAX_TOKENS).trim()
-                }.fold(
-                    onSuccess = { feedback ->
-                        if (feedback.isBlank()) {
-                            AssistantReview(
-                                feedback = "",
-                                completed = false,
-                                error = "La revisión no devolvió observaciones."
-                            )
-                        } else {
-                            AssistantReview(feedback = feedback, completed = true)
-                        }
-                    },
-                    onFailure = {
+                    val feedback = engine.translate(reviewPrompt, REVIEW_MAX_TOKENS).trim()
+                    if (feedback.isBlank()) {
                         AssistantReview(
                             feedback = "",
                             completed = false,
-                            error = "No se pudo completar la revisión auxiliar."
+                            error = "La revisión no devolvió observaciones."
                         )
+                    } else {
+                        AssistantReview(feedback = feedback, completed = true)
                     }
-                )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    AssistantReview(
+                        feedback = "",
+                        completed = false,
+                        error = "No se pudo completar la revisión auxiliar."
+                    )
+                }
             } else {
                 null
             }
