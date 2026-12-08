@@ -108,9 +108,24 @@ private fun ChaldeaApp() {
                     val imported = withContext(Dispatchers.IO) {
                         val directory = File(context.filesDir, "models").apply { mkdirs() }
                         val destination = File(directory, "index-translate-2b.gguf")
-                        context.contentResolver.openInputStream(uri)?.use { input ->
-                            destination.outputStream().use { output -> input.copyTo(output) }
-                        } ?: error("Android no pudo abrir el archivo seleccionado.")
+                        val temporary = File(directory, "index-translate-2b.gguf.importing")
+                        try {
+                            val copiedBytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                                temporary.outputStream().use { output -> input.copyTo(output) }
+                            } ?: error("Android no pudo abrir el archivo seleccionado.")
+                            require(copiedBytes > 0L && temporary.length() > 0L) {
+                                "El archivo GGUF está vacío o no se pudo copiar."
+                            }
+                            // Replace the previous model only after a complete copy.
+                            if (destination.exists() && !destination.delete()) {
+                                error("No se pudo reemplazar el modelo anterior.")
+                            }
+                            if (!temporary.renameTo(destination)) {
+                                error("No se pudo finalizar la importación del modelo.")
+                            }
+                        } finally {
+                            if (temporary.exists()) temporary.delete()
+                        }
                         destination
                     }
                     modelStatus = "Cargando GGUF. En modelos grandes puede tardar varios minutos…"
