@@ -24,9 +24,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ScrollView
+import android.widget.FrameLayout
 import android.widget.TextView
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
@@ -44,12 +42,19 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Continuous, user-controlled FGO screen translator. All OCR and inference stay on-device. */
+private data class DetectedTextBlock(val text: String, val bounds: Rect)
+
+/**
+ * Continuous on-device FGO translator.
+ *
+ * Each OCR block is translated independently and rendered over its source
+ * coordinates. A small touchable bubble is kept separate from the
+ * non-touchable translation layer so the game remains fully interactive.
+ */
 class FloatingTranslatorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val ocrBusy = AtomicBoolean(false)
     private val translationBusy = AtomicBoolean(false)
-    // Small RAM-only cache: FGO repeats UI labels, battle commands and dialogue fragments.
     private val translationCache = object : LruCache<String, String>(128) {}
     private val captureEnabled = AtomicBoolean(false)
     private val latinRecognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
@@ -61,15 +66,19 @@ class FloatingTranslatorService : Service() {
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
-    private var panel: LinearLayout? = null
-    private var resultText: TextView? = null
-    private var statusText: TextView? = null
+    private var translationLayer: FrameLayout? = null
+    private var controlBubble: TextView? = null
+    private val translatedViews = mutableMapOf<Int, TextView>()
+    private var screenWidth = 0
+    private var screenHeight = 0
     private var lastFrameAt = 0L
-    private var candidateText = ""
+    private var candidateFingerprint = ""
     private var candidateCount = 0
-    @Volatile private var lastTranslatedText = ""
-    @Volatile private var pendingTranslation: String? = null
+    private var candidateBlocks: List<DetectedTextBlock> = emptyList()
+    @Volatile private var lastTranslatedFingerprint = ""
+    @Volatile private var pendingTranslation: List<DetectedTextBlock>? = null
     @Volatile private var sourceMode = SOURCE_AUTO
+    @Volatile private var overlayGeneration = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -80,10 +89,16 @@ class FloatingTranslatorService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val data = intent?.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
-        if (resultCode == 0 || data == null) { stopSelf(); return START_NOT_STICKY }
+        if (resultCode == 0 || data == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         startAsForeground()
         try {
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -91,23 +106,35 @@ class FloatingTranslatorService : Service() {
             startProjection()
             showOverlay()
             ensureModelReady()
-        } catch (_: Exception) { stopSelf() }
+        } catch (_: Exception) {
+            stopSelf()
+        }
         return START_NOT_STICKY
     }
 
     private fun startAsForeground() {
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("ChaldeaTranslator activo")
-            .setContentText("Traducción continua de pantalla · procesamiento local")
-            .setSmallIcon(android.R.drawable.ic_menu_view).setOngoing(true).build()
+            .setContentText("Traducción superpuesta · procesamiento local")
+            .setSmallIcon(android.R.drawable.ic_menu_view)
+            .setOngoing(true)
+            .build()
         if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-        } else startForeground(NOTIFICATION_ID, notification)
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
     }
 
     private fun startProjection() {
         val metrics = resources.displayMetrics
-        imageReader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 3).also { reader ->
+        screenWidth = metrics.widthPixels
+        screenHeight = metrics.heightPixels
+        imageReader = ImageReader.newInstance(screenWidth, screenHeight, PixelFormat.RGBA_8888, 3).also { reader ->
             reader.setOnImageAvailableListener({ source ->
                 var image: Image? = null
                 try {
@@ -120,22 +147,33 @@ class FloatingTranslatorService : Service() {
                         }
                     }
                 } catch (_: Exception) {
-                    // Dropped frames are non-fatal.
-                } finally { image?.close() }
+                    // A dropped frame must not stop continuous capture.
+                } finally {
+                    image?.close()
+                }
             }, worker)
         }
         projection?.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() { stopSelf() }
+            override fun onStop() {
+                stopSelf()
+            }
         }, worker)
         virtualDisplay = projection?.createVirtualDisplay(
-            "ChaldeaContinuousTranslator", metrics.widthPixels, metrics.heightPixels, metrics.densityDpi,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, imageReader?.surface, null, worker
+            "ChaldeaContinuousTranslator",
+            screenWidth,
+            screenHeight,
+            metrics.densityDpi,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            imageReader?.surface,
+            null,
+            worker
         )
     }
 
     private fun imageToBitmap(image: Image): Bitmap {
         val plane = image.planes[0]
-        val paddedWidth = image.width + (plane.rowStride - plane.pixelStride * image.width) / plane.pixelStride
+        val paddedWidth = image.width +
+            (plane.rowStride - plane.pixelStride * image.width) / plane.pixelStride
         val padded = Bitmap.createBitmap(paddedWidth, image.height, Bitmap.Config.ARGB_8888)
         plane.buffer.rewind()
         padded.copyPixelsFromBuffer(plane.buffer)
@@ -146,21 +184,19 @@ class FloatingTranslatorService : Service() {
 
     private fun runOcr(bitmap: Bitmap) {
         val input = InputImage.fromBitmap(bitmap, 0)
-        // NA/JP modes invoke only their matching recognizer. AUTO tries Latin first
-        // and falls back to Japanese only when Latin returns no useful text or
-        // already contains Japanese script. This avoids running both models per frame.
-        fun finish(text: Text?) {
+
+        fun finish(result: Text?) {
             try {
-                val recognized = extractScreenText(text).trim()
-                if (recognized.isNotBlank()) acceptOcrText(recognized)
-                else { candidateText = ""; candidateCount = 0 }
+                val blocks = extractScreenBlocks(result)
+                if (blocks.isNotEmpty()) acceptOcrBlocks(blocks)
             } catch (_: Exception) {
-                // Keep the last valid translation visible.
+                // Preserve the last completed translation if one OCR frame is invalid.
             } finally {
                 bitmap.recycle()
                 ocrBusy.set(false)
             }
         }
+
         when (sourceMode) {
             SOURCE_JP -> japaneseRecognizer.process(input)
                 .addOnCompleteListener { task -> finish(if (task.isSuccessful) task.result else null) }
@@ -174,7 +210,9 @@ class FloatingTranslatorService : Service() {
                     japaneseRecognizer.process(input).addOnCompleteListener { jpTask ->
                         finish(if (jpTask.isSuccessful) jpTask.result else latin)
                     }
-                } else finish(latin)
+                } else {
+                    finish(latin)
+                }
             }
         }
     }
@@ -182,30 +220,41 @@ class FloatingTranslatorService : Service() {
     private fun isJapaneseCharacter(char: Char): Boolean =
         char in '\u3040'..'\u30ff' || char in '\u4e00'..'\u9fff'
 
-    private fun selectOcrResult(latin: Text?, japanese: Text?): Text? {
-        val jp = japanese?.text.orEmpty()
-        val containsJapanese = jp.any { it in '\u3040'..'\u30ff' || it in '\u4e00'..'\u9fff' }
-        return when (sourceMode) {
-            SOURCE_JP -> japanese ?: latin
-            SOURCE_NA -> latin ?: japanese
-            else -> if (containsJapanese) japanese else latin ?: japanese
+    private fun extractScreenBlocks(result: Text?): List<DetectedTextBlock> {
+        if (result == null) return emptyList()
+        val bubbleRect = Rect()
+        controlBubble?.getGlobalVisibleRect(bubbleRect)
+
+        return result.textBlocks.mapNotNull { block ->
+            val value = block.text.trim()
+            val sourceBounds = block.boundingBox ?: return@mapNotNull null
+            if (value.length < MIN_BLOCK_LENGTH) return@mapNotNull null
+            if (bubbleRect.contains(sourceBounds.centerX(), sourceBounds.centerY())) return@mapNotNull null
+
+            val bounds = Rect(sourceBounds)
+            bounds.left = bounds.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0))
+            bounds.top = bounds.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0))
+            bounds.right = bounds.right.coerceIn(bounds.left + 1, screenWidth.coerceAtLeast(1))
+            bounds.bottom = bounds.bottom.coerceIn(bounds.top + 1, screenHeight.coerceAtLeast(1))
+            DetectedTextBlock(value, bounds)
+        }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
+            .take(MAX_BLOCKS_PER_FRAME)
+    }
+
+    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
+        val fingerprint = blocks.joinToString("\n") { it.text }
+        if (fingerprint == candidateFingerprint) {
+            candidateCount++
+        } else {
+            candidateFingerprint = fingerprint
+            candidateBlocks = blocks
+            candidateCount = 1
         }
-    }
 
-    private fun extractScreenText(text: Text?): String {
-        if (text == null) return ""
-        val overlayRect = Rect()
-        panel?.getGlobalVisibleRect(overlayRect)
-        return text.textBlocks.flatMap { it.lines }.filter { line ->
-            val box = line.boundingBox
-            box == null || overlayRect.isEmpty || !overlayRect.contains(box.centerX(), box.centerY())
-        }.joinToString("\n") { it.text }
-    }
-
-    private fun acceptOcrText(text: String) {
-        if (text == candidateText) candidateCount++ else { candidateText = text; candidateCount = 1 }
-        if (candidateCount >= STABLE_FRAMES && text != lastTranslatedText) {
-            pendingTranslation = text
+        if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
+            overlayGeneration++
+            clearTranslatedViews()
+            pendingTranslation = candidateBlocks.map { DetectedTextBlock(it.text, Rect(it.bounds)) }
             startPendingTranslation()
         }
     }
@@ -215,31 +264,47 @@ class FloatingTranslatorService : Service() {
         scope.launch {
             try {
                 while (true) {
-                    val text = pendingTranslation ?: break
+                    val blocks = pendingTranslation ?: break
                     pendingTranslation = null
-                    if (text == lastTranslatedText) continue
-                    statusText?.text = "Texto nuevo detectado · traduciendo…"
+                    val generation = overlayGeneration
+                    val fingerprint = blocks.joinToString("\n") { it.text }
+                    if (fingerprint == lastTranslatedFingerprint) continue
+
                     val engine = ChaldeaRuntime.engine
                     val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
                     if (!engine.runtimeInfo().modelLoaded) {
-                        check(model.isFile && model.length() > 0L) { "No se encontró el GGUF guardado. Importa el modelo en ChaldeaTranslator." }
+                        check(model.isFile && model.length() > 0L) {
+                            "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
+                        }
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
                     }
-                    val glossary = withContext(Dispatchers.IO) { GlossaryLoader.loadBundled(this@FloatingTranslatorService) }
-                    val cached = translationCache.get(text)
-                    val translated = cached ?: withContext(Dispatchers.IO) {
-                        TranslationPipeline(engine, glossary).translate(TranslationInput(text = text, maxTokens = 512)).translation
-                    }.also { translationCache.put(text, it) }
-                    lastTranslatedText = text
-                    resultText?.text = translated
-                    statusText?.text = "EN VIVO · OCR continuo · " + when (sourceMode) {
-                        SOURCE_JP -> "FGO JP"
-                        SOURCE_NA -> "FGO NA"
-                        else -> "AUTO"
+                    val glossary = withContext(Dispatchers.IO) {
+                        GlossaryLoader.loadBundled(this@FloatingTranslatorService)
+                    }
+
+                    blocks.forEachIndexed { index, block ->
+                        if (generation != overlayGeneration) return@forEachIndexed
+                        val cacheKey = sourceMode.toString() + "|" + block.text
+                        val cached = translationCache.get(cacheKey)
+                        val translated = cached ?: withContext(Dispatchers.IO) {
+                            TranslationPipeline(engine, glossary)
+                                .translate(TranslationInput(text = block.text, maxTokens = 256))
+                                .translation
+                        }.also {
+                            translationCache.put(cacheKey, it)
+                        }
+
+                        if (generation == overlayGeneration && translated.isNotBlank()) {
+                            showTranslatedBlock(index, block.bounds, translated)
+                        }
+                    }
+
+                    if (generation == overlayGeneration) {
+                        lastTranslatedFingerprint = fingerprint
                     }
                 }
-            } catch (error: Exception) {
-                statusText?.text = "Error de traducción: " + (error.message ?: "desconocido")
+            } catch (_: Exception) {
+                controlBubble?.text = "!"
             } finally {
                 translationBusy.set(false)
                 if (pendingTranslation != null) startPendingTranslation()
@@ -247,52 +312,94 @@ class FloatingTranslatorService : Service() {
         }
     }
 
+    private fun showTranslatedBlock(index: Int, sourceBounds: Rect, translated: String) {
+        val layer = translationLayer ?: return
+        val view = translatedViews.getOrPut(index) {
+            TextView(this).apply {
+                setTextColor(0xFFFFFFFF.toInt())
+                textSize = 13f
+                setPadding(dp(7), dp(4), dp(7), dp(4))
+                maxLines = MAX_TRANSLATED_LINES
+                includeFontPadding = false
+                background = GradientDrawable().apply {
+                    setColor(0xE61B2432.toInt())
+                    cornerRadius = dp(7).toFloat()
+                }
+            }.also { layer.addView(it) }
+        }
+
+        view.text = translated
+        val left = sourceBounds.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0))
+        val top = sourceBounds.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0))
+        val availableWidth = (screenWidth - left).coerceAtLeast(dp(120))
+        val width = (sourceBounds.width() + dp(72)).coerceIn(dp(150), minOf(dp(340), availableWidth))
+        val height = (sourceBounds.height() + dp(24)).coerceIn(dp(42), dp(150))
+        val params = FrameLayout.LayoutParams(width, height).apply {
+            leftMargin = left
+            topMargin = top
+        }
+        view.layoutParams = params
+    }
+
+    private fun clearTranslatedViews() {
+        translatedViews.values.forEach { translationLayer?.removeView(it) }
+        translatedViews.clear()
+    }
+
     private fun showOverlay() {
-        if (!android.provider.Settings.canDrawOverlays(this)) { stopSelf(); return }
-        val background = GradientDrawable().apply {
-            setColor(0xF0182033.toInt()); cornerRadius = 24f; setStroke(2, 0xFF78D8C8.toInt())
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            stopSelf()
+            return
         }
-        val root = LinearLayout(this)
-        root.orientation = LinearLayout.VERTICAL
-        root.background = background
-        root.setPadding(16, 12, 16, 14)
-        val header = TextView(this).apply { text = "CHALDEA · TRADUCCIÓN EN VIVO"; setTextColor(0xFF78D8C8.toInt()); textSize = 12f }
-        val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val sourceButton = Button(this)
-        sourceButton.text = "AUTO"
-        sourceButton.setOnClickListener {
-            sourceMode = when (sourceMode) { SOURCE_AUTO -> SOURCE_NA; SOURCE_NA -> SOURCE_JP; else -> SOURCE_AUTO }
-            sourceButton.setText(when (sourceMode) { SOURCE_NA -> "FGO NA"; SOURCE_JP -> "FGO JP"; else -> "AUTO" })
-            candidateText = ""; candidateCount = 0
-        }
-        val pauseButton = Button(this)
-        pauseButton.text = "Pausar"
-        pauseButton.setOnClickListener {
-            val enabled = !captureEnabled.get()
-            captureEnabled.set(enabled)
-            pauseButton.setText(if (enabled) "Pausar" else "Reanudar")
-            statusText?.text = if (enabled) "EN VIVO · buscando texto…" else "PAUSADO"
-        }
-        val closeButton = Button(this).apply { text = "×"; setOnClickListener { stopSelf() } }
-        controls.addView(sourceButton, LinearLayout.LayoutParams(0, -2, 1f))
-        controls.addView(pauseButton, LinearLayout.LayoutParams(0, -2, 1f))
-        controls.addView(closeButton, LinearLayout.LayoutParams(-2, -2))
-        val status = TextView(this).apply { text = "Cargando modelo local…"; setTextColor(0xFF78D8C8.toInt()); textSize = 11f }
-        val output = TextView(this).apply {
-            text = "La traducción aparecerá aquí cuando detecte un diálogo estable."
-            setTextColor(0xFFF3F5FA.toInt()); textSize = 14f; setPadding(0, 8, 0, 4)
-        }
-        val scroll = ScrollView(this).apply { addView(output) }
-        root.addView(header); root.addView(controls); root.addView(status)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 220))
-        val params = WindowManager.LayoutParams(
-            (resources.displayMetrics.widthPixels * 0.90f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT,
+
+        val layer = FrameLayout(this)
+        translationLayer = layer
+        val translationParams = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; y = (resources.displayMetrics.heightPixels * 0.10f).toInt() }
-        panel = root; resultText = output; statusText = status
-        windowManager.addView(root, params)
+        )
+        windowManager.addView(layer, translationParams)
+
+        val bubble = TextView(this).apply {
+            text = "CC"
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xE62A5365.toInt())
+                setStroke(dp(1), 0xFF78D8C8.toInt())
+            }
+            setOnClickListener {
+                val enabled = !captureEnabled.get()
+                captureEnabled.set(enabled)
+                text = if (enabled) "CC" else "Ⅱ"
+            }
+            setOnLongClickListener {
+                stopSelf()
+                true
+            }
+            contentDescription = "Tocar para pausar o reanudar; mantener pulsado para cerrar ChaldeaTranslator"
+        }
+        controlBubble = bubble
+        val bubbleParams = WindowManager.LayoutParams(
+            dp(BUBBLE_SIZE_DP),
+            dp(BUBBLE_SIZE_DP),
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            x = dp(12)
+            y = dp(110)
+        }
+        windowManager.addView(bubble, bubbleParams)
     }
 
     private fun ensureModelReady() {
@@ -301,25 +408,46 @@ class FloatingTranslatorService : Service() {
                 val engine = ChaldeaRuntime.engine
                 if (!engine.runtimeInfo().modelLoaded) {
                     val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
-                    check(model.isFile && model.length() > 0L) { "Importa primero el GGUF en ChaldeaTranslator." }
-                    statusText?.text = "Cargando Index Translate 2B…"
+                    check(model.isFile && model.length() > 0L) {
+                        "Importa primero el GGUF en ChaldeaTranslator."
+                    }
                     withContext(Dispatchers.IO) { engine.loadModel(model) }
                 }
                 captureEnabled.set(true)
-                statusText?.text = "EN VIVO · esperando diálogo · OCR local"
-            } catch (error: Exception) { statusText?.text = error.message ?: "No se pudo cargar el modelo." }
+                controlBubble?.text = "CC"
+            } catch (_: Exception) {
+                controlBubble?.text = "!"
+            }
         }
     }
 
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
     override fun onDestroy() {
-        captureEnabled.set(false); ocrBusy.set(false)
-        try { panel?.let { windowManager.removeView(it) } } catch (_: Exception) { }
-        panel = null; resultText = null; statusText = null
-        virtualDisplay?.release(); virtualDisplay = null
-        imageReader?.close(); imageReader = null
-        projection?.stop(); projection = null
-        latinRecognizer.close(); japaneseRecognizer.close()
-        workerThread.quitSafely(); scope.cancel()
+        captureEnabled.set(false)
+        ocrBusy.set(false)
+        clearTranslatedViews()
+        try {
+            translationLayer?.let { windowManager.removeView(it) }
+        } catch (_: Exception) {
+        }
+        try {
+            controlBubble?.let { windowManager.removeView(it) }
+        } catch (_: Exception) {
+        }
+        translationLayer = null
+        controlBubble = null
+        virtualDisplay?.release()
+        virtualDisplay = null
+        imageReader?.close()
+        imageReader = null
+        projection?.stop()
+        projection = null
+        latinRecognizer.close()
+        japaneseRecognizer.close()
+        workerThread.quitSafely()
+        scope.cancel()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
@@ -328,7 +456,11 @@ class FloatingTranslatorService : Service() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(CHANNEL_ID, "Traductor flotante", NotificationManager.IMPORTANCE_LOW)
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Traductor superpuesto",
+                NotificationManager.IMPORTANCE_LOW
+            )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
@@ -344,5 +476,9 @@ class FloatingTranslatorService : Service() {
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
+        private const val MIN_BLOCK_LENGTH = 2
+        private const val MAX_BLOCKS_PER_FRAME = 8
+        private const val MAX_TRANSLATED_LINES = 5
+        private const val BUBBLE_SIZE_DP = 42
     }
 }
