@@ -252,7 +252,10 @@ class FloatingTranslatorService : Service() {
         val background = GradientDrawable().apply {
             setColor(0xF0182033.toInt()); cornerRadius = 24f; setStroke(2, 0xFF78D8C8.toInt())
         }
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = background; setPadding(16, 12, 16, 14) }
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.background = background
+        root.setPadding(16, 12, 16, 14)
         val header = TextView(this).apply { text = "CHALDEA · TRADUCCIÓN EN VIVO"; setTextColor(0xFF78D8C8.toInt()); textSize = 12f }
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val sourceButton = Button(this)
