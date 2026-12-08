@@ -1,6 +1,10 @@
 package com.sebinis2011.chaldeatranslator
 
 import android.os.Bundle
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import android.provider.Settings
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -94,7 +98,7 @@ private fun ChaldeaApp() {
     var section by remember { mutableStateOf(AppSection.TRANSLATE) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val engine = remember { LlamaCppEngine() }
+    val engine = remember { ChaldeaRuntime.engine }
     var modelFile by remember { mutableStateOf<File?>(null) }
     var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
     var modelLoaded by remember { mutableStateOf(false) }
@@ -163,6 +167,32 @@ private fun ChaldeaApp() {
         }
     }
 
+    val screenCaptureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+        if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
+            val serviceIntent = Intent(context, FloatingTranslatorService::class.java).apply {
+                putExtra(FloatingTranslatorService.EXTRA_RESULT_CODE, result.resultCode)
+                putExtra(FloatingTranslatorService.EXTRA_RESULT_DATA, data)
+            }
+            context.startForegroundService(serviceIntent)
+        }
+    }
+
+    val startFloatingTranslator = {
+        if (!Settings.canDrawOverlays(context)) {
+            val settingsIntent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:${context.packageName}")
+            )
+            context.startActivity(settingsIntent)
+        } else {
+            val manager = context.getSystemService(MediaProjectionManager::class.java)
+            screenCaptureLauncher.launch(manager.createScreenCaptureIntent())
+        }
+    }
+
     MaterialTheme(colorScheme = ChaldeaColors) {
         Scaffold(
             containerColor = ChaldeaNavy,
@@ -187,7 +217,8 @@ private fun ChaldeaApp() {
                     modelStatus = modelStatus,
                     onChooseModel = {
                         modelPicker.launch(arrayOf("*/*"))
-                    }
+                    },
+                    onStartFloatingTranslator = { startFloatingTranslator() }
                 )
                 AppSection.LIBRARY -> LibraryScreen(
                     modifier = Modifier.padding(padding)
@@ -206,7 +237,8 @@ private fun TranslationDashboard(
     engine: LlamaCppEngine,
     modelLoaded: Boolean,
     modelStatus: String,
-    onChooseModel: () -> Unit
+    onChooseModel: () -> Unit,
+    onStartFloatingTranslator: () -> Unit
 ) {
     var sourceText by remember { mutableStateOf("") }
     var selectedProfile by remember { mutableStateOf(ContentProfile.DIALOGUE) }
@@ -230,6 +262,17 @@ private fun TranslationDashboard(
             status = if (modelLoaded) "MODELO LISTO" else "SIN MODELO",
             detail = modelStatus
         )
+        Button(
+            onClick = onStartFloatingTranslator,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ChaldeaMint,
+                contentColor = ChaldeaNavy
+            )
+        ) {
+            Text("Activar traductor flotante de pantalla", fontWeight = FontWeight.Bold)
+        }
         Button(
             onClick = onChooseModel,
             modifier = Modifier.fillMaxWidth(),
