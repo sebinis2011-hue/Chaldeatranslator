@@ -255,27 +255,25 @@ class FloatingTranslatorService : Service() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = background; setPadding(16, 12, 16, 14) }
         val header = TextView(this).apply { text = "CHALDEA · TRADUCCIÓN EN VIVO"; setTextColor(0xFF78D8C8.toInt()); textSize = 12f }
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val source = Button(this).apply {
-            text = "AUTO"
-            setOnClickListener {
-                sourceMode = when (sourceMode) { SOURCE_AUTO -> SOURCE_NA; SOURCE_NA -> SOURCE_JP; else -> SOURCE_AUTO }
-                source.text = when (sourceMode) { SOURCE_NA -> "FGO NA"; SOURCE_JP -> "FGO JP"; else -> "AUTO" }
-                candidateText = ""; candidateCount = 0
-            }
+        val sourceButton = Button(this)
+        sourceButton.text = "AUTO"
+        sourceButton.setOnClickListener {
+            sourceMode = when (sourceMode) { SOURCE_AUTO -> SOURCE_NA; SOURCE_NA -> SOURCE_JP; else -> SOURCE_AUTO }
+            sourceButton.setText(when (sourceMode) { SOURCE_NA -> "FGO NA"; SOURCE_JP -> "FGO JP"; else -> "AUTO" })
+            candidateText = ""; candidateCount = 0
         }
-        val pause = Button(this).apply {
-            text = "Pausar"
-            setOnClickListener {
-                val enabled = !captureEnabled.get()
-                captureEnabled.set(enabled)
-                text = if (enabled) "Pausar" else "Reanudar"
-                statusText?.text = if (enabled) "EN VIVO · buscando texto…" else "PAUSADO"
-            }
+        val pauseButton = Button(this)
+        pauseButton.text = "Pausar"
+        pauseButton.setOnClickListener {
+            val enabled = !captureEnabled.get()
+            captureEnabled.set(enabled)
+            pauseButton.setText(if (enabled) "Pausar" else "Reanudar")
+            statusText?.text = if (enabled) "EN VIVO · buscando texto…" else "PAUSADO"
         }
-        val close = Button(this).apply { text = "×"; setOnClickListener { stopSelf() } }
-        controls.addView(source, LinearLayout.LayoutParams(0, -2, 1f))
-        controls.addView(pause, LinearLayout.LayoutParams(0, -2, 1f))
-        controls.addView(close, LinearLayout.LayoutParams(-2, -2))
+        val closeButton = Button(this).apply { text = "×"; setOnClickListener { stopSelf() } }
+        controls.addView(sourceButton, LinearLayout.LayoutParams(0, -2, 1f))
+        controls.addView(pauseButton, LinearLayout.LayoutParams(0, -2, 1f))
+        controls.addView(closeButton, LinearLayout.LayoutParams(-2, -2))
         val status = TextView(this).apply { text = "Cargando modelo local…"; setTextColor(0xFF78D8C8.toInt()); textSize = 11f }
         val output = TextView(this).apply {
             text = "La traducción aparecerá aquí cuando detecte un diálogo estable."
