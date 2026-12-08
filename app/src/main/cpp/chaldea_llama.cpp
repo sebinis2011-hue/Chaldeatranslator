@@ -33,24 +33,38 @@ std::string jstring_to_string(JNIEnv * env, jstring value) {
     return result;
 }
 
-bool decode_tokens(const std::vector<llama_token> & tokens) {
-    if (tokens.empty() || !g_context) return false;
-    llama_batch batch = llama_batch_init(static_cast<int32_t>(tokens.size()), 0, 1);
-    if (!batch.token || !batch.pos || !batch.n_seq_id || !batch.seq_id || !batch.logits) {
+int decode_tokens(const std::vector<llama_token> & tokens) {
+    if (tokens.empty() || !g_context) return -1;
+
+    // llama_decode cannot accept more than ctx_params.n_batch tokens per call.
+    // Long translation prompts must be prefilled in bounded chunks.
+    constexpr int32_t kDecodeBatch = 256;
+    const int32_t total = static_cast<int32_t>(tokens.size());
+    for (int32_t offset = 0; offset < total; offset += kDecodeBatch) {
+        const int32_t count = std::min(kDecodeBatch, total - offset);
+        llama_batch batch = llama_batch_init(count, 0, 1);
+        if (!batch.token || !batch.pos || !batch.n_seq_id || !batch.seq_id || !batch.logits) {
+            llama_batch_free(batch);
+            return -1;
+        }
+        for (int32_t i = 0; i < count; ++i) {
+            const int32_t position = offset + i;
+            batch.token[i] = tokens[static_cast<size_t>(position)];
+            batch.pos[i] = position;
+            batch.n_seq_id[i] = 1;
+            batch.seq_id[i][0] = 0;
+            batch.logits[i] = (position == total - 1);
+        }
+        batch.n_tokens = count;
+        const int result = llama_decode(g_context, batch);
         llama_batch_free(batch);
-        return false;
+        if (result != 0) {
+            LOGE("llama_decode prompt prefill failed: ret=%d offset=%d count=%d total=%d",
+                 result, offset, count, total);
+            return result;
+        }
     }
-    for (int32_t i = 0; i < static_cast<int32_t>(tokens.size()); ++i) {
-        batch.token[i] = tokens[i];
-        batch.pos[i] = i;
-        batch.n_seq_id[i] = 1;
-        batch.seq_id[i][0] = 0;
-        batch.logits[i] = (i == static_cast<int32_t>(tokens.size()) - 1);
-    }
-    batch.n_tokens = static_cast<int32_t>(tokens.size());
-    const int result = llama_decode(g_context, batch);
-    llama_batch_free(batch);
-    return result == 0;
+    return 0;
 }
 
 std::string apply_chat_template(const std::string & prompt) {
@@ -160,8 +174,11 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
     }
     tokens.resize(static_cast<size_t>(token_count));
     llama_memory_clear(llama_get_memory(g_context), true);
-    if (!decode_tokens(tokens)) {
-        throw_java(env, "llama.cpp falló al procesar el prompt.");
+    const int decode_result = decode_tokens(tokens);
+    if (decode_result != 0) {
+        const std::string error = "llama.cpp falló al procesar el prompt (llama_decode=" +
+                                  std::to_string(decode_result) + ").";
+        throw_java(env, error.c_str());
         return nullptr;
     }
 
