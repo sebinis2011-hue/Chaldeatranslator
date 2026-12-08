@@ -294,7 +294,7 @@ private fun TranslationDashboard(
                                         )
                                     )
                                     translation = result.translation
-                                    reviewFeedback = result.review?.feedback.orEmpty()
+                                    reviewFeedback = result.review?.let { if (it.completed) it.feedback else (it.error ?: "La revisión no pudo completarse.") }.orEmpty()
                                     status = if (result.validation.valid) {
                                         "Traducción completada · Validación terminológica correcta."
                                     } else {
@@ -474,10 +474,10 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         SectionHeading("Ajustes", "Privacidad y funcionamiento")
         SettingsRow("Procesamiento", "Diseñado para inferencia local")
         SettingsRow("Conexión", "No se requiere cuenta ni API de pago")
-        SettingsRow("Modelo", "Index Translate 2B · integración pendiente")
+        SettingsRow("Modelo", "Index Translate 2B · GGUF local mediante llama.cpp")
         SettingsRow("Datos", "El historial persistente aún no está implementado")
         Text(
-            "Esta versión no envía el texto a un servicio remoto. Las funciones de inferencia todavía no están conectadas.",
+            "El texto se procesa localmente con el GGUF cargado. La compatibilidad del modelo y el rendimiento deben validarse en el dispositivo.",
             color = ChaldeaMuted,
             style = MaterialTheme.typography.bodySmall
         )
