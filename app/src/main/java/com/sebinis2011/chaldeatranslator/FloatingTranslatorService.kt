@@ -245,6 +245,7 @@ class FloatingTranslatorService : Service() {
         val fingerprint = blocks.joinToString("\n") { it.text }
         if (fingerprint == candidateFingerprint) {
             candidateCount++
+            candidateBlocks = blocks
         } else {
             candidateFingerprint = fingerprint
             candidateBlocks = blocks
@@ -331,9 +332,12 @@ class FloatingTranslatorService : Service() {
         view.text = translated
         val left = sourceBounds.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0))
         val top = sourceBounds.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0))
-        val availableWidth = (screenWidth - left).coerceAtLeast(dp(120))
-        val width = (sourceBounds.width() + dp(72)).coerceIn(dp(150), minOf(dp(340), availableWidth))
-        val height = (sourceBounds.height() + dp(24)).coerceIn(dp(42), dp(150))
+        val maxWidth = minOf(dp(340), (screenWidth - left).coerceAtLeast(1))
+        val minWidth = minOf(dp(150), maxWidth)
+        val width = (sourceBounds.width() + dp(72)).coerceIn(minWidth, maxWidth)
+        val maxHeight = minOf(dp(150), (screenHeight - top).coerceAtLeast(1))
+        val minHeight = minOf(dp(42), maxHeight)
+        val height = (sourceBounds.height() + dp(24)).coerceIn(minHeight, maxHeight)
         val params = FrameLayout.LayoutParams(width, height).apply {
             leftMargin = left
             topMargin = top
