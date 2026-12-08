@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.util.LruCache
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -48,6 +49,8 @@ class FloatingTranslatorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val ocrBusy = AtomicBoolean(false)
     private val translationBusy = AtomicBoolean(false)
+    // Small RAM-only cache: FGO repeats UI labels, battle commands and dialogue fragments.
+    private val translationCache = object : LruCache<String, String>(128) {}
     private val captureEnabled = AtomicBoolean(false)
     private val latinRecognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     private val japaneseRecognizer by lazy { TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build()) }
@@ -143,15 +146,13 @@ class FloatingTranslatorService : Service() {
 
     private fun runOcr(bitmap: Bitmap) {
         val input = InputImage.fromBitmap(bitmap, 0)
-        val latinTask = latinRecognizer.process(input)
-        val japaneseTask = japaneseRecognizer.process(input)
-        com.google.android.gms.tasks.Tasks.whenAllComplete(latinTask, japaneseTask).addOnCompleteListener {
+        // NA/JP modes invoke only their matching recognizer. AUTO tries Latin first
+        // and falls back to Japanese only when Latin returns no useful text or
+        // already contains Japanese script. This avoids running both models per frame.
+        fun finish(text: Text?) {
             try {
-                val latin = if (latinTask.isSuccessful) latinTask.result else null
-                val japanese = if (japaneseTask.isSuccessful) japaneseTask.result else null
-                val selected = selectOcrResult(latin, japanese)
-                val text = extractScreenText(selected).trim()
-                if (text.isNotBlank()) acceptOcrText(text)
+                val recognized = extractScreenText(text).trim()
+                if (recognized.isNotBlank()) acceptOcrText(recognized)
                 else { candidateText = ""; candidateCount = 0 }
             } catch (_: Exception) {
                 // Keep the last valid translation visible.
@@ -160,7 +161,26 @@ class FloatingTranslatorService : Service() {
                 ocrBusy.set(false)
             }
         }
+        when (sourceMode) {
+            SOURCE_JP -> japaneseRecognizer.process(input)
+                .addOnCompleteListener { task -> finish(if (task.isSuccessful) task.result else null) }
+            SOURCE_NA -> latinRecognizer.process(input)
+                .addOnCompleteListener { task -> finish(if (task.isSuccessful) task.result else null) }
+            else -> latinRecognizer.process(input).addOnCompleteListener { latinTask ->
+                val latin = if (latinTask.isSuccessful) latinTask.result else null
+                val latinText = latin?.text.orEmpty()
+                val needsJapanese = latinText.isBlank() || latinText.any(::isJapaneseCharacter)
+                if (needsJapanese) {
+                    japaneseRecognizer.process(input).addOnCompleteListener { jpTask ->
+                        finish(if (jpTask.isSuccessful) jpTask.result else latin)
+                    }
+                } else finish(latin)
+            }
+        }
     }
+
+    private fun isJapaneseCharacter(char: Char): Boolean =
+        char in '\\u3040'..'\\u30ff' || char in '\\u4e00'..'\\u9fff'
 
     private fun selectOcrResult(latin: Text?, japanese: Text?): Text? {
         val jp = japanese?.text.orEmpty()
@@ -206,11 +226,12 @@ class FloatingTranslatorService : Service() {
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
                     }
                     val glossary = withContext(Dispatchers.IO) { GlossaryLoader.loadBundled(this@FloatingTranslatorService) }
-                    val output = withContext(Dispatchers.IO) {
-                        TranslationPipeline(engine, glossary).translate(TranslationInput(text = text, maxTokens = 512))
-                    }
+                    val cached = translationCache.get(text)
+                    val translated = cached ?: withContext(Dispatchers.IO) {
+                        TranslationPipeline(engine, glossary).translate(TranslationInput(text = text, maxTokens = 512)).translation
+                    }.also { translationCache.put(text, it) }
                     lastTranslatedText = text
-                    resultText?.text = output.translation
+                    resultText?.text = translated
                     statusText?.text = "EN VIVO · OCR continuo · " + when (sourceMode) {
                         SOURCE_JP -> "FGO JP"
                         SOURCE_NA -> "FGO NA"
