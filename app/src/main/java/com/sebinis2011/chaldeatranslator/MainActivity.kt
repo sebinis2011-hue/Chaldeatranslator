@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Switch
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,8 +96,27 @@ private fun ChaldeaApp() {
     val scope = rememberCoroutineScope()
     val engine = remember { LlamaCppEngine() }
     var modelFile by remember { mutableStateOf<File?>(null) }
-    var modelStatus by remember { mutableStateOf("Selecciona el archivo GGUF de Index Translate 2B.") }
+    var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
     var modelLoaded by remember { mutableStateOf(false) }
+
+    // The imported GGUF lives in app-private storage. Restore it after process death.
+    LaunchedEffect(Unit) {
+        val savedModel = File(context.filesDir, "models/index-translate-2b.gguf")
+        if (savedModel.isFile && savedModel.length() > 0L) {
+            modelStatus = "Modelo guardado encontrado · cargando…"
+            try {
+                withContext(Dispatchers.IO) { engine.loadModel(savedModel) }
+                modelFile = savedModel
+                modelLoaded = true
+                modelStatus = "Modelo guardado · cargado automáticamente."
+            } catch (error: Exception) {
+                modelLoaded = false
+                modelStatus = error.message ?: "El modelo guardado no se pudo cargar."
+            }
+        } else {
+            modelStatus = "Selecciona el archivo GGUF de Index Translate 2B."
+        }
+    }
 
     val modelPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -129,10 +149,12 @@ private fun ChaldeaApp() {
                         destination
                     }
                     modelStatus = "Cargando GGUF. En modelos grandes puede tardar varios minutos…"
-                    engine.loadModel(imported)
+                    withContext(Dispatchers.IO) { engine.loadModel(imported) }
                     modelFile = imported
                     modelLoaded = true
-                    modelStatus = "Modelo cargado · inferencia local lista."
+                    context.getSharedPreferences("chaldea_model", android.content.Context.MODE_PRIVATE)
+                        .edit().putString("model_path", imported.absolutePath).apply()
+                    modelStatus = "Modelo guardado · se cargará automáticamente al abrir la aplicación."
                 } catch (error: Exception) {
                     modelLoaded = false
                     modelStatus = error.message ?: "No se pudo cargar el modelo."
