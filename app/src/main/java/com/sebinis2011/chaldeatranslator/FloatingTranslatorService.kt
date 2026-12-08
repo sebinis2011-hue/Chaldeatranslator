@@ -180,7 +180,7 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun isJapaneseCharacter(char: Char): Boolean =
-        char in '\\u3040'..'\\u30ff' || char in '\\u4e00'..'\\u9fff'
+        char in '\u3040'..'\u30ff' || char in '\u4e00'..'\u9fff'
 
     private fun selectOcrResult(latin: Text?, japanese: Text?): Text? {
         val jp = japanese?.text.orEmpty()
@@ -259,7 +259,7 @@ class FloatingTranslatorService : Service() {
             text = "AUTO"
             setOnClickListener {
                 sourceMode = when (sourceMode) { SOURCE_AUTO -> SOURCE_NA; SOURCE_NA -> SOURCE_JP; else -> SOURCE_AUTO }
-                text = when (sourceMode) { SOURCE_NA -> "FGO NA"; SOURCE_JP -> "FGO JP"; else -> "AUTO" }
+                source.text = when (sourceMode) { SOURCE_NA -> "FGO NA"; SOURCE_JP -> "FGO JP"; else -> "AUTO" }
                 candidateText = ""; candidateCount = 0
             }
         }
