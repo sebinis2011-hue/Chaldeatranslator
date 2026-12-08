@@ -182,15 +182,27 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         return nullptr;
     }
 
+    // Keep generation inside the configured context window. The old code
+    // bounded the prompt but could still request more output tokens than fit.
+    const int32_t context_remaining = g_context_size - token_count - 1;
+    if (context_remaining <= 0) {
+        throw_java(env, "No queda espacio en el contexto para generar la traducción.");
+        return nullptr;
+    }
+
     llama_sampler_chain_params sampler_params = llama_sampler_chain_default_params();
     llama_sampler * sampler = llama_sampler_chain_init(sampler_params);
+    if (!sampler) {
+        throw_java(env, "No se pudo crear la cadena de muestreo de llama.cpp.");
+        return nullptr;
+    }
     llama_sampler_chain_add(sampler, llama_sampler_init_top_k(20));
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.60f, 1));
-    llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.70f));
+    llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.0f));
     llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
 
     std::string output;
-    const int32_t limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);
+    const int32_t requested_limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);
+    const int32_t limit = std::min(requested_limit, context_remaining);
     std::vector<char> piece(8192);
     for (int32_t i = 0; i < limit; ++i) {
         const llama_token token = llama_sampler_sample(sampler, g_context, -1);
