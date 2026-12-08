@@ -64,6 +64,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     // Bundled Latin OCR model: available offline on first launch.
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // Bundled Japanese + Latin OCR for FGO JP; no model download required.
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
