@@ -20,8 +20,8 @@ This module adds the application-layer orchestration between the Kotlin translat
 
 ## Current integration boundary
 
-`InferenceEngine` is still an interface; this change does not claim that the llama.cpp JNI runtime is implemented or that an APK can perform inference yet. The next implementation stage must provide a real engine backed by a pinned llama.cpp Android/NDK integration, then connect the UI state to `TranslationPipeline`.
+The `InferenceEngine` boundary is implemented by `LlamaCppEngine`, backed by the JNI bridge in `app/src/main/cpp/chaldea_llama.cpp`. The Compose translation screen imports a GGUF, loads it, and invokes `TranslationPipeline`. This is code-level integration; it does not by itself prove that the APK builds or that a particular GGUF works on a physical device.
 
 ## Validation
 
-Unit tests use a fake engine to verify the number and order of inference calls, review opt-in behavior, preservation of the candidate translation, and graceful reviewer failure. They do not measure model translation quality or device performance.
+Unit tests use a fake engine to verify the number and order of inference calls, review opt-in behavior, preservation of the candidate translation, and graceful reviewer failure. They do not exercise JNI, parse a real GGUF, or measure model translation quality or device performance. The native bridge bounds prompt prefill to batches of 256 tokens and caps generated tokens to the remaining context window.
