@@ -28,7 +28,6 @@ import android.widget.TextView
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import com.sebinis2011.chaldeatranslator.inference.RuntimeInfo
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
@@ -236,6 +235,7 @@ class FloatingTranslatorService : Service() {
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val capture = Button(this).apply {
             text = "Traducir pantalla"
+            isEnabled = false
             setOnClickListener { captureCurrentScreen() }
         }
         val close = Button(this).apply {
@@ -300,10 +300,14 @@ class FloatingTranslatorService : Service() {
                     if (model.isFile && model.length() > 0L) {
                         resultText?.text = "Cargando modelo local…"
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
+                        captureButton?.isEnabled = true
                         resultText?.text = "Modelo listo. Abre FGO y toca Traducir pantalla."
                     } else {
                         resultText?.text = "Importa primero el modelo GGUF en ChaldeaTranslator."
                     }
+                } else {
+                    captureButton?.isEnabled = true
+                    resultText?.text = "Modelo listo. Abre FGO y toca Traducir pantalla."
                 }
             } catch (error: Exception) {
                 resultText?.text = error.message ?: "No se pudo cargar el modelo."
