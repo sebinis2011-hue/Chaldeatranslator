@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.util.LruCache
+import android.util.Log
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -192,6 +193,7 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun runOcr(bitmap: Bitmap) {
+        val ocrStartedAt = SystemClock.elapsedRealtime()
         val engine = paddleEngine
         if (engine == null) {
             bitmap.recycle()
@@ -204,6 +206,7 @@ class FloatingTranslatorService : Service() {
             try {
                 val result = engine.recognize(OcrInput(bitmap), OcrOptions(maxRegions = MAX_BLOCKS_PER_FRAME))
                 val blocks = extractScreenBlocks(result)
+                Log.d(TAG, "OCR ${SystemClock.elapsedRealtime() - ocrStartedAt}ms; regiones=${result.regions.size}; bloques=${blocks.size}")
                 withContext(Dispatchers.Main.immediate) {
                     if (blocks.isNotEmpty()) acceptOcrBlocks(blocks)
                 }
@@ -289,16 +292,29 @@ class FloatingTranslatorService : Service() {
                             val context = "El texto contiene segmentos OCR. Cada línea comienza con una etiqueta ASCII [[OCR_NNN]]. " +
                                 "Conserva cada etiqueta exactamente, en el mismo orden, y traduce solo el texto que sigue. " +
                                 "Devuelve una línea marcada por segmento; no combines ni elimines segmentos."
+                            val batchStartedAt = SystemClock.elapsedRealtime()
+                            // Estimate output from source length instead of granting every
+                            // short OCR block 160 tokens by default.
+                            val outputBudget = minOf(
+                                768,
+                                maxOf(96, uncached.sumOf { (_, block) -> block.text.length } * 2 + uncached.size * 24)
+                            )
                             val translatedBatch = withContext(Dispatchers.IO) {
                                 pipeline.translate(
                                     TranslationInput(
                                         text = markedSource,
                                         context = context,
-                                        maxTokens = minOf(1024, uncached.size * 160)
+                                        maxTokens = outputBudget
                                     )
                                 ).translation
                             }
-                            parseMarkedTranslations(translatedBatch)
+                            val parsed = parseMarkedTranslations(translatedBatch)
+                            Log.d(
+                                TAG,
+                                "Lote OCR: bloques=${uncached.size}; asignados=${parsed.size}; presupuesto=$outputBudget; " +
+                                    "tiempo=${SystemClock.elapsedRealtime() - batchStartedAt}ms"
+                            )
+                            parsed
                         } else {
                             emptyMap()
                         }
@@ -307,10 +323,19 @@ class FloatingTranslatorService : Service() {
                             if (generation != overlayGeneration) return@forEach
                             val cacheKey = sourceMode.toString() + "|" + block.text
                             val cached = translationCache.get(cacheKey)
-                            val translated = cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
-                                ?: withContext(Dispatchers.IO) {
-                                    pipeline.translate(TranslationInput(text = block.text, maxTokens = 256)).translation
-                                }
+                            val batchValue = batchTranslations[index]?.takeIf { it.isNotBlank() }
+                            val fallbackStartedAt = SystemClock.elapsedRealtime()
+                            val translated = cached ?: batchValue ?: withContext(Dispatchers.IO) {
+                                pipeline.translate(
+                                    TranslationInput(
+                                        text = block.text,
+                                        maxTokens = minOf(256, maxOf(64, block.text.length * 2 + 32))
+                                    )
+                                ).translation
+                            }
+                            if (cached == null && batchValue == null) {
+                                Log.d(TAG, "Fallback OCR #$index: ${SystemClock.elapsedRealtime() - fallbackStartedAt}ms; chars=${block.text.length}")
+                            }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (generation == overlayGeneration && translated.isNotBlank()) {
                                 showTranslatedBlock(index, block.bounds, translated)
@@ -528,6 +553,7 @@ class FloatingTranslatorService : Service() {
         const val ACTION_STOP = "com.sebinis2011.chaldeatranslator.STOP_FLOATING_TRANSLATOR"
         const val EXTRA_RESULT_CODE = "projection_result_code"
         const val EXTRA_RESULT_DATA = "projection_result_data"
+        private const val TAG = "ChaldeaLatency"
         private const val CHANNEL_ID = "chaldea_floating_translator"
         private const val NOTIFICATION_ID = 7312
         private const val FRAME_INTERVAL_MS = 950L
