@@ -137,11 +137,22 @@ class FloatingTranslatorService : Service() {
                 var image: Image? = null
                 try {
                     image = source.acquireLatestImage()
-                    if (image != null && captureEnabled.get()) {
+                    if (image != null && captureEnabled.get() && !translationBusy.get()) {
                         val now = SystemClock.elapsedRealtime()
                         if (now - lastFrameAt >= FRAME_INTERVAL_MS && ocrBusy.compareAndSet(false, true)) {
-                            lastFrameAt = now
-                            runOcr(imageToBitmap(image))
+                            var frameBitmap: Bitmap? = null
+                            try {
+                                val decoded = imageToBitmap(image)
+                                frameBitmap = decoded
+                                lastFrameAt = now
+                                runOcr(decoded)
+                                // Ownership moves to runOcr and its inference coroutine.
+                                frameBitmap = null
+                            } catch (error: Exception) {
+                                frameBitmap?.recycle()
+                                ocrBusy.set(false)
+                                throw error
+                            }
                         }
                     }
                 } catch (_: Exception) {
@@ -488,10 +499,14 @@ class FloatingTranslatorService : Service() {
         imageReader = null
         projection?.stop()
         projection = null
-        paddleEngine?.close()
-        paddleEngine = null
-        workerThread.quitSafely()
+        // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
+        val engineToClose = paddleEngine
+        paddleEngine = null
+        if (engineToClose != null) {
+            worker.post { runCatching { engineToClose.close() } }
+        }
+        workerThread.quitSafely()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
