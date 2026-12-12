@@ -36,6 +36,13 @@ android {
         }
     }
 
+    sourceSets.getByName("main").java.apply {
+        srcDir("../Chaldea-OCR/chaldea-ocr/src/main/kotlin")
+        srcDir("../Chaldea-OCR/chaldea-ocr-paddle/src/main/kotlin")
+        srcDir("../Chaldea-OCR/chaldea-ocr-paddle/src/main/java")
+        exclude("**/TesseractOcrEngine.kt")
+    }
+
     buildFeatures { compose = true }
     externalNativeBuild {
         cmake {
@@ -64,8 +71,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     // Bundled Latin OCR model: available offline on first launch.
     implementation("com.google.mlkit:text-recognition:16.0.1")
-    // Bundled Japanese + Latin OCR for FGO JP; no model download required.
-    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    // Chaldea-OCR PP-OCRv6-small: Japanese and Latin recognition on-device.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.21.1")
+    implementation("org.opencv:opencv:5.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")

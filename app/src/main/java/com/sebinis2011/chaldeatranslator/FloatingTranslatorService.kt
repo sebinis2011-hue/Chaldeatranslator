@@ -26,11 +26,10 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.Text
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+import dev.chaldea.ocr.OcrInput
+import dev.chaldea.ocr.OcrOptions
+import dev.chaldea.ocr.OcrResult
+import dev.chaldea.ocr.paddle.PaddleOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
@@ -57,8 +56,7 @@ class FloatingTranslatorService : Service() {
     private val translationBusy = AtomicBoolean(false)
     private val translationCache = object : LruCache<String, String>(128) {}
     private val captureEnabled = AtomicBoolean(false)
-    private val latinRecognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
-    private val japaneseRecognizer by lazy { TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build()) }
+    @Volatile private var paddleEngine: PaddleOcrEngine? = null
 
     private lateinit var windowManager: WindowManager
     private lateinit var workerThread: HandlerThread
@@ -183,62 +181,46 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun runOcr(bitmap: Bitmap) {
-        val input = InputImage.fromBitmap(bitmap, 0)
-
-        fun finish(result: Text?) {
-            try {
-                val blocks = extractScreenBlocks(result)
-                if (blocks.isNotEmpty()) acceptOcrBlocks(blocks)
-            } catch (_: Exception) {
-                // Preserve the last completed translation if one OCR frame is invalid.
-            } finally {
-                bitmap.recycle()
-                ocrBusy.set(false)
-            }
+        val engine = paddleEngine
+        if (engine == null) {
+            bitmap.recycle()
+            ocrBusy.set(false)
+            return
         }
-
-        when (sourceMode) {
-            SOURCE_JP -> japaneseRecognizer.process(input)
-                .addOnCompleteListener { task -> finish(if (task.isSuccessful) task.result else null) }
-            SOURCE_NA -> latinRecognizer.process(input)
-                .addOnCompleteListener { task -> finish(if (task.isSuccessful) task.result else null) }
-            else -> latinRecognizer.process(input).addOnCompleteListener { latinTask ->
-                val latin = if (latinTask.isSuccessful) latinTask.result else null
-                val latinText = latin?.text.orEmpty()
-                val needsJapanese = latinText.isBlank() || latinText.any(::isJapaneseCharacter)
-                if (needsJapanese) {
-                    japaneseRecognizer.process(input).addOnCompleteListener { jpTask ->
-                        finish(if (jpTask.isSuccessful) jpTask.result else latin)
-                    }
-                } else {
-                    finish(latin)
+        // PaddleOCR is synchronous: keep the capture callback free and retain the
+        // bitmap until ONNX Runtime has completed recognition.
+        scope.launch(Dispatchers.Default) {
+            try {
+                val result = engine.recognize(OcrInput(bitmap), OcrOptions(maxRegions = MAX_BLOCKS_PER_FRAME))
+                val blocks = extractScreenBlocks(result)
+                withContext(Dispatchers.Main.immediate) {
+                    if (blocks.isNotEmpty()) acceptOcrBlocks(blocks)
                 }
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main.immediate) { controlBubble?.text = "!" }
+            } finally {
+                if (!bitmap.isRecycled) bitmap.recycle()
+                ocrBusy.set(false)
             }
         }
     }
 
-    private fun isJapaneseCharacter(char: Char): Boolean =
-        char in '\u3040'..'\u30ff' || char in '\u4e00'..'\u9fff'
-
-    private fun extractScreenBlocks(result: Text?): List<DetectedTextBlock> {
-        if (result == null) return emptyList()
+    private fun extractScreenBlocks(result: OcrResult): List<DetectedTextBlock> {
         val bubbleRect = Rect()
         controlBubble?.getGlobalVisibleRect(bubbleRect)
-
-        return result.textBlocks.mapNotNull { block ->
-            val value = block.text.trim()
-            val sourceBounds = block.boundingBox ?: return@mapNotNull null
+        return result.regions.mapNotNull { region ->
+            val value = region.text.trim()
             if (value.length < MIN_BLOCK_LENGTH) return@mapNotNull null
-            if (bubbleRect.contains(sourceBounds.centerX(), sourceBounds.centerY())) return@mapNotNull null
-
-            val bounds = Rect(sourceBounds)
-            bounds.left = bounds.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0))
-            bounds.top = bounds.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0))
-            bounds.right = bounds.right.coerceIn(bounds.left + 1, screenWidth.coerceAtLeast(1))
-            bounds.bottom = bounds.bottom.coerceIn(bounds.top + 1, screenHeight.coerceAtLeast(1))
+            val source = region.bounds
+            val bounds = Rect(
+                source.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0)),
+                source.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0)),
+                source.right.coerceIn(1, screenWidth.coerceAtLeast(1)),
+                source.bottom.coerceIn(1, screenHeight.coerceAtLeast(1))
+            )
+            if (bounds.isEmpty || bubbleRect.contains(bounds.centerX(), bounds.centerY())) return@mapNotNull null
             DetectedTextBlock(value, bounds)
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
-            .take(MAX_BLOCKS_PER_FRAME)
     }
 
     private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
@@ -409,6 +391,9 @@ class FloatingTranslatorService : Service() {
     private fun ensureModelReady() {
         scope.launch {
             try {
+                paddleEngine?.close()
+                paddleEngine = PaddleOcrModelManager.createEngine(this@FloatingTranslatorService)
+
                 val engine = ChaldeaRuntime.engine
                 if (!engine.runtimeInfo().modelLoaded) {
                     val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
@@ -448,8 +433,8 @@ class FloatingTranslatorService : Service() {
         imageReader = null
         projection?.stop()
         projection = null
-        latinRecognizer.close()
-        japaneseRecognizer.close()
+        paddleEngine?.close()
+        paddleEngine = null
         workerThread.quitSafely()
         scope.cancel()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -481,7 +466,7 @@ class FloatingTranslatorService : Service() {
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
         private const val MIN_BLOCK_LENGTH = 2
-        private const val MAX_BLOCKS_PER_FRAME = 8
+        private const val MAX_BLOCKS_PER_FRAME = 64
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
     }

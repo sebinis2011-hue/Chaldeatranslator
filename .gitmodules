@@ -1,0 +1,3 @@
+[submodule "Chaldea-OCR"]
+	path = Chaldea-OCR
+	url = https://github.com/sebinis2011-hue/Chaldea-OCR.git
