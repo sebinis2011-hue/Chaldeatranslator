@@ -39,11 +39,40 @@ jobs:
         with:
           packages: ""
       - name: Install Android SDK
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.31.6" "ndk;27.2.12479018"
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.31.6" "ndk;28.2.13676358"
       - name: Run Android unit tests
         run: gradle :app:testDebugUnitTest
       - name: Assemble debug APK with llama.cpp JNI
         run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Verify 16 KB native ELF and APK alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          NDK_BIN="$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          OUT="$RUNNER_TEMP/chaldea-apk-native"
+          mkdir -p "$OUT"
+          unzip -q "$APK" 'lib/arm64-v8a/*.so' -d "$OUT"
+          shopt -s nullglob
+          LIBS=("$OUT"/lib/arm64-v8a/*.so)
+          test "${#LIBS[@]}" -gt 0
+          for LIB in "${LIBS[@]}"; do
+            echo "Checking $LIB"
+            "$NDK_BIN/llvm-readelf" -lW "$LIB" > "$RUNNER_TEMP/readelf.txt"
+            python3 - "$LIB" "$RUNNER_TEMP/readelf.txt" <<'PY'
+          import pathlib, sys
+          lib = pathlib.Path(sys.argv[1])
+          lines = pathlib.Path(sys.argv[2]).read_text().splitlines()
+          loads = [int(line.split()[-1], 16) for line in lines if line.strip().startswith("LOAD")]
+          if not loads or any(value < 16384 for value in loads):
+              print(f"UNALIGNED: {lib.name}: {loads}")
+              raise SystemExit(1)
+          print(f"ALIGNED: {lib.name}: {loads}")
+          PY
+          done
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 "$APK"
+          echo "All packaged arm64 native libraries and APK entries pass 16 KB alignment checks."
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

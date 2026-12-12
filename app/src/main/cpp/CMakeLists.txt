@@ -32,6 +32,7 @@ FetchContent_MakeAvailable(llama_cpp)
 add_library(chaldea-llama SHARED chaldea_llama.cpp)
 target_compile_features(chaldea-llama PRIVATE cxx_std_17)
 target_compile_options(chaldea-llama PRIVATE -O3 -fvisibility=hidden)
+target_link_options(chaldea-llama PRIVATE "-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384")
 target_include_directories(chaldea-llama PRIVATE
     ${llama_cpp_SOURCE_DIR}/include
     ${llama_cpp_SOURCE_DIR}/ggml/include
