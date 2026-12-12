@@ -321,7 +321,7 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun parseMarkedTranslations(output: String): Map<Int, String> {
-        val marker = Regex("""^\\s*\\[\\[OCR_(\\d{3})]]\\s*(.*)$""")
+        val marker = Regex("""^\s*\[\[OCR_(\d{3})]]\s*(.*)$""")
         val parsed = linkedMapOf<Int, String>()
         var currentId: Int? = null
         val currentText = StringBuilder()
