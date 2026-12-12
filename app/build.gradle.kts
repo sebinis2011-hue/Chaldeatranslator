@@ -36,13 +36,6 @@ android {
         }
     }
 
-    sourceSets.getByName("main").java.apply {
-        srcDir("../Chaldea-OCR/chaldea-ocr/src/main/kotlin")
-        srcDir("../Chaldea-OCR/chaldea-ocr-paddle/src/main/kotlin")
-        srcDir("../Chaldea-OCR/chaldea-ocr-paddle/src/main/java")
-        exclude("**/TesseractOcrEngine.kt")
-    }
-
     buildFeatures { compose = true }
     externalNativeBuild {
         cmake {
