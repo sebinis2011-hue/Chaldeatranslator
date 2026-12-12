@@ -265,20 +265,45 @@ class FloatingTranslatorService : Service() {
                         GlossaryLoader.loadBundled(this@FloatingTranslatorService)
                     }
 
-                    blocks.forEachIndexed { index, block ->
-                        if (generation != overlayGeneration) return@forEachIndexed
-                        val cacheKey = sourceMode.toString() + "|" + block.text
-                        val cached = translationCache.get(cacheKey)
-                        val translated = cached ?: withContext(Dispatchers.IO) {
-                            TranslationPipeline(engine, glossary)
-                                .translate(TranslationInput(text = block.text, maxTokens = 256))
-                                .translation
-                        }.also {
-                            translationCache.put(cacheKey, it)
+                    val pipeline = TranslationPipeline(engine, glossary)
+                    blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
+                        if (generation != overlayGeneration) return@forEach
+                        val uncached = batch.filter { (_, block) ->
+                            translationCache.get(sourceMode.toString() + "|" + block.text) == null
+                        }
+                        val batchTranslations = if (uncached.size > 1) {
+                            val markedSource = uncached.joinToString("\n") { (index, block) ->
+                                "[[OCR_${index.toString().padStart(3, '0')}]] ${block.text}"
+                            }
+                            val context = "El texto contiene segmentos OCR. Cada línea comienza con una etiqueta ASCII [[OCR_NNN]]. " +
+                                "Conserva cada etiqueta exactamente, en el mismo orden, y traduce solo el texto que sigue. " +
+                                "Devuelve una línea marcada por segmento; no combines ni elimines segmentos."
+                            val translatedBatch = withContext(Dispatchers.IO) {
+                                pipeline.translate(
+                                    TranslationInput(
+                                        text = markedSource,
+                                        context = context,
+                                        maxTokens = minOf(1024, uncached.size * 160)
+                                    )
+                                ).translation
+                            }
+                            parseMarkedTranslations(translatedBatch)
+                        } else {
+                            emptyMap()
                         }
 
-                        if (generation == overlayGeneration && translated.isNotBlank()) {
-                            showTranslatedBlock(index, block.bounds, translated)
+                        batch.forEach { (index, block) ->
+                            if (generation != overlayGeneration) return@forEach
+                            val cacheKey = sourceMode.toString() + "|" + block.text
+                            val cached = translationCache.get(cacheKey)
+                            val translated = cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
+                                ?: withContext(Dispatchers.IO) {
+                                    pipeline.translate(TranslationInput(text = block.text, maxTokens = 256)).translation
+                                }
+                            if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
+                            if (generation == overlayGeneration && translated.isNotBlank()) {
+                                showTranslatedBlock(index, block.bounds, translated)
+                            }
                         }
                     }
 
@@ -293,6 +318,36 @@ class FloatingTranslatorService : Service() {
                 if (pendingTranslation != null) startPendingTranslation()
             }
         }
+    }
+
+    private fun parseMarkedTranslations(output: String): Map<Int, String> {
+        val marker = Regex("""^\\s*\\[\\[OCR_(\\d{3})]]\\s*(.*)$""")
+        val parsed = linkedMapOf<Int, String>()
+        var currentId: Int? = null
+        val currentText = StringBuilder()
+
+        fun flush() {
+            val id = currentId ?: return
+            val value = currentText.toString().trim()
+            if (value.isNotBlank()) parsed[id] = value
+            currentId = null
+            currentText.setLength(0)
+        }
+
+        output.lineSequence().forEach { rawLine ->
+            val line = rawLine.trim().removePrefix("```").removeSuffix("```").trim()
+            val match = marker.matchEntire(line)
+            if (match != null) {
+                flush()
+                currentId = match.groupValues[1].toIntOrNull()
+                currentText.append(match.groupValues[2])
+            } else if (currentId != null && line.isNotBlank()) {
+                if (currentText.isNotEmpty()) currentText.append(' ')
+                currentText.append(line)
+            }
+        }
+        flush()
+        return parsed
     }
 
     private fun showTranslatedBlock(index: Int, sourceBounds: Rect, translated: String) {
@@ -467,6 +522,7 @@ class FloatingTranslatorService : Service() {
         private const val SOURCE_JP = 2
         private const val MIN_BLOCK_LENGTH = 2
         private const val MAX_BLOCKS_PER_FRAME = 64
+        private const val TRANSLATION_BATCH_SIZE = 6
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
     }
