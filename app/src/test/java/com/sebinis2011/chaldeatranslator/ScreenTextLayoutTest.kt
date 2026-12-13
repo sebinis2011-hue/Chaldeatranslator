@@ -7,7 +7,7 @@ class ScreenTextLayoutTest {
     @Test
     fun horizontalReadingOrderGroupsNearbyFragmentsOnSameLine() {
         val input = listOf(
-            FingerprintBlock("右", 180, 20, 220, 50),
+            FingerprintBlock("右", 145, 20, 185, 50),
             FingerprintBlock("左", 100, 21, 140, 49),
             FingerprintBlock("次", 100, 90, 140, 120),
         )
@@ -18,7 +18,7 @@ class ScreenTextLayoutTest {
         assertEquals("左右", result[0].text)
         assertEquals("次", result[1].text)
         assertEquals(100, result[0].left)
-        assertEquals(220, result[0].right)
+        assertEquals(185, result[0].right)
     }
 
     @Test
