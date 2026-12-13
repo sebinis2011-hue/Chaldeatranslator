@@ -38,19 +38,52 @@ object PaddleOcrModelManager {
         if (destination.isFile && sha256(destination) == expectedSha) return
         destination.parentFile?.mkdirs()
         val temporary = File(destination.parentFile, destination.name + ".download")
-        temporary.delete()
+        var offset = temporary.length()
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20000
             readTimeout = 90000
             instanceFollowRedirects = true
             requestMethod = "GET"
+            if (offset > 0L) setRequestProperty("Range", "bytes=$offset-")
         }
         try {
             connection.connect()
-            check(connection.responseCode in 200..299) { "Descarga OCR HTTP ${connection.responseCode}: ${destination.name}" }
+            val response = connection.responseCode
+            if (response == HttpURLConnection.HTTP_REQUESTED_RANGE_NOT_SATISFIABLE && offset > 0L) {
+                if (temporary.isFile && sha256(temporary) == expectedSha) {
+                    destination.delete()
+                    check(temporary.renameTo(destination)) { "No se pudo guardar ${destination.name}" }
+                    return
+                }
+                temporary.delete()
+                error("El servidor rechazó el rango y el archivo parcial no está completo: ${destination.name}")
+            }
+            check(response == HttpURLConnection.HTTP_OK || response == HttpURLConnection.HTTP_PARTIAL) {
+                "Descarga OCR HTTP $response: ${destination.name}"
+            }
+            val append = response == HttpURLConnection.HTTP_PARTIAL
+            if (append) {
+                val contentRange = connection.getHeaderField("Content-Range").orEmpty()
+                check(contentRange.startsWith("bytes $offset-")) {
+                    "Rango de descarga inesperado para ${destination.name}: $contentRange"
+                }
+            } else {
+                offset = 0L
+                temporary.delete()
+            }
             val digest = MessageDigest.getInstance("SHA-256")
+            if (append && offset > 0L) {
+                temporary.inputStream().buffered().use { input ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
+            }
             connection.inputStream.buffered().use { input ->
-                FileOutputStream(temporary).buffered().use { output ->
+                FileOutputStream(temporary, append).buffered().use { output ->
                     val buffer = ByteArray(64 * 1024)
                     while (true) {
                         val count = input.read(buffer)
@@ -61,14 +94,16 @@ object PaddleOcrModelManager {
                 }
             }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            check(actual == expectedSha) { "SHA-256 incorrecto para ${destination.name}" }
+            if (actual != expectedSha) {
+                temporary.delete()
+                error("SHA-256 incorrecto para ${destination.name}")
+            }
+            destination.delete()
             check(temporary.renameTo(destination)) { "No se pudo guardar ${destination.name}" }
         } finally {
             connection.disconnect()
-            temporary.delete()
         }
     }
-
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().buffered().use { input ->
