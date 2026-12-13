@@ -219,7 +219,7 @@ class FloatingTranslatorService : Service() {
     private fun extractScreenBlocks(result: OcrResult): List<DetectedTextBlock> {
         val bubbleRect = Rect()
         controlBubble?.getGlobalVisibleRect(bubbleRect)
-        return result.regions.mapNotNull { region ->
+        val detected = result.regions.mapNotNull { region ->
             val value = region.text.trim()
             if (value.length < MIN_BLOCK_LENGTH) return@mapNotNull null
             val source = region.bounds
@@ -230,8 +230,14 @@ class FloatingTranslatorService : Service() {
                 source.bottom.coerceIn(1, screenHeight.coerceAtLeast(1))
             )
             if (bounds.isEmpty || bubbleRect.contains(bounds.centerX(), bounds.centerY())) return@mapNotNull null
-            DetectedTextBlock(value, bounds)
-        }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
+            FingerprintBlock(value, bounds.left, bounds.top, bounds.right, bounds.bottom)
+        }
+        return orderAndGroupScreenBlocks(detected).map { block ->
+            DetectedTextBlock(
+                block.text,
+                Rect(block.left, block.top, block.right, block.bottom)
+            )
+        }
     }
 
     private fun fingerprintOf(blocks: List<DetectedTextBlock>): String =
