@@ -1,6 +1,14 @@
 name: Revyl bootstrap and upload
 
 on:
+  push:
+    branches: [test/maestro-ui-smoke]
+    paths:
+      - "app/**"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - ".github/workflows/revyl-bootstrap.yml"
   workflow_dispatch:
     inputs:
       app_name:
