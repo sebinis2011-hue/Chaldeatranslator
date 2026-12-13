@@ -49,7 +49,7 @@ object PaddleOcrModelManager {
         try {
             connection.connect()
             val response = connection.responseCode
-            if (response == HttpURLConnection.HTTP_REQUESTED_RANGE_NOT_SATISFIABLE && offset > 0L) {
+            if (response == 416 && offset > 0L) {
                 if (temporary.isFile && sha256(temporary) == expectedSha) {
                     destination.delete()
                     check(temporary.renameTo(destination)) { "No se pudo guardar ${destination.name}" }
