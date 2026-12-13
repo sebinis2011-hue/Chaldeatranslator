@@ -2,7 +2,7 @@ name: Android native app
 
 on:
   push:
-    branches: [main, "feature/android-native-app", "experiment/android-ops-console-ui", "feature/android-translation-assistant"]
+    branches: [main, "feature/android-native-app", "experiment/android-ops-console-ui", "feature/android-translation-assistant", "test/maestro-ui-smoke"]
     paths:
       - "app/**"
       - "*.gradle.kts"
