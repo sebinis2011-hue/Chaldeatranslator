@@ -32,18 +32,19 @@ Add a small, free-to-run Android UI smoke-test lane for the experimental native 
 - Current native ABI filter is only `arm64-v8a`.
 - Current Android workflow runs JVM unit tests, assembles an arm64 APK, verifies 16 KB native ELF / APK alignment, and uploads the APK.
 - Current workflow already supports `workflow_dispatch`.
-- The standard GitHub-hosted Linux runner is x86_64. An arm64-only APK cannot be assumed installable on its Android x86_64 emulator.
+- The standard GitHub-hosted Linux runner is x86_64. API 35 `google_apis` x86_64 emulator images have reported ARM64 native-code translation support, but compatibility must be verified against this app's packaged native libraries in our own workflow.
 
 ## Approaches considered
 
 1. **Maestro Cloud / hosted device service:** simple device coverage, but introduces a paid service or trial dependency. Rejected because the target is a free workflow.
-2. **Only add Maestro flows but run them on the existing arm64 APK:** does not solve the ABI mismatch on the normal x86_64 GitHub runner. Rejected unless a compatible ARM emulator runner is proven available at no cost.
-3. **Use a CI-only x86_64 debug build for the emulator, while retaining the arm64 phone APK build:** recommended. Keep the production/device artifact unchanged, build a separate x86_64 debug APK for the hosted emulator, run Maestro against it, and upload test reports/screenshots/logs. This isolates test ABI from the user's phone build.
+2. **Build a separate x86_64 APK:** possible, but requires every native dependency (llama.cpp, OpenCV and ONNX Runtime) to package and run for x86_64. It adds build complexity and can mask ABI-specific behavior. Defer unless the arm64 emulator path fails.
+3. **Test the existing arm64 APK on API 35 `google_apis` x86_64 using ARM translation:** recommended first experiment. Community reports show this can work with `arm64-v8a` APKs on API 35 Google APIs images. This is not a guarantee; the first workflow must record install/launch and native-library load diagnostics. If it fails, only then evaluate a CI-only x86_64 variant.
 
 ## Design
 
-- Add a CI-selectable ABI setting for the debug test build (default remains `arm64-v8a`; CI UI lane explicitly requests `x86_64`). Confirm all packaged native dependencies support x86_64 before enabling the emulator lane. If any dependency does not, stop and report the blocker rather than weakening native packaging checks or changing the phone APK.
-- Add a separate GitHub Actions UI smoke job that starts an x86_64 Android emulator at API 35, installs the x86_64 debug APK, installs a pinned Maestro CLI version, and runs the repository's Maestro YAML flows.
+- Add a separate GitHub Actions UI smoke job that starts an API 35 `google_apis` x86_64 emulator with KVM and ARM native-code translation, then first attempts to install the existing arm64 debug APK. Record `ro.product.cpu.abilist`, `adb install` output, app launch result and linker/native-load errors.
+- Install a pinned open-source Maestro CLI version and run the repository's Maestro YAML flows only after installation and launch pass.
+- Do not change `abiFilters` or create an x86_64 build for the first attempt. If ARM translation fails, preserve diagnostics and only then evaluate a separate x86_64 test variant, requiring all native dependencies to support it.
 - Keep the existing arm64 build, 16 KB alignment checks, and APK artifact job intact.
 - First flow should launch the app and verify only stable visible UI elements confirmed from the actual Compose screens. Add navigation/settings checks only where the current app exposes reliable labels or accessibility text.
 - Always upload Maestro output, screenshots, emulator logcat, and test APK with `if: always()` so failed runs remain diagnosable.
@@ -52,8 +53,8 @@ Add a small, free-to-run Android UI smoke-test lane for the experimental native 
 ## Acceptance criteria
 
 - Existing arm64 APK build and native alignment checks remain unchanged in behavior.
-- A separate x86_64 test APK is produced only for the emulator lane.
-- Maestro runs at least one real UI smoke flow on the emulator.
+- The existing arm64 APK installs and launches on the API 35 Google APIs x86_64 emulator through ARM translation, or the workflow records a reproducible blocker before any ABI change.
+- Maestro runs at least one real UI smoke flow on the emulator after launch succeeds.
 - A failed Maestro run still uploads diagnostic artifacts.
 - No paid cloud service, model download, or change to the Termux installation is introduced.
 - Workflow results are readable through the GitHub connector for follow-up analysis.
