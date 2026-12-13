@@ -239,7 +239,7 @@ class FloatingTranslatorService : Service() {
                 source.right.coerceIn(1, screenWidth.coerceAtLeast(1)),
                 source.bottom.coerceIn(1, screenHeight.coerceAtLeast(1))
             )
-            if (bounds.isEmpty || overlayRects.any { it.intersects(bounds) }) return@mapNotNull null
+            if (bounds.isEmpty || overlayRects.any { Rect.intersects(it, bounds) }) return@mapNotNull null
             DetectedTextBlock(value, bounds)
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
     }
