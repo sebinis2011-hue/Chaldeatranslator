@@ -137,7 +137,7 @@ class FloatingTranslatorService : Service() {
                 var image: Image? = null
                 try {
                     image = source.acquireLatestImage()
-                    if (image != null && captureEnabled.get() && !translationBusy.get()) {
+                    if (image != null && captureEnabled.get()) {
                         val now = SystemClock.elapsedRealtime()
                         if (now - lastFrameAt >= FRAME_INTERVAL_MS && ocrBusy.compareAndSet(false, true)) {
                             var frameBitmap: Bitmap? = null
@@ -217,8 +217,18 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun extractScreenBlocks(result: OcrResult): List<DetectedTextBlock> {
-        val bubbleRect = Rect()
-        controlBubble?.getGlobalVisibleRect(bubbleRect)
+        // MediaProjection may include application overlays on some Android versions.
+        // Exclude every visible Chaldea overlay rectangle, not only the control bubble.
+        val overlayRects = buildList {
+            controlBubble?.let { view ->
+                val rect = Rect()
+                if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) add(rect)
+            }
+            translatedViews.values.forEach { view ->
+                val rect = Rect()
+                if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) add(rect)
+            }
+        }
         return result.regions.mapNotNull { region ->
             val value = region.text.trim()
             if (value.length < MIN_BLOCK_LENGTH) return@mapNotNull null
@@ -229,7 +239,7 @@ class FloatingTranslatorService : Service() {
                 source.right.coerceIn(1, screenWidth.coerceAtLeast(1)),
                 source.bottom.coerceIn(1, screenHeight.coerceAtLeast(1))
             )
-            if (bounds.isEmpty || bubbleRect.contains(bounds.centerX(), bounds.centerY())) return@mapNotNull null
+            if (bounds.isEmpty || overlayRects.any { Rect.intersects(it, bounds) }) return@mapNotNull null
             DetectedTextBlock(value, bounds)
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
     }
