@@ -234,8 +234,23 @@ class FloatingTranslatorService : Service() {
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
     }
 
+    private fun fingerprintOf(blocks: List<DetectedTextBlock>): String =
+        screenBlocksFingerprint(
+            blocks.map { block ->
+                FingerprintBlock(
+                    text = block.text,
+                    left = block.bounds.left,
+                    top = block.bounds.top,
+                    right = block.bounds.right,
+                    bottom = block.bounds.bottom,
+                )
+            },
+            screenWidth,
+            screenHeight,
+        )
+
     private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
-        val fingerprint = blocks.joinToString("\n") { it.text }
+        val fingerprint = fingerprintOf(blocks)
         if (fingerprint == candidateFingerprint) {
             candidateCount++
             candidateBlocks = blocks
@@ -261,7 +276,7 @@ class FloatingTranslatorService : Service() {
                     val blocks = pendingTranslation ?: break
                     pendingTranslation = null
                     val generation = overlayGeneration
-                    val fingerprint = blocks.joinToString("\n") { it.text }
+                    val fingerprint = fingerprintOf(blocks)
                     if (fingerprint == lastTranslatedFingerprint) continue
 
                     val engine = ChaldeaRuntime.engine
