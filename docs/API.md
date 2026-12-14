@@ -47,3 +47,30 @@ Documentación interactiva: `http://127.0.0.1:8000/docs`.
 En modo local, el lanzador configura `CHALDEA_LLAMACPP_URL=http://127.0.0.1:8080` automáticamente.
 
 No expongas la API en una interfaz pública ni cambies el host a `0.0.0.0` sin implementar controles de acceso y TLS.
+
+
+## Integración con Chaldea-OCR
+
+`POST /v1/translate/ocr` recibe hasta 32 regiones OCR por solicitud y devuelve una traducción por región, conservando el `id`, la confianza y las coordenadas originales. La imagen no se transmite: PaddleOCR la procesa localmente en Android y solo se envía el texto reconocido.
+
+Ejemplo de cuerpo:
+
+```json
+{
+  "image_width": 1280,
+  "image_height": 720,
+  "engine_id": "paddleocr-android-ppocrv6",
+  "content_type": "dialogue",
+  "context": "Escena de Fate/Grand Order",
+  "regions": [
+    {
+      "id": "dialogue-1",
+      "text": "こんにちは、マスター。",
+      "bounds": {"left": 40, "top": 500, "right": 600, "bottom": 580},
+      "confidence": 0.96
+    }
+  ]
+}
+```
+
+El endpoint usa la misma clave `X-API-Key` y el mismo motor local llama.cpp que `/v1/translate`. Para evitar inferencias excesivas en el teléfono, el lote está limitado a 32 regiones y cada texto a 2.000 caracteres. Las regiones deben estar dentro de las dimensiones declaradas de la imagen.

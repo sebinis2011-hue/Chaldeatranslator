@@ -56,6 +56,67 @@ class TestTranslationAPI(unittest.TestCase):
         self.assertIn("Command Spell", self.engine.prompt)
         self.assertEqual(body["glossary"], "Chaldea Translator - Fate Glossary")
 
+
+    def test_ocr_batch_translation_preserves_region_ids_and_bounds(self):
+        response = self.client.post(
+            "/v1/translate/ocr",
+            headers={"X-API-Key": "test-secret"},
+            json={
+                "image_width": 1280,
+                "image_height": 720,
+                "engine_id": "paddleocr-android-ppocrv6",
+                "regions": [{
+                    "id": "dialogue-1",
+                    "text": "Master, use your Command Spell.",
+                    "bounds": {"left": 10, "top": 20, "right": 400, "bottom": 90},
+                    "confidence": 0.97,
+                }],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["engine_id"], "paddleocr-android-ppocrv6")
+        self.assertEqual(body["regions"][0]["id"], "dialogue-1")
+        self.assertEqual(body["regions"][0]["bounds"], {
+            "left": 10, "top": 20, "right": 400, "bottom": 90,
+        })
+        self.assertEqual(body["regions"][0]["original_text"], "Master, use your Command Spell.")
+        self.assertEqual(body["regions"][0]["translation"], "Hola, Master. Usa tu Command Spell.")
+        self.assertEqual(body["regions"][0]["confidence"], 0.97)
+
+    def test_ocr_batch_rejects_regions_outside_image(self):
+        response = self.client.post(
+            "/v1/translate/ocr",
+            headers={"X-API-Key": "test-secret"},
+            json={
+                "image_width": 100,
+                "image_height": 100,
+                "engine_id": "paddleocr",
+                "regions": [{
+                    "id": "bad",
+                    "text": "こんにちは",
+                    "bounds": {"left": 10, "top": 10, "right": 120, "bottom": 40},
+                }],
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_ocr_batch_requires_api_key(self):
+        response = self.client.post(
+            "/v1/translate/ocr",
+            json={
+                "image_width": 100,
+                "image_height": 100,
+                "engine_id": "paddleocr",
+                "regions": [{
+                    "id": "one",
+                    "text": "こんにちは",
+                    "bounds": {"left": 1, "top": 1, "right": 20, "bottom": 20},
+                }],
+            },
+        )
+        self.assertEqual(response.status_code, 401)
+
     def test_rejects_empty_text(self):
         response = self.client.post(
             "/v1/translate",
