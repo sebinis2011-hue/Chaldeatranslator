@@ -63,6 +63,88 @@ class TranslationResponse(BaseModel):
     glossary: str
 
 
+
+class OcrBounds(BaseModel):
+    left: int = Field(ge=0)
+    top: int = Field(ge=0)
+    right: int = Field(gt=0)
+    bottom: int = Field(gt=0)
+
+    @field_validator("right")
+    @classmethod
+    def right_after_left(cls, value: int, info):
+        left = info.data.get("left")
+        if left is not None and value <= left:
+            raise ValueError("right debe ser mayor que left.")
+        return value
+
+    @field_validator("bottom")
+    @classmethod
+    def bottom_after_top(cls, value: int, info):
+        top = info.data.get("top")
+        if top is not None and value <= top:
+            raise ValueError("bottom debe ser mayor que top.")
+        return value
+
+
+class OcrRegionInput(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=2000)
+    bounds: OcrBounds
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+
+    @field_validator("text")
+    @classmethod
+    def validate_region_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("El texto OCR no puede estar vacío.")
+        return value
+
+
+class OcrBatchTranslationRequest(BaseModel):
+    image_width: int = Field(gt=0, le=20000)
+    image_height: int = Field(gt=0, le=20000)
+    engine_id: str = Field(min_length=1, max_length=120)
+    regions: list[OcrRegionInput] = Field(min_length=1, max_length=32)
+    content_type: Literal["dialogue", "narration", "thought", "ability"] = "dialogue"
+    context: str | None = Field(default="Texto extraído de una captura de Fate/Grand Order.", max_length=4000)
+    character: str | None = Field(default=None, max_length=120)
+    max_tokens: int = Field(default=384, ge=1, le=1024)
+
+    @field_validator("regions")
+    @classmethod
+    def validate_regions(cls, regions: list[OcrRegionInput], info):
+        width = info.data.get("image_width")
+        height = info.data.get("image_height")
+        ids = [region.id for region in regions]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Los identificadores de región deben ser únicos.")
+        if width is not None and height is not None:
+            for region in regions:
+                if region.bounds.right > width or region.bounds.bottom > height:
+                    raise ValueError("Una región OCR queda fuera de los límites de la imagen.")
+        return regions
+
+
+class OcrTranslatedRegion(BaseModel):
+    id: str
+    original_text: str
+    translation: str
+    bounds: OcrBounds
+    confidence: float | None
+    valid: bool
+    errors: list[str]
+    warnings: list[str]
+
+
+class OcrBatchTranslationResponse(BaseModel):
+    image_width: int
+    image_height: int
+    engine_id: str
+    regions: list[OcrTranslatedRegion]
+    glossary: str
+
 def require_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")):
     expected = os.getenv("CHALDEA_API_KEY", "")
     if not expected:
@@ -149,5 +231,56 @@ def translate(
         valid=validation["valid"],
         errors=validation["errors"],
         warnings=validation["warnings"],
+        glossary=glossary["metadata"]["name"],
+    )
+
+
+@app.post(
+    "/v1/translate/ocr",
+    response_model=OcrBatchTranslationResponse,
+    dependencies=[Depends(require_api_key)],
+)
+def translate_ocr_batch(
+    payload: OcrBatchTranslationRequest,
+    engine: LlamaCppServerEngine = Depends(get_engine),
+):
+    """Traduce regiones OCR sin perder sus IDs ni sus coordenadas originales."""
+    glossary = load_fate_glossary()
+    translated_regions = []
+    for region in payload.regions:
+        prompt = build_translation_prompt(
+            region.text,
+            glossary=glossary,
+            content_type=payload.content_type,
+            context=payload.context,
+            character=payload.character,
+        )
+        try:
+            translated = engine.translate(prompt, max_tokens=payload.max_tokens)
+        except EngineUnavailableError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=str(exc),
+            ) from exc
+
+        validation = validate_translation(region.text, translated, glossary)
+        translated_regions.append(
+            OcrTranslatedRegion(
+                id=region.id,
+                original_text=region.text,
+                translation=translated,
+                bounds=region.bounds,
+                confidence=region.confidence,
+                valid=validation["valid"],
+                errors=validation["errors"],
+                warnings=validation["warnings"],
+            )
+        )
+
+    return OcrBatchTranslationResponse(
+        image_width=payload.image_width,
+        image_height=payload.image_height,
+        engine_id=payload.engine_id,
+        regions=translated_regions,
         glossary=glossary["metadata"]["name"],
     )
