@@ -4,7 +4,7 @@ Traductor literario para videojuegos y novelas visuales, con ejecución local y 
 
 ## Estado del proyecto
 
-La base incluye prompts compatibles con el formato de restricciones `instTrans` de Index-Translate, selección contextual de terminología Fate, validación terminológica y una API FastAPI que se comunica con un servidor llama.cpp compatible con la API de OpenAI.
+La API incluye `POST /v1/translate/ocr` para traducir lotes de hasta 32 regiones reconocidas por Chaldea-OCR, conservando sus identificadores y coordenadas; solo recibe texto, nunca la captura. La base incluye prompts compatibles con el formato de restricciones `instTrans` de Index-Translate, selección contextual de terminología Fate, validación terminológica y una API FastAPI que se comunica con un servidor llama.cpp compatible con la API de OpenAI.
 
 El modo local mantiene **un único modelo de traducción: Index Translate 2B Q4_K_M**. Qwen no forma parte de la configuración. El repositorio no incluye los pesos GGUF ni aloja un modelo de IA.
 
@@ -48,4 +48,4 @@ La API ofrece `GET /health`, `GET /health/ready` y `POST /v1/translate`. Consult
 - El modo Termux es local y no requiere alojamiento ni inferencia de pago.
 - No subas modelos GGUF, archivos de configuración privados, claves API ni historiales personales.
 - Codespaces es opcional; úsalo solo dentro de la cuota gratuita y sin activar facturación.
-- OCR contextual y memoria persistente siguen pendientes de implementación y validación.
+- El puente de traducción de regiones OCR ya está implementado y cubierto por pruebas de API; la captura continua, superposición flotante y validación física siguen pendientes.
