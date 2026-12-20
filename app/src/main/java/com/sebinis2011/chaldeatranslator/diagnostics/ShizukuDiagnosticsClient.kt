@@ -57,15 +57,17 @@ object ShizukuDiagnosticsClient {
             lateinit var connection: ServiceConnection
             connection = object : ServiceConnection {
                 override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                    val result = try {
-                        val remote = IChaldeaDiagnostics.Stub.asInterface(binder)
-                        remote.collectRecentLogs(300)
-                    } catch (error: Exception) {
-                        "Error consultando el servicio Shizuku: " +
-                            (error.message ?: error.javaClass.simpleName)
-                    }
-                    runCatching { Shizuku.unbindUserService(args, connection, false) }
-                    if (continuation.isActive) continuation.resume(result)
+                    Thread {
+                        val result = try {
+                            val remote = IChaldeaDiagnostics.Stub.asInterface(binder)
+                            remote.collectRecentLogs(300)
+                        } catch (error: Exception) {
+                            "Error consultando el servicio Shizuku: " +
+                                (error.message ?: error.javaClass.simpleName)
+                        }
+                        runCatching { Shizuku.unbindUserService(args, connection, false) }
+                        if (continuation.isActive) continuation.resume(result)
+                    }.start()
                 }
 
                 override fun onServiceDisconnected(name: ComponentName?) {
