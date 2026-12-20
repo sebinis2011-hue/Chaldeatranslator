@@ -729,8 +729,16 @@ class FloatingTranslatorService : Service() {
                         }
                     }
 
+                    DiagnosticLog.record(
+                        this@FloatingTranslatorService,
+                        "TRANSLATION_DONE",
+                        "El motor terminó el lote de traducción.",
+                        details = "bloques=${blocks.size}; salidas_no_vacias=${readyToRender.size}; caracteres_salida=" +
+                            readyToRender.sumOf { it.third.length } + "; elapsed=${SystemClock.elapsedRealtime() - translationStartedAt}ms"
+                    )
                     if (generation == overlayGeneration) {
                         // Commit all translated lines to the transparent layer together.
+                        val renderable = readyToRender.filter { it.second.backgroundPatch != null }
                         readyToRender.forEach { (index, block, translated) ->
                             block.backgroundPatch?.let { patch ->
                                 showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
@@ -738,7 +746,12 @@ class FloatingTranslatorService : Service() {
                         }
                         lastTranslatedFingerprint = fingerprint
                         removeStaleTranslatedViews(blocks.indices.toSet())
-                        DiagnosticLog.record(this@FloatingTranslatorService, "OVERLAY_RENDER", "Resultado procesado por el overlay.", details = "traducidos=${readyToRender.size}; bloques=${blocks.size}; elapsed=${SystemClock.elapsedRealtime() - translationStartedAt}ms")
+                        DiagnosticLog.record(
+                            this@FloatingTranslatorService,
+                            "OVERLAY_RENDER",
+                            "El overlay terminó de procesar las traducciones.",
+                            details = "salidas=${readyToRender.size}; con_parche=${renderable.size}; bloques=${blocks.size}"
+                        )
                     }
                     releaseUnrenderedPatches(blocks)
                 }
