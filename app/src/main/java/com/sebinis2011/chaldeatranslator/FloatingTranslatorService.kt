@@ -445,7 +445,9 @@ class FloatingTranslatorService : Service() {
                     val blocks = pendingTranslation ?: break
                     pendingTranslation = null
                     val generation = overlayGeneration
-                    val fingerprint = blocks.joinToString("\n") { it.text }
+                    val fingerprint = blocks.joinToString("\n") {
+                        "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
+                    }
                     if (fingerprint == lastTranslatedFingerprint) continue
 
                     val engine = ChaldeaRuntime.engine
