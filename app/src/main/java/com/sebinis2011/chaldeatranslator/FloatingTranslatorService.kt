@@ -349,13 +349,18 @@ class FloatingTranslatorService : Service() {
             val y = top + ((row + 0.5f) * height / SAMPLE_ROWS).toInt().coerceAtMost(height - 1)
             for (column in 0 until SAMPLE_COLUMNS) {
                 val x = left + ((column + 0.5f) * width / SAMPLE_COLUMNS).toInt().coerceAtMost(width - 1)
+                val sampleBounds = Rect(x - 2, y - 2, x + 3, y + 3).apply {
+                    intersect(Rect(left, top, left + width, top + height))
+                }
+                // Reject the whole 5x5 sample if any part is covered by our overlay.
+                // This avoids dozens of rectangle checks per pixel on every probe.
+                if (excludedRects.any { Rect.intersects(it, sampleBounds) }) continue
                 var luminanceSum = 0
                 var sampleCount = 0
                 for (dy in -2..2) {
                     val sampleY = (y + dy).coerceIn(top, top + height - 1)
                     for (dx in -2..2) {
                         val sampleX = (x + dx).coerceIn(left, left + width - 1)
-                        if (excludedRects.any { it.contains(sampleX, sampleY) }) continue
                         val index = base + sampleY * plane.rowStride + sampleX * plane.pixelStride
                         val red = buffer.get(index).toInt() and 0xff
                         val green = buffer.get(index + 1).toInt() and 0xff
