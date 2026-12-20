@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.BitmapDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.Image
@@ -58,6 +59,7 @@ private data class DetectedTextBlock(
     val text: String,
     val bounds: Rect,
     val backgroundColor: Int,
+    val backgroundPatch: Bitmap,
 )
 
 /**
@@ -87,6 +89,7 @@ class FloatingTranslatorService : Service() {
     private var controlBubble: TextView? = null
     private val translatedViews = mutableMapOf<Int, TextView>()
     private val translatedViewBounds = mutableMapOf<Int, Rect>()
+    private val translatedBackgrounds = mutableMapOf<Int, Bitmap>()
     @Volatile private var overlayBoundsSnapshot: List<Rect> = emptyList()
     private var screenWidth = 0
     private var screenHeight = 0
@@ -393,6 +396,10 @@ class FloatingTranslatorService : Service() {
             )
             if (bounds.isEmpty || overlayRects.any { Rect.intersects(it, bounds) }) null
             else {
+                // Include the antialiased outline and a narrow context ring.
+                val padding = (minOf(bounds.width(), bounds.height()) / 10).coerceIn(2, 6)
+                bounds.inset(-padding, -padding)
+                bounds.intersect(Rect(0, 0, frame.screenWidth, frame.screenHeight))
                 val roiBounds = Rect(
                     (bounds.left - frame.roiLeft).coerceAtLeast(0),
                     (bounds.top - frame.roiTop).coerceAtLeast(0),
@@ -403,6 +410,7 @@ class FloatingTranslatorService : Service() {
                     text = region.text,
                     bounds = bounds,
                     backgroundColor = sampleOverlayBackground(frame.bitmap, roiBounds),
+                    backgroundPatch = TextBackgroundRestorer.restore(frame.bitmap, roiBounds),
                 )
             }
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
@@ -468,7 +476,7 @@ class FloatingTranslatorService : Service() {
             // Keep the previous overlay until replacement translations arrive.
             // This avoids blanking the whole dialogue on every small scene update.
             pendingTranslation = candidateBlocks.map {
-                DetectedTextBlock(it.text, Rect(it.bounds), it.backgroundColor)
+                DetectedTextBlock(it.text, Rect(it.bounds), it.backgroundColor, it.backgroundPatch)
             }
             startPendingTranslation()
         }
@@ -539,7 +547,7 @@ class FloatingTranslatorService : Service() {
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (generation == overlayGeneration && translated.isNotBlank()) {
-                                showTranslatedBlock(index, block.bounds, translated, block.backgroundColor)
+                                showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, block.backgroundPatch)
                             }
                         }
                     }
@@ -596,6 +604,7 @@ class FloatingTranslatorService : Service() {
         sourceBounds: Rect,
         translated: String,
         backgroundColor: Int,
+        backgroundPatch: Bitmap,
     ) {
         val layer = translationLayer ?: return
         val view = translatedViews.getOrPut(index) {
@@ -623,9 +632,15 @@ class FloatingTranslatorService : Service() {
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
         view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
-        view.background = GradientDrawable().apply {
-            setColor(backgroundColor)
-            cornerRadius = 0f
+        val previousPatch = translatedBackgrounds.put(index, backgroundPatch)
+        if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
+            previousPatch.recycle()
+        }
+        // Draw the locally reconstructed game pixels beneath the Spanish text.
+        // This keeps panel gradients, borders and nearby artwork instead of
+        // replacing the whole OCR box with a flat sampled color.
+        view.background = BitmapDrawable(resources, backgroundPatch).apply {
+            isFilterBitmap = false
         }
         val params = FrameLayout.LayoutParams(width, height).apply {
             leftMargin = left
@@ -641,6 +656,7 @@ class FloatingTranslatorService : Service() {
         staleIndices.forEach { index ->
             translatedViews.remove(index)?.let { view -> translationLayer?.removeView(view) }
             translatedViewBounds.remove(index)
+            translatedBackgrounds.remove(index)?.let { if (!it.isRecycled) it.recycle() }
         }
         refreshOverlayBounds()
     }
@@ -649,6 +665,8 @@ class FloatingTranslatorService : Service() {
         translatedViews.values.forEach { translationLayer?.removeView(it) }
         translatedViews.clear()
         translatedViewBounds.clear()
+        translatedBackgrounds.values.forEach { if (!it.isRecycled) it.recycle() }
+        translatedBackgrounds.clear()
         refreshOverlayBounds()
     }
 
@@ -809,7 +827,7 @@ class FloatingTranslatorService : Service() {
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
-        private const val MIN_BLOCK_LENGTH = 2
+        private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
         private const val TRANSLATION_BATCH_SIZE = 6
         private const val MAX_TRANSLATED_LINES = 5
