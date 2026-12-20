@@ -28,20 +28,39 @@ object DialogueBlockAssembler {
         val candidates = regions.filter { it.text.isNotBlank() }
         if (candidates.isEmpty()) return emptyList()
 
-        val (vertical, horizontal) = candidates.partition(::isVerticalJapanese)
+        val (vertical, horizontal) = candidates.partition { isVerticalJapanese(it, candidates) }
         val result = mutableListOf<Block>()
         if (vertical.isNotEmpty()) result += assembleVertical(vertical)
         if (horizontal.isNotEmpty()) result += assembleHorizontal(horizontal, imageWidth)
         return result.sortedWith(compareBy({ it.region.bounds.top }, { it.region.bounds.left }))
     }
 
-    private fun isVerticalJapanese(region: TextRegion): Boolean {
+    private fun isVerticalJapanese(region: TextRegion, allRegions: List<TextRegion>): Boolean {
+        if (!containsJapanese(region.text)) return false
         val bounds = region.bounds
-        if (bounds.height < bounds.width * 1.18f) return false
-        val japaneseCount = region.text.count {
-            it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff'
+        val codePoints = region.text.codePointCount(0, region.text.length)
+        // A multi-character tall box is a clear vertical-column candidate.
+        if (codePoints >= 2 && bounds.height >= bounds.width * 1.18f) return true
+        // Paddle may return one glyph per box. Infer a vertical column only when
+        // another Japanese glyph is stacked at nearly the same x coordinate.
+        if (bounds.height < bounds.width * 0.72f) return false
+        return allRegions.any { other ->
+            if (other === region || !containsJapanese(other.text)) return@any false
+            val a = bounds
+            val b = other.bounds
+            val horizontalOverlap = max(0, min(a.right, b.right) - max(a.left, b.left))
+            val overlapRatio = horizontalOverlap.toFloat() / min(a.width, b.width).coerceAtLeast(1)
+            val xDistance = kotlin.math.abs(centerX(a) - centerX(b))
+            val yDistance = kotlin.math.abs(centerY(a) - centerY(b))
+            val aligned = overlapRatio >= 0.30f || xDistance <= max(a.width, b.width) * 0.55f
+            val stacked = yDistance >= min(a.height, b.height) * 0.45f &&
+                yDistance <= max(a.height, b.height) * 1.9f
+            aligned && stacked
         }
-        return japaneseCount >= 1 && japaneseCount >= region.text.count { it.isLetterOrDigit() } * 0.5
+    }
+
+    private fun containsJapanese(text: String): Boolean = text.any {
+        it in '\\u3040'..'\\u30ff' || it in '\\u3400'..'\\u9fff'
     }
 
     private fun assembleVertical(regions: List<TextRegion>): List<Block> {
