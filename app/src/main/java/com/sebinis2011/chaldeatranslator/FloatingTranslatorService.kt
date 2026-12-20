@@ -246,6 +246,7 @@ class FloatingTranslatorService : Service() {
                 image, roiLeft, roiTop, roiWidth, roiHeight, overlayBoundsSnapshot
             )
             if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
+                DiagnosticLog.record(this, "FRAME_GATE", "Fotograma ignorado porque no cambió lo suficiente.", details = "ROI=" + roiWidth + "x" + roiHeight)
                 ocrBusy.set(false)
                 claimedOcrSlot = false
                 return
@@ -257,6 +258,7 @@ class FloatingTranslatorService : Service() {
                 // of the next sentence. Request one clean frame instead.
                 ocrBusy.set(false)
                 claimedOcrSlot = false
+                DiagnosticLog.record(this, "CLEAN_CAPTURE", "Se solicitó un fotograma limpio para evitar realimentación del overlay.")
                 requestCleanFrameCapture()
                 return
             }
