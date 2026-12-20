@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "language": "es-419",
-    "description": "Glosario canon ampliado de Fate y Fate/Grand Order, con terminología técnica y reglas contextuales. Sin detalles argumentales ni spoilers.",
-    "total_terms": 111
+    "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye módulos de combate, progresión, objetos y tecnología de Chaldea; sin fanon ni spoilers argumentales.",
+    "total_terms": 142
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -21,7 +21,12 @@
     "organizations": "Organizaciones",
     "fgo_story": "Narrativa de Fate Grand Order",
     "game_systems": "Sistemas y objetos del juego",
-    "servant_designations": "Designaciones y rangos de Servant"
+    "servant_designations": "Designaciones y rangos de Servant",
+    "gameplay": "Combate y terminología de interfaz",
+    "progression": "Progresión del Master",
+    "servant_progression": "Progresión de Servants",
+    "game_items": "Objetos y monedas de FGO",
+    "chaldea_systems": "Tecnología y sistemas de Chaldea"
   },
   "terms": [
     {
@@ -1417,6 +1422,409 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Nombre propio; no traducir literalmente."
+    },
+    {
+      "id": "ap",
+      "category": "gameplay",
+      "source": [
+        "アクションポイント",
+        "AP"
+      ],
+      "target": "AP",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Puntos de acción consumidos para iniciar determinados quests; conservar AP cuando aparezca como indicador."
+    },
+    {
+      "id": "master_exp",
+      "category": "progression",
+      "source": [
+        "マスターEXP",
+        "Master EXP"
+      ],
+      "target": "Master EXP",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Experiencia que aumenta el nivel del Master."
+    },
+    {
+      "id": "friend_points",
+      "category": "progression",
+      "source": [
+        "フレンドポイント",
+        "Friend Points"
+      ],
+      "target": "Friend Points",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Puntos obtenidos mediante apoyos y recompensas; se utilizan en Friend Point Summon."
+    },
+    {
+      "id": "command_card",
+      "category": "gameplay",
+      "source": [
+        "コマンドカード",
+        "Command Card"
+      ],
+      "target": "Command Card",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Carta seleccionada durante la fase de comandos para ordenar un ataque."
+    },
+    {
+      "id": "quick_card",
+      "category": "gameplay",
+      "source": [
+        "クイック",
+        "Quick"
+      ],
+      "target": "Quick",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card asociado a la obtención de Critical Stars."
+    },
+    {
+      "id": "arts_card",
+      "category": "gameplay",
+      "source": [
+        "アーツ",
+        "Arts"
+      ],
+      "target": "Arts",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card que favorece la carga del NP Gauge."
+    },
+    {
+      "id": "buster_card",
+      "category": "gameplay",
+      "source": [
+        "バスター",
+        "Buster"
+      ],
+      "target": "Buster",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card orientado a aumentar el daño del ataque."
+    },
+    {
+      "id": "extra_attack",
+      "category": "gameplay",
+      "source": [
+        "エクストラアタック",
+        "Extra Attack"
+      ],
+      "target": "Extra Attack",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Ataque adicional que se activa al seleccionar las tres Command Cards del mismo Servant."
+    },
+    {
+      "id": "critical_star",
+      "category": "gameplay",
+      "source": [
+        "クリティカルスター",
+        "Critical Star"
+      ],
+      "target": "Critical Star",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Recurso de combate que determina la probabilidad de Critical Hit; no traducir como estrella astronómica."
+    },
+    {
+      "id": "np_gauge",
+      "category": "gameplay",
+      "source": [
+        "NPゲージ",
+        "NP Gauge"
+      ],
+      "target": "NP Gauge",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Indicador de carga necesario para activar un Noble Phantasm."
+    },
+    {
+      "id": "append_skill",
+      "category": "servant_progression",
+      "source": [
+        "アペンドスキル",
+        "Append Skill"
+      ],
+      "target": "Append Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Habilidad adicional desbloqueable con Servant Coins."
+    },
+    {
+      "id": "servant_coin",
+      "category": "servant_progression",
+      "source": [
+        "サーヴァントコイン",
+        "Servant Coin"
+      ],
+      "target": "Servant Coin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda asociada a un Servant y utilizada para desbloquear Append Skills y otras mejoras."
+    },
+    {
+      "id": "bond_level",
+      "category": "servant_progression",
+      "source": [
+        "絆Lv.",
+        "Bond Level"
+      ],
+      "target": "Bond Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Nivel de vínculo entre el Master y un Servant; no confundir con nivel de Servant."
+    },
+    {
+      "id": "ascension",
+      "category": "servant_progression",
+      "source": [
+        "霊基再臨",
+        "Ascension"
+      ],
+      "target": "Ascension",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
+    },
+    {
+      "id": "master_skill",
+      "category": "gameplay",
+      "source": [
+        "マスタースキル",
+        "Master Skill"
+      ],
+      "target": "Master Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Habilidad activada por el Master mediante el Mystic Code equipado."
+    },
+    {
+      "id": "support_servant",
+      "category": "gameplay",
+      "source": [
+        "サポートサーヴァント",
+        "Support Servant"
+      ],
+      "target": "Support Servant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Servant seleccionado desde la lista de apoyo para participar en un quest."
+    },
+    {
+      "id": "command_code_slot",
+      "category": "gameplay",
+      "source": [
+        "コマンドコードスロット",
+        "Command Code Slot"
+      ],
+      "target": "Command Code Slot",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Espacio de una Command Card que debe desbloquearse para grabar un Command Code."
+    },
+    {
+      "id": "code_opener",
+      "category": "game_items",
+      "source": [
+        "コード・オープナー",
+        "Code Opener"
+      ],
+      "target": "Code Opener",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto utilizado para desbloquear un Command Code Slot."
+    },
+    {
+      "id": "code_remover",
+      "category": "game_items",
+      "source": [
+        "コード・リムーバー",
+        "Code Remover"
+      ],
+      "target": "Code Remover",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto utilizado para retirar la apertura de un Command Code Slot."
+    },
+    {
+      "id": "unregistered_spirit_origin",
+      "category": "game_items",
+      "source": [
+        "無記名霊基",
+        "Unregistered Spirit Origin"
+      ],
+      "target": "Unregistered Spirit Origin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto de intercambio obtenido bajo las condiciones de invocación indicadas por el juego; no confundir con Saint Graph."
+    },
+    {
+      "id": "mana_prism",
+      "category": "game_items",
+      "source": [
+        "マナプリズム",
+        "Mana Prism"
+      ],
+      "target": "Mana Prism",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop."
+    },
+    {
+      "id": "rare_prism",
+      "category": "game_items",
+      "source": [
+        "レアプリズム",
+        "Rare Prism"
+      ],
+      "target": "Rare Prism",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop obtenida mediante condiciones específicas de conversión o recompensas."
+    },
+    {
+      "id": "quest",
+      "category": "gameplay",
+      "source": [
+        "クエスト",
+        "Quest"
+      ],
+      "target": "Quest",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Contenido jugable que se inicia desde el mapa o la lista de quests; evitar reemplazar el verbo cotidiano 'preguntar'."
+    },
+    {
+      "id": "main_quest",
+      "category": "gameplay",
+      "source": [
+        "メインクエスト",
+        "Main Quest"
+      ],
+      "target": "Main Quest",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Quest principal que desarrolla la historia del juego."
+    },
+    {
+      "id": "free_quest",
+      "category": "gameplay",
+      "source": [
+        "フリークエスト",
+        "Free Quest"
+      ],
+      "target": "Free Quest",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Quest repetible asociado a una región o capítulo."
+    },
+    {
+      "id": "servant_level",
+      "category": "servant_progression",
+      "source": [
+        "サーヴァントLv.",
+        "Servant Level"
+      ],
+      "target": "Servant Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Nivel de desarrollo numérico del Servant; distinguir de Bond Level."
+    },
+    {
+      "id": "laplace",
+      "category": "chaldea_systems",
+      "source": [
+        "ラプラス",
+        "Laplace"
+      ],
+      "target": "Laplace",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre del sistema de registro de fenómenos históricos de Chaldea."
+    },
+    {
+      "id": "trismegistus",
+      "category": "chaldea_systems",
+      "source": [
+        "トリスメギストス",
+        "Trismegistus"
+      ],
+      "target": "Trismegistus",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre del dispositivo de cálculo espiritual de Chaldea."
+    },
+    {
+      "id": "fate_summoning_system",
+      "category": "chaldea_systems",
+      "source": [
+        "守護英霊召喚システム・フェイト",
+        "FATE Summoning System"
+      ],
+      "target": "FATE Summoning System",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre oficial del sistema de invocación de Espíritus Heroicos de Chaldea; FATE es un nombre propio."
+    },
+    {
+      "id": "human_order_continuation_assurance_organization",
+      "category": "chaldea_systems",
+      "source": [
+        "人理継続保障機関",
+        "Human Order Continuation Assurance Organization"
+      ],
+      "target": "Human Order Continuation Assurance Organization",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Denominación institucional completa de Chaldea; no confundir con Human Order como concepto."
+    },
+    {
+      "id": "spiritronization",
+      "category": "chaldea_systems",
+      "source": [
+        "霊子化",
+        "Spiritronization"
+      ],
+      "target": "Spiritronization",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Proceso de convertir al sujeto en estado de Spiritron para procedimientos de Rayshift."
     }
   ]
 }
