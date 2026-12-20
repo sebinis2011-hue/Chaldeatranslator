@@ -275,11 +275,24 @@ class FloatingTranslatorService : Service() {
             val y = top + ((row + 0.5f) * height / SAMPLE_ROWS).toInt().coerceAtMost(height - 1)
             for (column in 0 until SAMPLE_COLUMNS) {
                 val x = left + ((column + 0.5f) * width / SAMPLE_COLUMNS).toInt().coerceAtMost(width - 1)
-                val index = base + y * plane.rowStride + x * plane.pixelStride
-                val red = buffer.get(index).toInt() and 0xff
-                val green = buffer.get(index + 1).toInt() and 0xff
-                val blue = buffer.get(index + 2).toInt() and 0xff
-                samples[row * SAMPLE_COLUMNS + column] = (77 * red + 150 * green + 29 * blue) shr 8
+                // Average a small neighborhood instead of sampling one pixel.
+                // This catches short typewriter glyph changes that fall between
+                // sparse grid points while keeping the gate far cheaper than OCR.
+                var luminanceSum = 0
+                var sampleCount = 0
+                for (dy in -2..2) {
+                    val sampleY = (y + dy).coerceIn(top, top + height - 1)
+                    for (dx in -2..2) {
+                        val sampleX = (x + dx).coerceIn(left, left + width - 1)
+                        val index = base + sampleY * plane.rowStride + sampleX * plane.pixelStride
+                        val red = buffer.get(index).toInt() and 0xff
+                        val green = buffer.get(index + 1).toInt() and 0xff
+                        val blue = buffer.get(index + 2).toInt() and 0xff
+                        luminanceSum += (77 * red + 150 * green + 29 * blue) shr 8
+                        sampleCount++
+                    }
+                }
+                samples[row * SAMPLE_COLUMNS + column] = luminanceSum / sampleCount
             }
         }
         return samples
