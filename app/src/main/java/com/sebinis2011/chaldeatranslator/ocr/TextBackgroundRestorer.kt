@@ -39,11 +39,11 @@ object TextBackgroundRestorer {
             Imgproc.cvtColor(rgba, rgb, Imgproc.COLOR_RGBA2RGB)
             Imgproc.GaussianBlur(gray, blurred, Size(0.0, 0.0), 2.2)
             Core.absdiff(gray, blurred, detail)
-            Imgproc.threshold(detail, mask, 10.0, 255.0, Imgproc.THRESH_BINARY)
+            Imgproc.threshold(detail, mask, 8.0, 255.0, Imgproc.THRESH_BINARY)
             // Expand antialiased glyph edges so outlines are removed as well.
             kernel.release()
             kernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(3.0, 3.0))
-            Imgproc.dilate(mask, mask, kernel, org.opencv.core.Point(-1.0, -1.0), 2)
+            Imgproc.dilate(mask, mask, kernel, org.opencv.core.Point(-1.0, -1.0), 3)
             // OpenCV inpaint accepts 8-bit single- or three-channel input.
             Photo.inpaint(rgb, mask, restored, 3.0, Photo.INPAINT_TELEA)
             val output = Bitmap.createBitmap(crop.width, crop.height, Bitmap.Config.ARGB_8888)
