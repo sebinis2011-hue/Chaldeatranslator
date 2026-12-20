@@ -54,6 +54,8 @@ import com.sebinis2011.chaldeatranslator.translation.ContentProfile
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
+import com.sebinis2011.chaldeatranslator.diagnostics.DiagnosticLog
+import com.sebinis2011.chaldeatranslator.diagnostics.ShizukuDiagnosticsClient
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.AtomicMoveNotSupportedException
@@ -549,8 +551,14 @@ private fun LibraryScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun SettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var captureDiagnostic by remember { mutableStateOf("Todavía no hay una sesión OCR registrada.") }
-    LaunchedEffect(Unit) {
+    var shizukuStatus by remember { mutableStateOf(ShizukuDiagnosticsClient.status()) }
+    var systemLogs by remember { mutableStateOf("") }
+    var collecting by remember { mutableStateOf(false) }
+    var events by remember { mutableStateOf(DiagnosticLog.read(context).takeLast(35).reversed()) }
+
+    fun refreshDiagnostics() {
         val prefs = context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
             android.content.Context.MODE_PRIVATE
@@ -561,30 +569,142 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             "Todavía no hay una sesión OCR registrada."
         } else {
             val time = if (updated > 0L) DateFormat.getTimeInstance().format(Date(updated)) else "hora desconocida"
-            "$status\nActualizado: $time"
+            status + "\nActualizado: " + time
+        }
+        events = DiagnosticLog.read(context).takeLast(35).reversed()
+        shizukuStatus = ShizukuDiagnosticsClient.status()
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) {
+            val report = DiagnosticLog.exportText(context) +
+                if (systemLogs.isBlank()) "" else "\n\nSHIZUKU LOGCAT\n" + systemLogs
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(report) }
+                            ?: error("Android no pudo crear el archivo de informe.")
+                    }
+                }
+                DiagnosticLog.record(
+                    context,
+                    "REPORT_EXPORT",
+                    if (saved.isSuccess) "Informe diagnóstico exportado." else "No se pudo exportar el informe.",
+                    level = if (saved.isSuccess) "INFO" else "ERROR",
+                    details = saved.exceptionOrNull()?.message.orEmpty()
+                )
+                refreshDiagnostics()
+            }
         }
     }
+
+    LaunchedEffect(Unit) { refreshDiagnostics() }
 
     Column(
         modifier = modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SectionHeading("Ajustes", "Privacidad y funcionamiento")
-        SettingsRow("Procesamiento", "OCR y traducción se ejecutan localmente")
-        SettingsRow("Conexión", "No se necesita Termux, API local ni clave X-API-Key")
-        SettingsRow("Modelo", "Index Translate 2B · GGUF local mediante llama.cpp/JNI")
-        SettingsRow("Datos", "No se guardan capturas ni texto OCR en el diagnóstico")
+        SectionHeading("Diagnóstico", "Registro de captura, OCR, modelo y overlay")
+        SettingsRow(
+            "Modo normal",
+            "Registra estados y errores sin Shizuku. No guarda capturas, texto reconocido, prompts ni traducciones."
+        )
         Card(
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
             shape = RoundedCornerShape(18.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text("ÚLTIMO DIAGNÓSTICO OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("SHIZUKU · DIAGNÓSTICO AVANZADO", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(shizukuStatus, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Permite consultar un fragmento limitado de logcat mediante un servicio autorizado. No es necesario para traducir.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Button(
+                    onClick = {
+                        shizukuStatus = ShizukuDiagnosticsClient.requestPermission()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Conectar / autorizar Shizuku")
+                }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            collecting = true
+                            systemLogs = ShizukuDiagnosticsClient.collectRecentLogs(context)
+                            collecting = false
+                            DiagnosticLog.record(
+                                context,
+                                "SHIZUKU_LOGCAT",
+                                "Consulta de logcat terminada.",
+                                level = if (systemLogs.startsWith("No se pudo") || systemLogs.startsWith("Error")) "WARN" else "INFO",
+                                details = "caracteres=" + systemLogs.length
+                            )
+                            refreshDiagnostics()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !collecting
+                ) {
+                    Text(if (collecting) "Consultando logcat…" else "Recoger logs avanzados")
+                }
+                if (systemLogs.isNotBlank()) {
+                    Text("Resultado logcat", color = ChaldeaMint, fontWeight = FontWeight.SemiBold)
+                    Text(systemLogs.take(5000), color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("ÚLTIMO ESTADO", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(captureDiagnostic, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = { refreshDiagnostics() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Actualizar diagnóstico")
+                }
+                Button(onClick = { exportLauncher.launch("chaldea-diagnostics.txt") }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Exportar informe")
+                }
+                Button(
+                    onClick = {
+                        DiagnosticLog.clear(context)
+                        systemLogs = ""
+                        refreshDiagnostics()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Limpiar registro")
+                }
+            }
+        }
+        SectionHeading("Eventos recientes", "Los datos se guardan localmente, con un máximo de 250 eventos.")
+        if (events.isEmpty()) {
+            Text("Todavía no hay eventos. Activa el traductor flotante y vuelve aquí.", color = ChaldeaMuted)
+        } else {
+            events.forEach { event ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        val time = if (event.timestamp > 0L) DateFormat.getTimeInstance().format(Date(event.timestamp)) else "--:--"
+                        Text(time + " · " + event.level + " · " + event.stage, color = ChaldeaGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(event.message, color = Color.White, style = MaterialTheme.typography.bodySmall)
+                        if (event.details.isNotBlank()) {
+                            Text(event.details, color = ChaldeaMuted, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
             }
         }
         Text(
-            "El diagnóstico guarda estados, conteos, tiempos y errores. No conserva capturas ni el contenido reconocido. La precisión, memoria, temperatura e interacción deben validarse en el dispositivo.",
+            "El informe incluye conteos, tiempos y errores técnicos. No incluye el contenido de FGO ni el texto OCR.",
             color = ChaldeaMuted,
             style = MaterialTheme.typography.bodySmall
         )
