@@ -18,7 +18,7 @@ data class PaddleOCRConfig(
     val detImgMode: String = "BGR",
     // Bound detector work on tall phone screenshots while retaining enough
     // pixels for Japanese dialogue glyphs.
-    val detLimitSideLen: Int = 1152,
+    val detLimitSideLen: Int = 960,
     val detLimitType: String = "max",
     val detMaxSideLimit: Int = 4000,
     val detThresh: Float = 0.3f,
