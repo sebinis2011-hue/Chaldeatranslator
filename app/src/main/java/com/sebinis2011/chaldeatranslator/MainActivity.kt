@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sebinis2011.chaldeatranslator.inference.LlamaCppEngine
+import com.sebinis2011.chaldeatranslator.inference.GgufHeaderValidator
 import com.sebinis2011.chaldeatranslator.translation.ContentProfile
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
@@ -143,24 +144,7 @@ private fun ChaldeaApp() {
                             require(copiedBytes >= 8L && temporary.length() >= 8L) {
                                 "El archivo GGUF está vacío o incompleto."
                             }
-                            val header = ByteArray(8)
-                            temporary.inputStream().buffered().use { input ->
-                                var offset = 0
-                                while (offset < header.size) {
-                                    val count = input.read(header, offset, header.size - offset)
-                                    if (count < 0) break
-                                    offset += count
-                                }
-                                require(offset == header.size) { "La cabecera GGUF está incompleta." }
-                            }
-                            val magic = header.copyOfRange(0, 4).toString(Charsets.US_ASCII)
-                            val version = (header[4].toInt() and 0xff) or
-                                ((header[5].toInt() and 0xff) shl 8) or
-                                ((header[6].toInt() and 0xff) shl 16) or
-                                ((header[7].toInt() and 0xff) shl 24)
-                            require(magic == "GGUF" && version in 1..3) {
-                                "El archivo no tiene una cabecera GGUF reconocida."
-                            }
+                            GgufHeaderValidator.validate(temporary)
                             // Replace the stored model only after the new file has been copied
                             // and its GGUF header checked. Keep the operation on the same volume.
                             try {
