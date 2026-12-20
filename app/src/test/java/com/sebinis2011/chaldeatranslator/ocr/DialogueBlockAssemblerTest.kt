@@ -28,6 +28,28 @@ class DialogueBlockAssemblerTest {
         assertEquals(2, DialogueBlockAssembler.assemble(regions, 300, 220).size)
     }
 
+    @Test fun readsVerticalJapaneseColumnsTopToBottomAndRightToLeft() {
+        val regions = listOf(
+            TextRegion("左列", TextBounds(60, 10, 84, 100), 0.9f, "ja"),
+            TextRegion("右列", TextBounds(100, 10, 124, 100), 0.95f, "ja"),
+        )
+        val blocks = DialogueBlockAssembler.assemble(regions, 240, 180)
+        assertEquals(1, blocks.size)
+        assertEquals("右列左列", blocks.single().region.text)
+        assertEquals(2, blocks.single().sourceRegions)
+        assertEquals(TextBounds(60, 10, 124, 100), blocks.single().region.bounds)
+    }
+
+    @Test fun ordersFragmentsWithinVerticalColumnsFromTopToBottom() {
+        val regions = listOf(
+            TextRegion("下", TextBounds(100, 55, 124, 95), 0.9f, "ja"),
+            TextRegion("上", TextBounds(100, 10, 124, 50), 0.9f, "ja"),
+            TextRegion("左", TextBounds(60, 10, 84, 95), 0.9f, "ja"),
+        )
+        val block = DialogueBlockAssembler.assemble(regions, 240, 180).single()
+        assertEquals("上下来左", block.region.text)
+    }
+
     @Test fun ignoresBlankRegions() {
         assertTrue(DialogueBlockAssembler.assemble(
             listOf(TextRegion("  ", TextBounds(1, 1, 5, 8))), 100, 100
