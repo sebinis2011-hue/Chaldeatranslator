@@ -14,6 +14,7 @@ object DiagnosticLog {
     private const val KEY_EVENTS = "events"
     private const val MAX_EVENTS = 250
     private const val TAG = "ChaldeaDiag"
+    private val lastRecordedAt = mutableMapOf<String, Long>()
 
     data class Event(
         val timestamp: Long,
@@ -25,11 +26,19 @@ object DiagnosticLog {
 
     @Synchronized
     fun record(context: Context, stage: String, message: String, level: String = "INFO", details: String = "") {
+        val now = System.currentTimeMillis()
+        val throttleMs = when (stage) {
+            "CAPTURE", "OCR_RESULT", "OCR_STABILITY" -> 3000L
+            else -> 0L
+        }
+        val previous = lastRecordedAt[stage] ?: 0L
+        if (throttleMs > 0L && now - previous < throttleMs) return
+        lastRecordedAt[stage] = now
         val safeStage = stage.take(48)
         val safeMessage = message.take(240)
         val safeDetails = details.take(500)
         val event = JSONObject()
-            .put("timestamp", System.currentTimeMillis())
+            .put("timestamp", now)
             .put("level", level.take(12))
             .put("stage", safeStage)
             .put("message", safeMessage)
