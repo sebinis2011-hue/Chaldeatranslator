@@ -36,6 +36,8 @@ On non-rooted devices, Shizuku itself must be started by its supported wireless-
 | Event | Meaning |
 | --- | --- |
 | `CAPTURE` | Android is delivering screen frames to the capture service. |
+| `FRAME_GATE` | A frame arrived but was skipped because its sampled pixels did not change enough. |
+| `CLEAN_CAPTURE` | The overlay requested a clean frame to avoid OCR reading its own translation. |
 | `OCR_START` | PaddleOCR was invoked with Japanese (`ja`) as the requested language. |
 | `OCR_RESULT` | Region/block counts and script-character counts show what OCR returned. |
 | `OCR_STABILITY` | Text was detected but has not yet passed the stable-frame gate. |
