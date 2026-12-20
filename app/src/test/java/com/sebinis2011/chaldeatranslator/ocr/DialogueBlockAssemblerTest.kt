@@ -27,7 +27,7 @@ class DialogueBlockAssemblerTest {
         )
         val blocks = DialogueBlockAssembler.assemble(regions, 300, 220)
         assertEquals(1, blocks.size)
-        assertEquals("一度でも誰かを\\n羨ましいと思ったことは？", blocks.single().region.text)
+        assertEquals("一度でも誰かを\n羨ましいと思ったことは？", blocks.single().region.text)
         assertEquals(TextBounds(24, 20, 230, 107), blocks.single().region.bounds)
     }
 
