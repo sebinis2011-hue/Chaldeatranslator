@@ -105,7 +105,7 @@ Lo que falta endurecer:
 ## Fuentes técnicas
 
 - PaddleOCR PP-OCRv6: https://www.paddleocr.ai/latest/en/version3.x/algorithm/PP-OCRv6/PP-OCRv6.html
-- PaddleOCR Android ONNX demo: https://github.com/PaddlePaddle/PaddleOCR/tree/main/deploy/ppocr_android
+- PaddleOCR Android ONNX demo: https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/inference_deployment/cross_platform/android_deployment.en.md
 - PP-OCRv6 Android reference implementation: https://github.com/PaddlePaddle/PaddleOCR
 - ONNX Runtime NNAPI: https://onnxruntime.ai/docs/execution-providers/NNAPI-ExecutionProvider.html
 - Qualcomm QNN EP: https://github.com/onnxruntime/onnxruntime-qnn
