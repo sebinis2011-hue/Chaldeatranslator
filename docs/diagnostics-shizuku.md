@@ -42,6 +42,7 @@ On non-rooted devices, Shizuku itself must be started by its supported wireless-
 | `OCR_ACCEPTED` | Stable blocks were accepted for translation. |
 | `TRANSLATION_START` | The GGUF translation pipeline began processing. |
 | `TRANSLATION_EMPTY` | A translation call returned an empty string. |
+| `TRANSLATION_DONE` | The model finished; output count, character count and elapsed time are recorded. |
 | `OVERLAY_RENDER` | The pipeline finished and reports how many translated blocks were rendered. |
 | `*_ERROR` | A specific capture, OCR, model or translation stage threw an exception. |
 
