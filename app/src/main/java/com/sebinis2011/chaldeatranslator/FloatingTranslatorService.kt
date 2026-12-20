@@ -416,8 +416,8 @@ class FloatingTranslatorService : Service() {
 
     private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
         val fingerprint = blocks.joinToString("\n") {
-                        "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
-                    }
+            "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
+        }
         if (fingerprint == candidateFingerprint) {
             candidateCount++
             candidateBlocks = blocks
