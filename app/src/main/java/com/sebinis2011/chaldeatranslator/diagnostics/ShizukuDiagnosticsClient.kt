@@ -73,7 +73,7 @@ object ShizukuDiagnosticsClient {
                 }
             }
             continuation.invokeOnCancellation {
-                runCatching { Shizuku.unbindUserService(connection, args, true) }
+                runCatching { Shizuku.unbindUserService(args, connection, false) }
             }
             try {
                 Shizuku.bindUserService(args, connection)
