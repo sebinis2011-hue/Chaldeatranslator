@@ -659,15 +659,16 @@ class FloatingTranslatorService : Service() {
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
         view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
-        val previousPatch = translatedBackgrounds.put(index, backgroundPatch)
-        if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
-            previousPatch.recycle()
-        }
+        val previousPatch = translatedBackgrounds[index]
         // Draw the locally reconstructed game pixels beneath the Spanish text.
         // This keeps panel gradients, borders and nearby artwork instead of
         // replacing the whole OCR box with a flat sampled color.
         view.background = BitmapDrawable(resources, backgroundPatch).apply {
             setFilterBitmap(false)
+        }
+        translatedBackgrounds[index] = backgroundPatch
+        if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
+            previousPatch.recycle()
         }
         val params = FrameLayout.LayoutParams(width, height).apply {
             leftMargin = left
