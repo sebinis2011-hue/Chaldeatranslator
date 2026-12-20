@@ -31,7 +31,7 @@ internal class FrameChangeGate(
         var comparableSamples = 0
         var changedSamples = 0
         var revealedSamples = false
-        val nextBaseline = old.copyOf()
+        var nextBaseline: IntArray? = null
         for (index in samples.indices) {
             val current = samples[index]
             val previousValue = old[index]
@@ -42,7 +42,8 @@ internal class FrameChangeGate(
                 previousValue < 0 -> {
                     // A formerly covered sample has become visible again. Seed its
                     // baseline and request one clean OCR pass to catch text underneath.
-                    nextBaseline[index] = current
+                    val baseline = nextBaseline ?: old.copyOf().also { nextBaseline = it }
+                    baseline[index] = current
                     revealedSamples = true
                 }
                 else -> {
