@@ -20,6 +20,17 @@ class DialogueBlockAssemblerTest {
         assertEquals(TextBounds(20, 20, 130, 84), blocks.single().region.bounds)
     }
 
+    @Test fun joinsDialogueLinesWithWideLineSpacing() {
+        val regions = listOf(
+            TextRegion("一度でも誰かを", TextBounds(24, 20, 180, 42), 0.94f, "ja"),
+            TextRegion("羨ましいと思ったことは？", TextBounds(24, 85, 230, 107), 0.91f, "ja"),
+        )
+        val blocks = DialogueBlockAssembler.assemble(regions, 300, 220)
+        assertEquals(1, blocks.size)
+        assertEquals("一度でも誰かを\\n羨ましいと思ったことは？", blocks.single().region.text)
+        assertEquals(TextBounds(24, 20, 230, 107), blocks.single().region.bounds)
+    }
+
     @Test fun leavesDistantTextAsSeparateBlocks() {
         val regions = listOf(
             TextRegion("ウルク", TextBounds(10, 10, 80, 38)),
