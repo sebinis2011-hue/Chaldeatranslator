@@ -28,21 +28,44 @@ object MeikiMnnRuntime {
 
     suspend fun inspectPinnedModels(context: Context): String = withContext(Dispatchers.IO) {
         val root = File(context.filesDir, "ocr/meiki-mnn-3.6.2")
-        val detector = File(root, "detector.fp16.mnn")
-        val reader = File(root, "reader.fp16.mnn")
-
-        downloadVerified("detector.fp16.mnn", detector, DETECTOR_SHA)
-        downloadVerified("reader.fp16.mnn", reader, READER_SHA)
-
-        val detectorResult = inspectOne("detector", detector)
-        val readerResult = inspectOne("horizontal_reader", reader)
+        val detector = inspectAsset(
+            context = context,
+            label = "detector",
+            file = File(root, "detector.fp16.mnn"),
+            sha256 = DETECTOR_SHA
+        )
+        // Detector session is fully released before the reader is opened. This
+        // keeps native session memory bounded on lower-memory Android devices.
+        val reader = inspectAsset(
+            context = context,
+            label = "horizontal_reader",
+            file = File(root, "reader.fp16.mnn"),
+            sha256 = READER_SHA
+        )
         JSONObject()
-            .put("ok", true)
+            .put("ok", detector.optBoolean("ok") && reader.optBoolean("ok"))
             .put("runtime", "MNN 3.6.2")
+            .put("backend", "cpu")
+            .put("inspection_order", "sequential; one native session at a time")
             .put("note", "Model loading and tensor inspection only; no image inference yet.")
-            .put("detector", detectorResult)
-            .put("horizontal_reader", readerResult)
+            .put("detector", detector)
+            .put("horizontal_reader", reader)
             .toString(2)
+    }
+
+    private fun inspectAsset(
+        context: Context,
+        label: String,
+        file: File,
+        sha256: String
+    ): JSONObject = try {
+        downloadVerified(file.name, file, sha256)
+        inspectOne(label, file)
+    } catch (error: Exception) {
+        JSONObject()
+            .put("ok", false)
+            .put("model", label)
+            .put("error", error.message ?: "Unknown model inspection error")
     }
 
     private fun inspectOne(label: String, file: File): JSONObject {
