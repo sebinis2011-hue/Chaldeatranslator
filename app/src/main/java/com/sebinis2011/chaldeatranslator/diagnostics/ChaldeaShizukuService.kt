@@ -8,10 +8,10 @@ import java.io.InputStreamReader
 class ChaldeaShizukuService : IChaldeaDiagnostics.Stub() {
     override fun getShellUid(): Int = Process.myUid()
 
-    override fun collectRecentLogs(maxLines: Int): String {
+    override fun collectRecentLogs(maxLines: Int, appPid: Int): String {
         val boundedLines = maxLines.coerceIn(20, 500)
         val process = try {
-            ProcessBuilder("logcat", "-d", "-t", boundedLines.toString(), "-v", "time",
+            ProcessBuilder("logcat", "-d", "-t", boundedLines.toString(), "-v", "time", "--pid=" + appPid,
                 "ChaldeaDiag:V", "AndroidRuntime:E", "*:S").redirectErrorStream(true).start()
         } catch (error: Exception) {
             return "No se pudo iniciar logcat: " + error.javaClass.simpleName + ": " + error.message
