@@ -19,15 +19,50 @@ internal class FrameChangeGate(
         require(width > 0 && height > 0)
         require(samples.isNotEmpty())
         val old = previous
-        val changed = old == null || width != previousWidth || height != previousHeight ||
-            old.size != samples.size ||
-            samples.indices.count {
-                kotlin.math.abs(samples[it] - old[it]) >= luminanceThreshold
-            } >= minimumChangedSamples
+        if (old == null || width != previousWidth || height != previousHeight ||
+            old.size != samples.size
+        ) {
+            previous = samples.copyOf()
+            previousWidth = width
+            previousHeight = height
+            return true
+        }
+
+        var comparableSamples = 0
+        var changedSamples = 0
+        var revealedSamples = false
+        var nextBaseline: IntArray? = null
+        for (index in samples.indices) {
+            val current = samples[index]
+            val previousValue = old[index]
+            when {
+                // Negative samples are hidden by our own overlay. Preserve the last
+                // visible baseline rather than treating our pixels as game changes.
+                current < 0 -> Unit
+                previousValue < 0 -> {
+                    // A formerly covered sample has become visible again. Seed its
+                    // baseline and request one clean OCR pass to catch text underneath.
+                    val baseline = nextBaseline ?: old.copyOf().also { nextBaseline = it }
+                    baseline[index] = current
+                    revealedSamples = true
+                }
+                else -> {
+                    comparableSamples++
+                    if (kotlin.math.abs(current - previousValue) >= luminanceThreshold) {
+                        changedSamples++
+                    }
+                }
+            }
+        }
+
+        val changed = revealedSamples ||
+            (comparableSamples > 0 && changedSamples >= minimumChangedSamples)
         if (changed) {
             previous = samples.copyOf()
             previousWidth = width
             previousHeight = height
+        } else if (revealedSamples) {
+            previous = nextBaseline
         }
         return changed
     }

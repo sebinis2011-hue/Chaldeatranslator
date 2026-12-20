@@ -97,6 +97,8 @@ class OcrResult(
     regions: List<TextRegion>,
     val engineId: String,
     val processingTimeMillis: Long? = null,
+    /** Optional per-stage timing from engines that expose profiling details. */
+    val diagnostics: String? = null,
 ) {
     val regions: List<TextRegion> =
         Collections.unmodifiableList(ArrayList(regions))

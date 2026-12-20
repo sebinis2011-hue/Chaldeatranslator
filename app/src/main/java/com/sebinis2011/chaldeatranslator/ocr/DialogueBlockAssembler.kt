@@ -185,7 +185,9 @@ object DialogueBlockAssembler {
 
     private fun sameParagraph(a: TextBounds, b: TextBounds, imageWidth: Int): Boolean {
         val verticalGap = b.top - a.bottom
-        val allowedGap = max(24f, max(a.height, b.height) * 1.65f).toInt()
+        // FGO dialogue lines can have generous line spacing. Keep adjacent
+        // lines in one phrase so the overlay restores and replaces the whole box.
+        val allowedGap = max(28f, max(a.height, b.height) * 2.3f).toInt()
         if (verticalGap > allowedGap || verticalGap < -max(a.height, b.height)) return false
         val horizontalOverlap = max(0, min(a.right, b.right) - max(a.left, b.left))
         val overlapRatio = horizontalOverlap.toFloat() / min(a.width, b.width).coerceAtLeast(1)

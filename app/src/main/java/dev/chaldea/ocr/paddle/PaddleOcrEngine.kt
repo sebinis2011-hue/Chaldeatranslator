@@ -82,6 +82,11 @@ class PaddleOcrEngine(
                 regions = regions,
                 engineId = engineId,
                 processingTimeMillis = ((System.nanoTime() - started) / 1_000_000L).coerceAtLeast(0L),
+                diagnostics = "det=${run.detectionTimeMs}ms " +
+                    "(prep ${run.detPreprocessMs}, infer ${run.detInferenceMs}, post ${run.detPostprocessMs}); " +
+                    "rec=${run.recognitionTimeMs}ms " +
+                    "(prep ${run.recPreprocessMs}, infer ${run.recInferenceMs}, post ${run.recPostprocessMs}); " +
+                    "input=${run.detInputShape.joinToString("x")}",
             )
         } catch (e: OcrException) {
             throw e

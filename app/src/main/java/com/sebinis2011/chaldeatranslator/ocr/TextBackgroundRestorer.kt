@@ -25,6 +25,20 @@ object TextBackgroundRestorer {
         val crop = Bitmap.createBitmap(source, left, top, right - left, bottom - top)
         if (crop.width < 5 || crop.height < 5) return crop
 
+        // FGO dialogue panels are usually nearly flat. In that case a median
+        // border clean plate fully removes every source glyph; Telea alone can
+        // leave antialiased Japanese strokes when OCR bounds are fragmented.
+        val sourcePixels = IntArray(crop.width * crop.height)
+        crop.getPixels(sourcePixels, 0, crop.width, 0, 0, crop.width, crop.height)
+        val ring = (minOf(crop.width, crop.height) / 6).coerceIn(2, 6)
+        val estimate = BackgroundPatchEstimator.estimate(sourcePixels, crop.width, crop.height, ring)
+        if (estimate != null && estimate.meanAbsoluteDeviation <= 18) {
+            return Bitmap.createBitmap(crop.width, crop.height, Bitmap.Config.ARGB_8888).also {
+                it.eraseColor(estimate.color)
+                crop.recycle()
+            }
+        }
+
         val rgba = Mat()
         val gray = Mat()
         val rgb = Mat()
@@ -39,11 +53,11 @@ object TextBackgroundRestorer {
             Imgproc.cvtColor(rgba, rgb, Imgproc.COLOR_RGBA2RGB)
             Imgproc.GaussianBlur(gray, blurred, Size(0.0, 0.0), 2.2)
             Core.absdiff(gray, blurred, detail)
-            Imgproc.threshold(detail, mask, 10.0, 255.0, Imgproc.THRESH_BINARY)
+            Imgproc.threshold(detail, mask, 8.0, 255.0, Imgproc.THRESH_BINARY)
             // Expand antialiased glyph edges so outlines are removed as well.
             kernel.release()
             kernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(3.0, 3.0))
-            Imgproc.dilate(mask, mask, kernel, org.opencv.core.Point(-1.0, -1.0), 2)
+            Imgproc.dilate(mask, mask, kernel, org.opencv.core.Point(-1.0, -1.0), 3)
             // OpenCV inpaint accepts 8-bit single- or three-channel input.
             Photo.inpaint(rgb, mask, restored, 3.0, Photo.INPAINT_TELEA)
             val output = Bitmap.createBitmap(crop.width, crop.height, Bitmap.Config.ARGB_8888)

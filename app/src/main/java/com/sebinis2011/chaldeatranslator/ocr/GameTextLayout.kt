@@ -4,7 +4,7 @@ import dev.chaldea.ocr.OcrResult
 import dev.chaldea.ocr.TextRegion
 
 /** Conservative FGO UI filter. Unknown text is retained for the translator. */
-enum class GameTextKind { DIALOGUE, LOCATION, UI, OTHER }
+enum class GameTextKind { DIALOGUE, SPEAKER, LOCATION, UI, OTHER }
 
 data class GameTextGroup(val kind: GameTextKind, val regions: List<TextRegion>)
 
@@ -27,13 +27,29 @@ object GameTextLayout {
         if (uiPattern.matches(text) || menuLabels.any(text::contains) || isTinyNoise(text)) {
             return GameTextKind.UI
         }
-        if (locationTokens.any(text::contains)) return GameTextKind.LOCATION
         val centerY = (region.bounds.top + region.bounds.bottom) / 2f
-        val lowerScreen = centerY >= imageHeight * 0.56f
         val hasJapanese = text.any { it in '\u3040'..'\u30ff' || it in '\u4e00'..'\u9fff' }
-        val dialogueLikeLength = text.codePointCount(0, text.length) >= 5
-        if (lowerScreen && hasJapanese && dialogueLikeLength) return GameTextKind.DIALOGUE
+        val codePoints = text.codePointCount(0, text.length)
         val widthRatio = region.bounds.width.toFloat() / imageWidth.coerceAtLeast(1)
+        val compactText = text.replace(" ", "")
+        val isLocationLabel = locationTokens.any { token ->
+            compactText == token ||
+                (token.codePointCount(0, token.length) > 1 && compactText.endsWith(token)) ||
+                (compactText.startsWith(token) && codePoints <= 4)
+        }
+        if (isLocationLabel) return GameTextKind.LOCATION
+
+        // FGO's speaker name is a short, narrow label above the body text.
+        // Keep it untouched instead of merging it into the dialogue paragraph.
+        if (hasJapanese && codePoints in 1..6 && widthRatio < 0.12f &&
+            centerY >= imageHeight * 0.22f && centerY < imageHeight * 0.56f
+        ) return GameTextKind.SPEAKER
+
+        val lowerScreen = centerY >= imageHeight * 0.56f
+        val dialogueLikeLength = codePoints >= 5
+        if (lowerScreen && hasJapanese && (dialogueLikeLength || centerY >= imageHeight * 0.72f)) {
+            return GameTextKind.DIALOGUE
+        }
         if (region.bounds.top < imageHeight * 0.18f && widthRatio > 0.22f && hasJapanese) {
             return GameTextKind.LOCATION
         }

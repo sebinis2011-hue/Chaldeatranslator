@@ -41,6 +41,36 @@ class FrameChangeGateTest {
         assertTrue(gate.shouldProcess(100, 80, IntArray(96) { 95 }))
     }
 
+    @Test fun ignoresChangesInsideMaskedOverlayPixels() {
+        val gate = FrameChangeGate(minimumChangedSamples = 3, luminanceThreshold = 12)
+        gate.shouldProcess(100, 80, IntArray(96) { 80 })
+        val masked = IntArray(96) { 80 }
+        for (index in 0 until 12) masked[index] = -1
+        assertFalse(gate.shouldProcess(100, 80, masked))
+    }
+
+    @Test fun detectsChangesOutsideMaskedOverlayPixels() {
+        val gate = FrameChangeGate(minimumChangedSamples = 3, luminanceThreshold = 12)
+        gate.shouldProcess(100, 80, IntArray(96) { 80 })
+        val changed = IntArray(96) { 80 }
+        for (index in 0 until 12) changed[index] = -1
+        changed[30] = 130
+        changed[31] = 130
+        changed[32] = 130
+        assertTrue(gate.shouldProcess(100, 80, changed))
+    }
+
+    @Test fun requestsOneFrameWhenPreviouslyMaskedAreaBecomesVisible() {
+        val gate = FrameChangeGate(minimumChangedSamples = 3, luminanceThreshold = 12)
+        val first = IntArray(96) { 80 }
+        for (index in 0 until 12) first[index] = -1
+        assertTrue(gate.shouldProcess(100, 80, first))
+
+        val revealed = IntArray(96) { 80 }
+        assertTrue(gate.shouldProcess(100, 80, revealed))
+        assertFalse(gate.shouldProcess(100, 80, revealed.copyOf()))
+    }
+
     @Test fun resetForcesFreshFrame() {
         val gate = FrameChangeGate()
         val frame = IntArray(96) { 80 }
