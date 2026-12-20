@@ -1071,8 +1071,7 @@
       "id": "fgo_critical_hit",
       "category": "fgo_battle_ui",
       "source": [
-        "Critical Hit",
-        "Critical"
+        "Critical Hit"
       ],
       "target": "Critical Hit",
       "mode": "contextual",
@@ -1149,8 +1148,7 @@
       "id": "fgo_skill_cooldown_turns",
       "category": "fgo_battle_ui",
       "source": [
-        "Cooldown",
-        "Skill Cooldown"
+        "Cooldown"
       ],
       "target": "Cooldown",
       "mode": "contextual",
