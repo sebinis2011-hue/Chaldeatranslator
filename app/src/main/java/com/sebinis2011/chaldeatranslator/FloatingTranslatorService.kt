@@ -176,7 +176,7 @@ class FloatingTranslatorService : Service() {
         }
 
     private fun consumeLatestFrame(source: ImageReader) {
-        if (!captureEnabled.get() || translationBusy.get()) {
+        if (!captureEnabled.get()) {
             // Always acquire and close the latest image so ImageReader buffers are released.
             source.acquireLatestImage()?.close()
             return
@@ -359,13 +359,22 @@ class FloatingTranslatorService : Service() {
             screenWidth = frame.screenWidth,
             screenHeight = frame.screenHeight,
         )
-        val bubbleRect = Rect()
-        controlBubble?.getGlobalVisibleRect(bubbleRect)
+        // MediaProjection can include our own system overlays. Never OCR our translations.
+        val overlayRects = buildList {
+            controlBubble?.let { view ->
+                val rect = Rect()
+                if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) add(rect)
+            }
+            translatedViews.values.forEach { view ->
+                val rect = Rect()
+                if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) add(rect)
+            }
+        }
         return screenRegions.mapNotNull { region ->
             val bounds = Rect(
                 region.bounds.left, region.bounds.top, region.bounds.right, region.bounds.bottom
             )
-            if (bounds.isEmpty || bubbleRect.contains(bounds.centerX(), bounds.centerY())) null
+            if (bounds.isEmpty || overlayRects.any { Rect.intersects(it, bounds) }) null
             else {
                 val roiBounds = Rect(
                     (bounds.left - frame.roiLeft).coerceAtLeast(0),
