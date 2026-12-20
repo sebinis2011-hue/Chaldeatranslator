@@ -40,6 +40,7 @@ object DialogueBlockAssembler {
         val bounds = region.bounds
         val codePoints = region.text.codePointCount(0, region.text.length)
         // A multi-character tall box is a clear vertical-column candidate.
+        if (bounds.height >= bounds.width * 2.2f) return true
         if (codePoints >= 2 && bounds.height >= bounds.width * 1.18f) return true
         // Paddle may return one glyph per box. Infer a vertical column only when
         // another Japanese glyph is stacked at nearly the same x coordinate.
