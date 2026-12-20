@@ -50,6 +50,17 @@ class DialogueBlockAssemblerTest {
         assertEquals("上下左", block.region.text)
     }
 
+    @Test fun keepsSeparateVerticalBlocksInRightToLeftOrder() {
+        val regions = listOf(
+            TextRegion("左列", TextBounds(20, 10, 40, 75), 0.9f, "ja"),
+            TextRegion("右列", TextBounds(140, 10, 160, 75), 0.9f, "ja"),
+        )
+        val blocks = DialogueBlockAssembler.assemble(regions, 240, 180)
+        assertEquals(2, blocks.size)
+        assertEquals("右列", blocks[0].region.text)
+        assertEquals("左列", blocks[1].region.text)
+    }
+
     @Test fun ignoresBlankRegions() {
         assertTrue(DialogueBlockAssembler.assemble(
             listOf(TextRegion("  ", TextBounds(1, 1, 5, 8))), 100, 100
