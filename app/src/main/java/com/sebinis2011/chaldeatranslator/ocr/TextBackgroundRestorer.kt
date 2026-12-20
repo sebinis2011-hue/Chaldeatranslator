@@ -25,6 +25,20 @@ object TextBackgroundRestorer {
         val crop = Bitmap.createBitmap(source, left, top, right - left, bottom - top)
         if (crop.width < 5 || crop.height < 5) return crop
 
+        // FGO dialogue panels are usually nearly flat. In that case a median
+        // border clean plate fully removes every source glyph; Telea alone can
+        // leave antialiased Japanese strokes when OCR bounds are fragmented.
+        val sourcePixels = IntArray(crop.width * crop.height)
+        crop.getPixels(sourcePixels, 0, crop.width, 0, 0, crop.width, crop.height)
+        val ring = (minOf(crop.width, crop.height) / 6).coerceIn(2, 6)
+        val estimate = BackgroundPatchEstimator.estimate(sourcePixels, crop.width, crop.height, ring)
+        if (estimate != null && estimate.meanAbsoluteDeviation <= 18) {
+            return Bitmap.createBitmap(crop.width, crop.height, Bitmap.Config.ARGB_8888).also {
+                it.eraseColor(estimate.color)
+                crop.recycle()
+            }
+        }
+
         val rgba = Mat()
         val gray = Mat()
         val rgb = Mat()
