@@ -39,7 +39,7 @@ object DialogueBlockAssembler {
         val bounds = region.bounds
         if (bounds.height < bounds.width * 1.18f) return false
         val japaneseCount = region.text.count {
-            it in '\\u3040'..'\\u30ff' || it in '\\u3400'..'\\u9fff'
+            it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff'
         }
         return japaneseCount >= 1 && japaneseCount >= region.text.count { it.isLetterOrDigit() } * 0.5
     }
