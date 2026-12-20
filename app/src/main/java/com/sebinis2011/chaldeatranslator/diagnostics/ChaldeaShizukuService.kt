@@ -21,8 +21,7 @@ class ChaldeaShizukuService : IChaldeaDiagnostics.Stub() {
             BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
                 var line: String?
                 while (reader.readLine().also { line = it } != null) {
-                    if (output.length >= 48000) break
-                    output.appendLine(line)
+                    if (output.length < 48000) output.appendLine(line)
                 }
             }
             val exitCode = process.waitFor()
