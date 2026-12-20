@@ -29,6 +29,13 @@ import android.widget.TextView
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
+import dev.chaldea.ocr.TextRegion
+import com.sebinis2011.chaldeatranslator.capture.FrameChangeGate
+import com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssembler
+import com.sebinis2011.chaldeatranslator.ocr.GameTextKind
+import com.sebinis2011.chaldeatranslator.ocr.GameTextLayout
+import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
+import java.nio.ByteBuffer
 import dev.chaldea.ocr.paddle.PaddleOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
@@ -40,6 +47,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private data class CaptureFrame(
+    val bitmap: Bitmap,
+    val roiLeft: Int,
+    val roiTop: Int,
+    val screenWidth: Int,
+    val screenHeight: Int,
+)
 
 private data class DetectedTextBlock(val text: String, val bounds: Rect)
 
@@ -56,6 +71,7 @@ class FloatingTranslatorService : Service() {
     private val translationBusy = AtomicBoolean(false)
     private val translationCache = object : LruCache<String, String>(128) {}
     private val captureEnabled = AtomicBoolean(false)
+    private val frameChangeGate = FrameChangeGate()
     @Volatile private var paddleEngine: PaddleOcrEngine? = null
 
     private lateinit var windowManager: WindowManager
@@ -69,6 +85,7 @@ class FloatingTranslatorService : Service() {
     private val translatedViews = mutableMapOf<Int, TextView>()
     private var screenWidth = 0
     private var screenHeight = 0
+    private var densityDpi = 0
     private var lastFrameAt = 0L
     private var candidateFingerprint = ""
     private var candidateCount = 0
@@ -132,46 +149,17 @@ class FloatingTranslatorService : Service() {
         val metrics = resources.displayMetrics
         screenWidth = metrics.widthPixels
         screenHeight = metrics.heightPixels
-        imageReader = ImageReader.newInstance(screenWidth, screenHeight, PixelFormat.RGBA_8888, 3).also { reader ->
-            reader.setOnImageAvailableListener({ source ->
-                var image: Image? = null
-                try {
-                    image = source.acquireLatestImage()
-                    if (image != null && captureEnabled.get() && !translationBusy.get()) {
-                        val now = SystemClock.elapsedRealtime()
-                        if (now - lastFrameAt >= FRAME_INTERVAL_MS && ocrBusy.compareAndSet(false, true)) {
-                            var frameBitmap: Bitmap? = null
-                            try {
-                                val decoded = imageToBitmap(image)
-                                frameBitmap = decoded
-                                lastFrameAt = now
-                                runOcr(decoded)
-                                // Ownership moves to runOcr and its inference coroutine.
-                                frameBitmap = null
-                            } catch (error: Exception) {
-                                frameBitmap?.recycle()
-                                ocrBusy.set(false)
-                                throw error
-                            }
-                        }
-                    }
-                } catch (_: Exception) {
-                    // A dropped frame must not stop continuous capture.
-                } finally {
-                    image?.close()
-                }
-            }, worker)
+        densityDpi = metrics.densityDpi
+        require(screenWidth > 0 && screenHeight > 0 && densityDpi > 0) {
+            "Dimensiones de pantalla inválidas."
         }
-        projection?.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() {
-                stopSelf()
-            }
-        }, worker)
+        projection?.registerCallback(projectionCallback, worker)
+        imageReader = createImageReader(screenWidth, screenHeight)
         virtualDisplay = projection?.createVirtualDisplay(
             "ChaldeaContinuousTranslator",
             screenWidth,
             screenHeight,
-            metrics.densityDpi,
+            densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader?.surface,
             null,
@@ -179,58 +167,192 @@ class FloatingTranslatorService : Service() {
         )
     }
 
-    private fun imageToBitmap(image: Image): Bitmap {
-        val plane = image.planes[0]
-        val paddedWidth = image.width +
-            (plane.rowStride - plane.pixelStride * image.width) / plane.pixelStride
-        val padded = Bitmap.createBitmap(paddedWidth, image.height, Bitmap.Config.ARGB_8888)
-        plane.buffer.rewind()
-        padded.copyPixelsFromBuffer(plane.buffer)
-        val cropped = Bitmap.createBitmap(padded, 0, 0, image.width, image.height)
-        if (cropped !== padded) padded.recycle()
-        return cropped
+    private fun createImageReader(width: Int, height: Int): ImageReader =
+        ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2).also { reader ->
+            reader.setOnImageAvailableListener({ source -> consumeLatestFrame(source) }, worker)
+        }
+
+    private fun consumeLatestFrame(source: ImageReader) {
+        if (!captureEnabled.get() || translationBusy.get()) {
+            // Always acquire and close the latest image so ImageReader buffers are released.
+            source.acquireLatestImage()?.close()
+            return
+        }
+        var image: Image? = null
+        var frame: CaptureFrame? = null
+        try {
+            image = source.acquireLatestImage() ?: return
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastFrameAt < FRAME_INTERVAL_MS || !ocrBusy.compareAndSet(false, true)) return
+            frame = imageToRoiFrame(image)
+            val candidate = frame ?: return
+            if (!frameChangeGate.shouldProcess(
+                    candidate.bitmap.width,
+                    candidate.bitmap.height,
+                    sampleRoiLuminance(image, candidate.roiLeft, candidate.roiTop,
+                        candidate.bitmap.width, candidate.bitmap.height)
+                )
+            ) {
+                candidate.bitmap.recycle()
+                frame = null
+                ocrBusy.set(false)
+                return
+            }
+            lastFrameAt = now
+            runOcr(candidate)
+            frame = null // ownership moves to the OCR coroutine
+        } catch (_: Exception) {
+            frame?.bitmap?.recycle()
+            if (frame != null || ocrBusy.get()) ocrBusy.set(false)
+            // A single damaged frame must not terminate the capture session.
+        } finally {
+            image?.close()
+        }
     }
 
-    private fun runOcr(bitmap: Bitmap) {
+    /** Copies only the lower dialogue ROI, not the full display bitmap. */
+    private fun imageToRoiFrame(image: Image): CaptureFrame {
+        val plane = image.planes.firstOrNull() ?: error("La captura no contiene un plano de imagen.")
+        val roiLeft = image.width / 10
+        val roiTop = (image.height * ROI_TOP_RATIO).toInt().coerceIn(0, image.height - 1)
+        val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
+        val roiHeight = (image.height - roiTop).coerceAtLeast(1)
+        val pixels = IntArray(roiWidth * roiHeight)
+        val buffer = plane.buffer
+        val base = buffer.position()
+        for (y in 0 until roiHeight) {
+            var sourceIndex = base + (roiTop + y) * plane.rowStride + roiLeft * plane.pixelStride
+            val targetIndex = y * roiWidth
+            for (x in 0 until roiWidth) {
+                val red = buffer.get(sourceIndex).toInt() and 0xff
+                val green = buffer.get(sourceIndex + 1).toInt() and 0xff
+                val blue = buffer.get(sourceIndex + 2).toInt() and 0xff
+                val alpha = buffer.get(sourceIndex + 3).toInt() and 0xff
+                pixels[targetIndex + x] = (alpha shl 24) or (red shl 16) or (green shl 8) or blue
+                sourceIndex += plane.pixelStride
+            }
+        }
+        return CaptureFrame(
+            bitmap = Bitmap.createBitmap(pixels, roiWidth, roiHeight, Bitmap.Config.ARGB_8888),
+            roiLeft = roiLeft,
+            roiTop = roiTop,
+            screenWidth = image.width,
+            screenHeight = image.height,
+        )
+    }
+
+    private fun sampleRoiLuminance(
+        image: Image,
+        left: Int,
+        top: Int,
+        width: Int,
+        height: Int,
+    ): IntArray {
+        val plane = image.planes.first()
+        val buffer = plane.buffer
+        val base = buffer.position()
+        val samples = IntArray(SAMPLE_COLUMNS * SAMPLE_ROWS)
+        for (row in 0 until SAMPLE_ROWS) {
+            val y = top + ((row + 0.5f) * height / SAMPLE_ROWS).toInt().coerceAtMost(height - 1)
+            for (column in 0 until SAMPLE_COLUMNS) {
+                val x = left + ((column + 0.5f) * width / SAMPLE_COLUMNS).toInt().coerceAtMost(width - 1)
+                val index = base + y * plane.rowStride + x * plane.pixelStride
+                val red = buffer.get(index).toInt() and 0xff
+                val green = buffer.get(index + 1).toInt() and 0xff
+                val blue = buffer.get(index + 2).toInt() and 0xff
+                samples[row * SAMPLE_COLUMNS + column] = (77 * red + 150 * green + 29 * blue) shr 8
+            }
+        }
+        return samples
+    }
+
+    private val projectionCallback = object : MediaProjection.Callback() {
+        override fun onStop() {
+            stopSelf()
+        }
+
+        override fun onCapturedContentResize(width: Int, height: Int) {
+            if (Build.VERSION.SDK_INT < 34 || width <= 0 || height <= 0) return
+            worker.post {
+                if (width == screenWidth && height == screenHeight) return@post
+                try {
+                    val replacement = createImageReader(width, height)
+                    virtualDisplay?.resize(width, height, densityDpi)
+                    virtualDisplay?.setSurface(replacement.surface)
+                    val previous = imageReader
+                    imageReader = replacement
+                    previous?.setOnImageAvailableListener(null, null)
+                    previous?.close()
+                    screenWidth = width
+                    screenHeight = height
+                    frameChangeGate.reset()
+                    candidateFingerprint = ""
+                    candidateCount = 0
+                } catch (_: Exception) {
+                    stopSelf()
+                }
+            }
+        }
+    }
+
+    private fun runOcr(frame: CaptureFrame) {
         val engine = paddleEngine
         if (engine == null) {
-            bitmap.recycle()
+            frame.bitmap.recycle()
             ocrBusy.set(false)
             return
         }
-        // PaddleOCR is synchronous: keep the capture callback free and retain the
-        // bitmap until ONNX Runtime has completed recognition.
         scope.launch(Dispatchers.Default) {
             try {
-                val result = engine.recognize(OcrInput(bitmap), OcrOptions(maxRegions = MAX_BLOCKS_PER_FRAME))
-                val blocks = extractScreenBlocks(result)
+                val result = engine.recognize(
+                    OcrInput(frame.bitmap),
+                    OcrOptions(
+                        languageTags = listOf("ja"),
+                        maxRegions = MAX_BLOCKS_PER_FRAME,
+                        writingDirection = dev.chaldea.ocr.OcrWritingDirection.HORIZONTAL,
+                    )
+                )
+                val blocks = extractScreenBlocks(result, frame)
                 withContext(Dispatchers.Main.immediate) {
                     if (blocks.isNotEmpty()) acceptOcrBlocks(blocks)
                 }
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main.immediate) { controlBubble?.text = "!" }
+            } catch (error: Exception) {
+                withContext(Dispatchers.Main.immediate) {
+                    controlBubble?.text = "!"
+                    controlBubble?.contentDescription = "Error de OCR: ${error.message ?: error.javaClass.simpleName}"
+                }
             } finally {
-                if (!bitmap.isRecycled) bitmap.recycle()
+                if (!frame.bitmap.isRecycled) frame.bitmap.recycle()
                 ocrBusy.set(false)
             }
         }
     }
 
-    private fun extractScreenBlocks(result: OcrResult): List<DetectedTextBlock> {
+    private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): List<DetectedTextBlock> {
+        val dialogueCandidates = result.regions.filter { region ->
+            region.text.trim().length >= MIN_BLOCK_LENGTH &&
+                GameTextLayout.classify(region, result.imageWidth, result.imageHeight) != GameTextKind.UI
+        }
+        val assembled = DialogueBlockAssembler.assemble(
+            dialogueCandidates,
+            result.imageWidth,
+            result.imageHeight,
+        ).map { it.region }
+        val screenRegions = ScreenCoordinateMapper.toScreen(
+            regions = assembled,
+            roiLeft = frame.roiLeft,
+            roiTop = frame.roiTop,
+            screenWidth = frame.screenWidth,
+            screenHeight = frame.screenHeight,
+        )
         val bubbleRect = Rect()
         controlBubble?.getGlobalVisibleRect(bubbleRect)
-        return result.regions.mapNotNull { region ->
-            val value = region.text.trim()
-            if (value.length < MIN_BLOCK_LENGTH) return@mapNotNull null
-            val source = region.bounds
+        return screenRegions.mapNotNull { region ->
             val bounds = Rect(
-                source.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0)),
-                source.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0)),
-                source.right.coerceIn(1, screenWidth.coerceAtLeast(1)),
-                source.bottom.coerceIn(1, screenHeight.coerceAtLeast(1))
+                region.bounds.left, region.bounds.top, region.bounds.right, region.bounds.bottom
             )
-            if (bounds.isEmpty || bubbleRect.contains(bounds.centerX(), bounds.centerY())) return@mapNotNull null
-            DetectedTextBlock(value, bounds)
+            if (bounds.isEmpty || bubbleRect.contains(bounds.centerX(), bounds.centerY())) null
+            else DetectedTextBlock(region.text, bounds)
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
     }
 
@@ -497,8 +619,10 @@ class FloatingTranslatorService : Service() {
         virtualDisplay = null
         imageReader?.close()
         imageReader = null
+        try { projection?.unregisterCallback(projectionCallback) } catch (_: Exception) {}
         projection?.stop()
         projection = null
+        frameChangeGate.reset()
         // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
         val engineToClose = paddleEngine
@@ -530,7 +654,10 @@ class FloatingTranslatorService : Service() {
         const val EXTRA_RESULT_DATA = "projection_result_data"
         private const val CHANNEL_ID = "chaldea_floating_translator"
         private const val NOTIFICATION_ID = 7312
-        private const val FRAME_INTERVAL_MS = 950L
+        private const val FRAME_INTERVAL_MS = 400L
+        private const val ROI_TOP_RATIO = 0.58f
+        private const val SAMPLE_COLUMNS = 32
+        private const val SAMPLE_ROWS = 24
         private const val STABLE_FRAMES = 2
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
