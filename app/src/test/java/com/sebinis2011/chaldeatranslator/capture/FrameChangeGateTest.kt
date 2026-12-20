@@ -60,6 +60,17 @@ class FrameChangeGateTest {
         assertTrue(gate.shouldProcess(100, 80, changed))
     }
 
+    @Test fun requestsOneFrameWhenPreviouslyMaskedAreaBecomesVisible() {
+        val gate = FrameChangeGate(minimumChangedSamples = 3, luminanceThreshold = 12)
+        val first = IntArray(96) { 80 }
+        for (index in 0 until 12) first[index] = -1
+        assertTrue(gate.shouldProcess(100, 80, first))
+
+        val revealed = IntArray(96) { 80 }
+        assertTrue(gate.shouldProcess(100, 80, revealed))
+        assertFalse(gate.shouldProcess(100, 80, revealed.copyOf()))
+    }
+
     @Test fun resetForcesFreshFrame() {
         val gate = FrameChangeGate()
         val frame = IntArray(96) { 80 }
