@@ -266,7 +266,8 @@ class FloatingTranslatorService : Service() {
             runOcr(candidate, ignoreOverlayRects = false)
             frame = null
             claimedOcrSlot = false
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            DiagnosticLog.record(this, "CAPTURE_FRAME_ERROR", "Falló el procesamiento de un fotograma.", level = "ERROR", details = error.javaClass.name + ": " + (error.message ?: "sin detalle"))
             frame?.bitmap?.recycle()
             if (claimedOcrSlot) ocrBusy.set(false)
             // A single damaged frame must not terminate the capture session.
@@ -952,6 +953,7 @@ class FloatingTranslatorService : Service() {
                 recordDiagnostic("OCR y motor local listos. Captura activa.")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
+                DiagnosticLog.record(this@FloatingTranslatorService, "MODEL_INIT_ERROR", "No se pudieron preparar los modelos.", level = "ERROR", details = error.javaClass.name + ": " + detail)
                 recordDiagnostic("Error al preparar modelos: $detail")
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = detail
