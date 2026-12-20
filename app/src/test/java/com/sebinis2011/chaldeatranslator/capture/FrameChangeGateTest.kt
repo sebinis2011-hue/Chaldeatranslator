@@ -46,7 +46,6 @@ class FrameChangeGateTest {
         gate.shouldProcess(100, 80, IntArray(96) { 80 })
         val masked = IntArray(96) { 80 }
         for (index in 0 until 12) masked[index] = -1
-        for (index in 0 until 12) masked[index] = -1
         assertFalse(gate.shouldProcess(100, 80, masked))
     }
 
