@@ -85,6 +85,8 @@ class FloatingTranslatorService : Service() {
     private var translationLayer: FrameLayout? = null
     private var controlBubble: TextView? = null
     private val translatedViews = mutableMapOf<Int, TextView>()
+    private val translatedViewBounds = mutableMapOf<Int, Rect>()
+    @Volatile private var overlayBoundsSnapshot: List<Rect> = emptyList()
     private var screenWidth = 0
     private var screenHeight = 0
     private var densityDpi = 0
@@ -359,17 +361,8 @@ class FloatingTranslatorService : Service() {
             screenWidth = frame.screenWidth,
             screenHeight = frame.screenHeight,
         )
-        // MediaProjection can include our own system overlays. Never OCR our translations.
-        val overlayRects = buildList {
-            controlBubble?.let { view ->
-                val rect = Rect()
-                if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) add(rect)
-            }
-            translatedViews.values.forEach { view ->
-                val rect = Rect()
-                if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) add(rect)
-            }
-        }
+        // Snapshot is updated on the main thread; OCR reads immutable geometry off-thread.
+        val overlayRects = overlayBoundsSnapshot
         return screenRegions.mapNotNull { region ->
             val bounds = Rect(
                 region.bounds.left, region.bounds.top, region.bounds.right, region.bounds.bottom
@@ -421,6 +414,16 @@ class FloatingTranslatorService : Service() {
             (green / count).toInt(),
             (blue / count).toInt(),
         )
+    }
+
+    private fun refreshOverlayBounds() {
+        val bounds = mutableListOf<Rect>()
+        controlBubble?.let { view ->
+            val rect = Rect()
+            if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) bounds += rect
+        }
+        translatedViewBounds.values.forEach { bounds += Rect(it) }
+        overlayBoundsSnapshot = bounds
     }
 
     private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
@@ -600,11 +603,15 @@ class FloatingTranslatorService : Service() {
             topMargin = top
         }
         view.layoutParams = params
+        translatedViewBounds[index] = Rect(left, top, left + width, top + height)
+        refreshOverlayBounds()
     }
 
     private fun clearTranslatedViews() {
         translatedViews.values.forEach { translationLayer?.removeView(it) }
         translatedViews.clear()
+        translatedViewBounds.clear()
+        refreshOverlayBounds()
     }
 
     private fun showOverlay() {
@@ -663,6 +670,7 @@ class FloatingTranslatorService : Service() {
             y = dp(110)
         }
         windowManager.addView(bubble, bubbleParams)
+        refreshOverlayBounds()
     }
 
     private fun ensureModelReady() {
