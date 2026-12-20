@@ -35,7 +35,7 @@ app = FastAPI(
         "API de traduccion literaria con glosario contextual de Fate. "
         "Requiere un servidor llama.cpp compatible con OpenAI."
     ),
-    version="0.1.1",
+    version="0.2.0",
 )
 
 
@@ -55,12 +55,77 @@ class TranslationRequest(BaseModel):
         return value
 
 
+class OcrBounds(BaseModel):
+    left: int = Field(ge=0)
+    top: int = Field(ge=0)
+    right: int = Field(gt=0)
+    bottom: int = Field(gt=0)
+
+    @field_validator("right")
+    @classmethod
+    def validate_right(cls, value: int, info):
+        left = info.data.get("left")
+        if left is not None and value <= left:
+            raise ValueError("El borde derecho debe estar después del izquierdo.")
+        return value
+
+    @field_validator("bottom")
+    @classmethod
+    def validate_bottom(cls, value: int, info):
+        top = info.data.get("top")
+        if top is not None and value <= top:
+            raise ValueError("El borde inferior debe estar después del superior.")
+        return value
+
+
+class OcrRegion(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=20000)
+    bounds: OcrBounds
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+
+    @field_validator("text")
+    @classmethod
+    def validate_region_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("El texto OCR no puede estar vacío.")
+        return value
+
+
+class OcrTranslationRequest(BaseModel):
+    image_width: int = Field(gt=0, le=16384)
+    image_height: int = Field(gt=0, le=16384)
+    engine_id: str = Field(min_length=1, max_length=120)
+    content_type: Literal["dialogue", "narration", "thought", "ability"] = "dialogue"
+    context: str | None = Field(default=None, max_length=4000)
+    regions: list[OcrRegion] = Field(min_length=1, max_length=32)
+
+
 class TranslationResponse(BaseModel):
     translation: str
     valid: bool
     errors: list[str]
     warnings: list[str]
     glossary: str
+
+
+class OcrRegionTranslation(BaseModel):
+    id: str
+    original_text: str
+    translation: str
+    bounds: OcrBounds
+    valid: bool
+    errors: list[str]
+    warnings: list[str]
+
+
+class OcrTranslationResponse(BaseModel):
+    engine_id: str
+    image_width: int
+    image_height: int
+    glossary: str
+    regions: list[OcrRegionTranslation]
 
 
 def require_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")):
@@ -109,6 +174,32 @@ def readiness():
     return {"status": "ready", "engine": "llama.cpp"}
 
 
+def translate_text(
+    text: str,
+    *,
+    content_type: str,
+    context: str | None,
+    glossary: dict,
+    engine: LlamaCppServerEngine,
+    max_tokens: int = 512,
+):
+    prompt = build_translation_prompt(
+        text,
+        glossary=glossary,
+        content_type=content_type,
+        context=context,
+        character=None,
+    )
+    try:
+        translated = engine.translate(prompt, max_tokens=max_tokens)
+    except EngineUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    return translated, validate_translation(text, translated, glossary)
+
+
 @app.post(
     "/v1/translate",
     response_model=TranslationResponse,
@@ -119,35 +210,58 @@ def translate(
     engine: LlamaCppServerEngine = Depends(get_engine),
 ):
     glossary = load_fate_glossary()
-    prompt = build_translation_prompt(
+    translated, validation = translate_text(
         payload.text,
-        glossary=glossary,
         content_type=payload.content_type,
         context=payload.context,
-        character=payload.character,
+        glossary=glossary,
+        engine=engine,
+        max_tokens=payload.max_tokens,
     )
-
-    try:
-        translated = engine.translate(
-            prompt,
-            max_tokens=payload.max_tokens,
-        )
-    except EngineUnavailableError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        ) from exc
-
-    validation = validate_translation(
-        payload.text,
-        translated,
-        glossary,
-    )
-
     return TranslationResponse(
         translation=translated,
         valid=validation["valid"],
         errors=validation["errors"],
         warnings=validation["warnings"],
         glossary=glossary["metadata"]["name"],
+    )
+
+
+@app.post(
+    "/v1/translate/ocr",
+    response_model=OcrTranslationResponse,
+    dependencies=[Depends(require_api_key)],
+)
+def translate_ocr(
+    payload: OcrTranslationRequest,
+    engine: LlamaCppServerEngine = Depends(get_engine),
+):
+    """Traduce en lote bloques OCR y conserva sus identificadores y coordenadas."""
+    glossary = load_fate_glossary()
+    translated_regions = []
+    for region in payload.regions:
+        translated, validation = translate_text(
+            region.text,
+            content_type=payload.content_type,
+            context=payload.context,
+            glossary=glossary,
+            engine=engine,
+        )
+        translated_regions.append(
+            OcrRegionTranslation(
+                id=region.id,
+                original_text=region.text,
+                translation=translated,
+                bounds=region.bounds,
+                valid=validation["valid"],
+                errors=validation["errors"],
+                warnings=validation["warnings"],
+            )
+        )
+    return OcrTranslationResponse(
+        engine_id=payload.engine_id,
+        image_width=payload.image_width,
+        image_height=payload.image_height,
+        glossary=glossary["metadata"]["name"],
+        regions=translated_regions,
     )

@@ -47,3 +47,33 @@ Documentación interactiva: `http://127.0.0.1:8000/docs`.
 En modo local, el lanzador configura `CHALDEA_LLAMACPP_URL=http://127.0.0.1:8080` automáticamente.
 
 No expongas la API en una interfaz pública ni cambies el host a `0.0.0.0` sin implementar controles de acceso y TLS.
+
+
+## Traducción por lotes desde Chaldea-OCR
+
+`POST /v1/translate/ocr` acepta los bloques reconocidos por Chaldea-OCR en una sola solicitud. Requiere el mismo encabezado `X-API-Key` que `/v1/translate`.
+
+Ejemplo:
+
+```bash
+curl -X POST "http://127.0.0.1:8000/v1/translate/ocr" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $API_KEY" \
+  -d '{
+    "image_width": 1080,
+    "image_height": 2400,
+    "engine_id": "pp-ocrv6-small-ja",
+    "content_type": "dialogue",
+    "context": "Captura de Fate/Grand Order.",
+    "regions": [
+      {
+        "id": "dialogue-0",
+        "text": "こんにちは、マスター。",
+        "bounds": {"left": 20, "top": 1800, "right": 420, "bottom": 1880},
+        "confidence": 0.97
+      }
+    ]
+  }'
+```
+
+La respuesta devuelve `regions` con `id`, `original_text`, `translation`, `bounds`, `valid` y `errors`. Los identificadores y coordenadas se conservan para que la aplicación Android pueda relacionar cada traducción con su bloque original. Se admiten hasta 32 regiones por solicitud. Las capturas no se envían al traductor, únicamente el texto OCR y sus coordenadas.
