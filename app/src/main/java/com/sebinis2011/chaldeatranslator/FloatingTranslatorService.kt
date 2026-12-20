@@ -211,7 +211,13 @@ class FloatingTranslatorService : Service() {
             val roiTop = (image.height * ROI_TOP_RATIO).toInt().coerceIn(0, image.height - 1)
             val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
             val roiHeight = (image.height - roiTop).coerceAtLeast(1)
-            val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
+            // Throttle the inexpensive frame probe too. Previously lastFrameAt
+            // advanced only after OCR was admitted, so unchanged screens were sampled
+            // on every display frame.
+            lastFrameAt = now
+            val samples = sampleRoiLuminance(
+                image, roiLeft, roiTop, roiWidth, roiHeight, overlayBoundsSnapshot
+            )
             if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
                 ocrBusy.set(false)
                 claimedOcrSlot = false
@@ -219,7 +225,6 @@ class FloatingTranslatorService : Service() {
             }
             val candidate = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight)
             frame = candidate
-            lastFrameAt = now
             runOcr(candidate)
             frame = null // ownership moves to the OCR coroutine
             claimedOcrSlot = false
@@ -271,24 +276,25 @@ class FloatingTranslatorService : Service() {
         top: Int,
         width: Int,
         height: Int,
+        excludedRects: List<Rect>,
     ): IntArray {
         val plane = image.planes.first()
         val buffer = plane.buffer
         val base = buffer.position()
-        val samples = IntArray(SAMPLE_COLUMNS * SAMPLE_ROWS)
+        // -1 marks samples hidden by our own overlay. FrameChangeGate ignores
+        // these positions, preventing translated pixels from feeding back into OCR.
+        val samples = IntArray(SAMPLE_COLUMNS * SAMPLE_ROWS) { -1 }
         for (row in 0 until SAMPLE_ROWS) {
             val y = top + ((row + 0.5f) * height / SAMPLE_ROWS).toInt().coerceAtMost(height - 1)
             for (column in 0 until SAMPLE_COLUMNS) {
                 val x = left + ((column + 0.5f) * width / SAMPLE_COLUMNS).toInt().coerceAtMost(width - 1)
-                // Average a small neighborhood instead of sampling one pixel.
-                // This catches short typewriter glyph changes that fall between
-                // sparse grid points while keeping the gate far cheaper than OCR.
                 var luminanceSum = 0
                 var sampleCount = 0
                 for (dy in -2..2) {
                     val sampleY = (y + dy).coerceIn(top, top + height - 1)
                     for (dx in -2..2) {
                         val sampleX = (x + dx).coerceIn(left, left + width - 1)
+                        if (excludedRects.any { it.contains(sampleX, sampleY) }) continue
                         val index = base + sampleY * plane.rowStride + sampleX * plane.pixelStride
                         val red = buffer.get(index).toInt() and 0xff
                         val green = buffer.get(index + 1).toInt() and 0xff
@@ -297,7 +303,9 @@ class FloatingTranslatorService : Service() {
                         sampleCount++
                     }
                 }
-                samples[row * SAMPLE_COLUMNS + column] = luminanceSum / sampleCount
+                if (sampleCount > 0) {
+                    samples[row * SAMPLE_COLUMNS + column] = luminanceSum / sampleCount
+                }
             }
         }
         return samples
@@ -399,7 +407,9 @@ class FloatingTranslatorService : Service() {
             if (bounds.isEmpty || overlayRects.any { Rect.intersects(it, bounds) }) null
             else {
                 // Include the antialiased outline and a narrow context ring.
-                val padding = (minOf(bounds.width(), bounds.height()) / 10).coerceIn(2, 6)
+                // Give inpainting enough context to cover antialiased Japanese glyph
+                // edges, especially when PaddleOCR splits one phrase into fragments.
+                val padding = (minOf(bounds.width(), bounds.height()) / 8).coerceIn(4, 10)
                 bounds.inset(-padding, -padding)
                 bounds.intersect(Rect(0, 0, frame.screenWidth, frame.screenHeight))
                 val roiBounds = Rect(
@@ -460,10 +470,37 @@ class FloatingTranslatorService : Service() {
         overlayBoundsSnapshot = bounds
     }
 
-    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>, sourceBitmap: Bitmap) {
-        val fingerprint = blocks.joinToString("\n") {
-            "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
+    private fun fingerprintOf(blocks: List<DetectedTextBlock>): String =
+        blocks.joinToString("\n") { block ->
+            val bounds = block.bounds
+            val quantum = FINGERPRINT_COORDINATE_QUANTUM
+            val normalizedText = block.text.trim().replace(Regex("\\s+"), " ")
+            "$normalizedText|${bounds.left / quantum},${bounds.top / quantum}," +
+                "${bounds.right / quantum},${bounds.bottom / quantum}"
         }
+
+    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>, sourceBitmap: Bitmap) {
+        // An empty result while a translated block is visible usually means the
+        // capture saw our own overlay and the OCR filter correctly rejected it.
+        // Retire the old overlay only after a real frame change outside its bounds
+        // (the frame gate masks those bounds), then force a clean OCR pass.
+        if (blocks.isEmpty()) {
+            if (translatedViews.isNotEmpty()) {
+                overlayGeneration++
+                pendingTranslation?.let(::releaseUnrenderedPatches)
+                pendingTranslation = null
+                clearTranslatedViews()
+                lastTranslatedFingerprint = ""
+                candidateFingerprint = ""
+                candidateCount = 0
+                candidateBlocks = emptyList()
+                frameChangeGate.reset()
+                recordDiagnostic("Diálogo anterior retirado; buscando el siguiente texto.")
+            }
+            return
+        }
+
+        val fingerprint = fingerprintOf(blocks)
         if (fingerprint == candidateFingerprint) {
             candidateCount++
             candidateBlocks = blocks
@@ -476,17 +513,13 @@ class FloatingTranslatorService : Service() {
         if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
             overlayGeneration++
             // Keep the previous overlay until replacement translations arrive.
-            // This avoids blanking the whole dialogue on every small scene update.
-            pendingTranslation?.forEach { block ->
-                block.backgroundPatch?.let { if (!it.isRecycled) it.recycle() }
-            }
+            pendingTranslation?.let(::releaseUnrenderedPatches)
             pendingTranslation = candidateBlocks.map { block ->
                 DetectedTextBlock(
                     text = block.text,
                     bounds = Rect(block.bounds),
                     backgroundColor = block.backgroundColor,
                     roiBounds = Rect(block.roiBounds),
-                    // Reconstruct only after the same OCR layout is stable.
                     backgroundPatch = TextBackgroundRestorer.restore(sourceBitmap, block.roiBounds),
                 )
             }
@@ -502,9 +535,7 @@ class FloatingTranslatorService : Service() {
                     val blocks = pendingTranslation ?: break
                     pendingTranslation = null
                     val generation = overlayGeneration
-                    val fingerprint = blocks.joinToString("\n") {
-                        "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
-                    }
+                    val fingerprint = fingerprintOf(blocks)
                     if (fingerprint == lastTranslatedFingerprint) {
                         releaseUnrenderedPatches(blocks)
                         continue
@@ -868,6 +899,7 @@ class FloatingTranslatorService : Service() {
         private const val SAMPLE_COLUMNS = 32
         private const val SAMPLE_ROWS = 24
         private const val STABLE_FRAMES = 2
+        private const val FINGERPRINT_COORDINATE_QUANTUM = 8
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
