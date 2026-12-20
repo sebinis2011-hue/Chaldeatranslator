@@ -101,8 +101,8 @@ class PaddleOcrEngine(
      * instead of marking every Latin fragment as Japanese.
      */
     private fun inferLanguageTag(text: String, fallback: String?): String? {
-        val hasKana = text.any { it in '\\u3040'..'\\u30ff' }
-        val hasCjk = text.any { it in '\\u3400'..'\\u9fff' }
+        val hasKana = text.any { it in '\u3040'..'\u30ff' }
+        val hasCjk = text.any { it in '\u3400'..'\u9fff' }
         val hasLatin = text.any { it in 'A'..'Z' || it in 'a'..'z' }
         return when {
             hasKana -> "ja"
