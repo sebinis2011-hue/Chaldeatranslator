@@ -40,11 +40,11 @@ object DialogueBlockAssembler {
         val bounds = region.bounds
         val codePoints = region.text.codePointCount(0, region.text.length)
         // A multi-character tall box is a clear vertical-column candidate.
-        if (bounds.height >= bounds.width * 2.2f) return true
-        if (codePoints >= 2 && bounds.height >= bounds.width * 1.18f) return true
+        if (bounds.height.toFloat() >= bounds.width * 2.2f) return true
+        if (codePoints >= 2 && bounds.height.toFloat() >= bounds.width * 1.18f) return true
         // Paddle may return one glyph per box. Infer a vertical column only when
         // another Japanese glyph is stacked at nearly the same x coordinate.
-        if (bounds.height < bounds.width * 0.72f) return false
+        if (bounds.height.toFloat() < bounds.width * 0.72f) return false
         return allRegions.any { other ->
             if (other === region || !containsJapanese(other.text)) return@any false
             val a = bounds
@@ -87,7 +87,7 @@ object DialogueBlockAssembler {
             val previousBounds = previous?.let { union(it.map(Column::bounds)) }
             val gap = previousBounds?.let { max(0, it.left - column.bounds.right) } ?: 0
             val allowedGap = previousBounds?.let { max(it.width, column.bounds.width) * 1.8f } ?: Float.MAX_VALUE
-            if (previous == null || gap > allowedGap) paragraphs += mutableListOf(column)
+            if (previous == null || gap.toFloat() > allowedGap) paragraphs += mutableListOf(column)
             else previous += column
         }
 
