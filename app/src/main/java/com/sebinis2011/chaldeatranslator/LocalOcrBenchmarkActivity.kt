@@ -63,6 +63,7 @@ private fun LocalOcrBenchmarkScreen() {
     var samples by remember { mutableStateOf(emptyList<BenchmarkSample>()) }
     var status by remember { mutableStateOf("Las capturas y el informe permanecen en este teléfono.") }
     var busy by remember { mutableStateOf(false) }
+    var meikiStatus by remember { mutableStateOf("Meiki MNN todavía no se ha inspeccionado en este dispositivo.") }
 
     val imagePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
@@ -160,6 +161,24 @@ private fun LocalOcrBenchmarkScreen() {
                         }
                     }, enabled = !busy && samples.isNotEmpty()) { Text("Ejecutar PaddleOCR") }
                 }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            busy = true
+                            meikiStatus = "Descargando modelos MNN verificados y creando sesiones CPU…"
+                            try {
+                                meikiStatus = MeikiMnnRuntime.inspectPinnedModels(context)
+                            } catch (error: Exception) {
+                                meikiStatus = error.message ?: "Falló la inspección de modelos Meiki MNN."
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Comprobar runtime y modelos Meiki MNN") }
+                Text(meikiStatus, style = MaterialTheme.typography.bodySmall)
                 Button(onClick = { reportExporter.launch("fgo-ocr-benchmark.md") }, enabled = !busy && samples.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
                     Text("Exportar informe de texto")
                 }
@@ -214,7 +233,8 @@ private fun buildBenchmarkReport(samples: List<BenchmarkSample>): String = build
     appendLine("- Date: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())}")
     appendLine("- Device: ${android.os.Build.MODEL} / Android ${android.os.Build.VERSION.RELEASE}")
     appendLine("- Baseline: PaddleOCR PP-OCRv6-small")
-    appendLine("- Candidate: Meiki MNN not yet integrated")
+    appendLine("- Candidate: Meiki MNN 3.6.2 runtime/model inspection only; OCR inference adapter not yet integrated")
+    appendLine("- Candidate status: MNN model loading/tensor inspection only; no Meiki OCR inference yet.")
     appendLine("- Captures remain local; this report contains OCR text and metadata only.")
     appendLine()
     samples.forEachIndexed { index, sample ->
