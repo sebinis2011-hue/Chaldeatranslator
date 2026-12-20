@@ -23,6 +23,12 @@ class GameTextLayoutTest {
         assertEquals(text, groups.single().regions.single())
     }
 
+    @Test fun doesNotDiscardSingleJapaneseGlyphAsLatinNoise() {
+        val glyph = TextRegion("漢", TextBounds(700, 590, 724, 630))
+        val groups = GameTextLayout.group(OcrResult(1608, 720, listOf(glyph), "test"))
+        assertEquals(glyph, groups.flatMap { it.regions }.single())
+    }
+
     @Test fun recognizesLowerScreenDialogue() {
         val dialogue = TextRegion("ここから先へ進みましょう", TextBounds(200, 570, 900, 630))
         assertEquals(
