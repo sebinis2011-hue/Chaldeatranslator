@@ -184,20 +184,17 @@ class FloatingTranslatorService : Service() {
             image = source.acquireLatestImage() ?: return
             val now = SystemClock.elapsedRealtime()
             if (now - lastFrameAt < FRAME_INTERVAL_MS || !ocrBusy.compareAndSet(false, true)) return
-            frame = imageToRoiFrame(image)
-            val candidate = frame ?: return
-            if (!frameChangeGate.shouldProcess(
-                    candidate.bitmap.width,
-                    candidate.bitmap.height,
-                    sampleRoiLuminance(image, candidate.roiLeft, candidate.roiTop,
-                        candidate.bitmap.width, candidate.bitmap.height)
-                )
-            ) {
-                candidate.bitmap.recycle()
-                frame = null
+            val roiLeft = image.width / 10
+            val roiTop = (image.height * ROI_TOP_RATIO).toInt().coerceIn(0, image.height - 1)
+            val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
+            val roiHeight = (image.height - roiTop).coerceAtLeast(1)
+            val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
+            if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
                 ocrBusy.set(false)
                 return
             }
+            frame = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight)
+            val candidate = requireNotNull(frame)
             lastFrameAt = now
             runOcr(candidate)
             frame = null // ownership moves to the OCR coroutine
@@ -211,12 +208,14 @@ class FloatingTranslatorService : Service() {
     }
 
     /** Copies only the lower dialogue ROI, not the full display bitmap. */
-    private fun imageToRoiFrame(image: Image): CaptureFrame {
+    private fun imageToRoiFrame(
+        image: Image,
+        roiLeft: Int,
+        roiTop: Int,
+        roiWidth: Int,
+        roiHeight: Int,
+    ): CaptureFrame {
         val plane = image.planes.firstOrNull() ?: error("La captura no contiene un plano de imagen.")
-        val roiLeft = image.width / 10
-        val roiTop = (image.height * ROI_TOP_RATIO).toInt().coerceIn(0, image.height - 1)
-        val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
-        val roiHeight = (image.height - roiTop).coerceAtLeast(1)
         val pixels = IntArray(roiWidth * roiHeight)
         val buffer = plane.buffer
         val base = buffer.position()
