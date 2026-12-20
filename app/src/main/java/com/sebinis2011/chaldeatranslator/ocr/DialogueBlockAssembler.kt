@@ -120,7 +120,7 @@ object DialogueBlockAssembler {
 
         return paragraphs.map { paragraph ->
             val fragments = paragraph.flatMap { it.regions }
-            val text = paragraph.joinToString("\\n") { line ->
+            val text = paragraph.joinToString("\n") { line ->
                 line.regions.sortedBy { it.bounds.left }.joinToString("") { it.text.trim() }
             }.trim()
             val confidenceValues = fragments.mapNotNull { it.confidence }
