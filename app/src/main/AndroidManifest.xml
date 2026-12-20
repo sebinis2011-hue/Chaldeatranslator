@@ -12,6 +12,7 @@
             android:name=".FloatingTranslatorService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <activity android:name=".LocalOcrBenchmarkActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
