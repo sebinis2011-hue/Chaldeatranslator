@@ -60,7 +60,7 @@ object ShizukuDiagnosticsClient {
                     Thread {
                         val result = try {
                             val remote = IChaldeaDiagnostics.Stub.asInterface(binder)
-                            remote.collectRecentLogs(300)
+                            remote.collectRecentLogs(300, android.os.Process.myPid())
                         } catch (error: Exception) {
                             "Error consultando el servicio Shizuku: " +
                                 (error.message ?: error.javaClass.simpleName)
