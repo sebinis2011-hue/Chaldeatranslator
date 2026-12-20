@@ -667,7 +667,7 @@ class FloatingTranslatorService : Service() {
         // This keeps panel gradients, borders and nearby artwork instead of
         // replacing the whole OCR box with a flat sampled color.
         view.background = BitmapDrawable(resources, backgroundPatch).apply {
-            isFilterBitmap = false
+            setFilterBitmap(false)
         }
         val params = FrameLayout.LayoutParams(width, height).apply {
             leftMargin = left
