@@ -59,7 +59,8 @@ private data class DetectedTextBlock(
     val text: String,
     val bounds: Rect,
     val backgroundColor: Int,
-    val backgroundPatch: Bitmap,
+    val roiBounds: Rect,
+    val backgroundPatch: Bitmap? = null,
 )
 
 /**
@@ -344,7 +345,7 @@ class FloatingTranslatorService : Service() {
                     OcrOptions(
                         languageTags = listOf("ja"),
                         maxRegions = MAX_BLOCKS_PER_FRAME,
-                        writingDirection = dev.chaldea.ocr.OcrWritingDirection.HORIZONTAL,
+                        writingDirection = dev.chaldea.ocr.OcrWritingDirection.AUTO,
                     )
                 )
                 val blocks = extractScreenBlocks(result, frame)
@@ -355,7 +356,7 @@ class FloatingTranslatorService : Service() {
                 withContext(Dispatchers.Main.immediate) {
                     // Empty OCR results are meaningful: after two stable frames they
                     // retire stale translations from the previous dialogue.
-                    acceptOcrBlocks(blocks)
+                    acceptOcrBlocks(blocks, frame.bitmap)
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -410,7 +411,7 @@ class FloatingTranslatorService : Service() {
                     text = region.text,
                     bounds = bounds,
                     backgroundColor = sampleOverlayBackground(frame.bitmap, roiBounds),
-                    backgroundPatch = TextBackgroundRestorer.restore(frame.bitmap, roiBounds),
+                    roiBounds = roiBounds,
                 )
             }
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
@@ -458,7 +459,7 @@ class FloatingTranslatorService : Service() {
         overlayBoundsSnapshot = bounds
     }
 
-    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
+    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>, sourceBitmap: Bitmap) {
         val fingerprint = blocks.joinToString("\n") {
             "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
         }
@@ -475,8 +476,18 @@ class FloatingTranslatorService : Service() {
             overlayGeneration++
             // Keep the previous overlay until replacement translations arrive.
             // This avoids blanking the whole dialogue on every small scene update.
-            pendingTranslation = candidateBlocks.map {
-                DetectedTextBlock(it.text, Rect(it.bounds), it.backgroundColor, it.backgroundPatch)
+            pendingTranslation?.forEach { block ->
+                block.backgroundPatch?.let { if (!it.isRecycled) it.recycle() }
+            }
+            pendingTranslation = candidateBlocks.map { block ->
+                DetectedTextBlock(
+                    text = block.text,
+                    bounds = Rect(block.bounds),
+                    backgroundColor = block.backgroundColor,
+                    roiBounds = Rect(block.roiBounds),
+                    // Reconstruct only after the same OCR layout is stable.
+                    backgroundPatch = TextBackgroundRestorer.restore(sourceBitmap, block.roiBounds),
+                )
             }
             startPendingTranslation()
         }
@@ -493,7 +504,10 @@ class FloatingTranslatorService : Service() {
                     val fingerprint = blocks.joinToString("\n") {
                         "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
                     }
-                    if (fingerprint == lastTranslatedFingerprint) continue
+                    if (fingerprint == lastTranslatedFingerprint) {
+                        releaseUnrenderedPatches(blocks)
+                        continue
+                    }
 
                     val engine = ChaldeaRuntime.engine
                     val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
@@ -547,7 +561,9 @@ class FloatingTranslatorService : Service() {
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (generation == overlayGeneration && translated.isNotBlank()) {
-                                showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, block.backgroundPatch)
+                                block.backgroundPatch?.let { patch ->
+                                    showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
+                                }
                             }
                         }
                     }
@@ -556,6 +572,7 @@ class FloatingTranslatorService : Service() {
                         lastTranslatedFingerprint = fingerprint
                         removeStaleTranslatedViews(blocks.indices.toSet())
                     }
+                    releaseUnrenderedPatches(blocks)
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -597,6 +614,15 @@ class FloatingTranslatorService : Service() {
         }
         flush()
         return parsed
+    }
+
+    private fun releaseUnrenderedPatches(blocks: List<DetectedTextBlock>) {
+        blocks.forEach { block ->
+            val patch = block.backgroundPatch ?: return@forEach
+            if (translatedBackgrounds.values.none { it === patch } && !patch.isRecycled) {
+                patch.recycle()
+            }
+        }
     }
 
     private fun showTranslatedBlock(
