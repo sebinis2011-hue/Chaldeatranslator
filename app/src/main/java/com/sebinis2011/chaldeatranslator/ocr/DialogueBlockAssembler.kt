@@ -61,7 +61,7 @@ object DialogueBlockAssembler {
     }
 
     private fun containsJapanese(text: String): Boolean = text.any {
-        it in '\\u3040'..'\\u30ff' || it in '\\u3400'..'\\u9fff'
+        it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff'
     }
 
     private fun assembleVertical(regions: List<TextRegion>): List<Block> {
