@@ -1,0 +1,235 @@
+package com.sebinis2011.chaldeatranslator
+
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import dev.chaldea.ocr.OcrInput
+import dev.chaldea.ocr.OcrOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private data class BenchmarkSample(
+    val file: File,
+    val sha256: String,
+    val width: Int,
+    val height: Int,
+    val reference: String = "",
+    val hypothesis: String = "",
+    val latencyMs: Long? = null,
+    val error: String? = null,
+)
+
+class LocalOcrBenchmarkActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { LocalOcrBenchmarkScreen() }
+    }
+}
+
+@Composable
+private fun LocalOcrBenchmarkScreen() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var samples by remember { mutableStateOf(emptyList<BenchmarkSample>()) }
+    var status by remember { mutableStateOf("Las capturas y el informe permanecen en este teléfono.") }
+    var busy by remember { mutableStateOf(false) }
+
+    val imagePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNotEmpty()) scope.launch {
+            busy = true
+            status = "Copiando capturas al espacio privado…"
+            try {
+                val imported = withContext(Dispatchers.IO) {
+                    val dir = File(context.filesDir, "benchmark/fgo-v1/images").apply { mkdirs() }
+                    uris.mapIndexedNotNull { index, uri ->
+                        runCatching {
+                            val bitmap = decodeBitmap(uri)
+                            val file = File(dir, "fgo-${System.currentTimeMillis()}-${index}.png")
+                            file.outputStream().use { out ->
+                                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) { "No se pudo guardar la imagen." }
+                            }
+                            val sample = BenchmarkSample(
+                                file = file,
+                                sha256 = sha256(file),
+                                width = bitmap.width,
+                                height = bitmap.height
+                            )
+                            bitmap.recycle()
+                            sample
+                        }.getOrNull()
+                    }
+                }
+                samples = samples + imported
+                status = "${imported.size} capturas importadas. No se han enviado a ningún servidor."
+            } catch (error: Exception) {
+                status = error.message ?: "No se pudieron importar las capturas."
+            } finally { busy = false }
+        }
+    }
+
+    val reportExporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/markdown")
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+                        it.write(buildBenchmarkReport(samples))
+                    } ?: error("Android no pudo crear el informe.")
+                }
+            }.onSuccess { status = "Informe exportado. Puedes compartir solo ese archivo de texto." }
+             .onFailure { status = it.message ?: "Falló la exportación." }
+        }
+    }
+
+    MaterialTheme {
+        Scaffold { padding ->
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("Benchmark local de FGO", style = MaterialTheme.typography.headlineSmall)
+                Text("Primera fase: recopilar capturas y medir PaddleOCR en el dispositivo. Meiki MNN se añadirá como segundo motor separado cuando su runtime y modelos estén integrados.")
+                Text(status, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { imagePicker.launch(arrayOf("image/png", "image/jpeg", "image/webp")) }, enabled = !busy) {
+                        Text("Añadir capturas")
+                    }
+                    Button(onClick = {
+                        scope.launch {
+                            if (samples.isEmpty()) { status = "Primero añade capturas."; return@launch }
+                            busy = true
+                            status = "Preparando PaddleOCR. La primera descarga requiere conexión…"
+                            var engine: dev.chaldea.ocr.OcrEngine? = null
+                            try {
+                                engine = PaddleOcrModelManager.createEngine(context)
+                                val results = withContext(Dispatchers.IO) {
+                                    samples.map { sample ->
+                                        runCatching {
+                                            val bitmap = BitmapFactoryCompat.decode(sample.file)
+                                            val result = try {
+                                                engine!!.recognize(OcrInput(bitmap), OcrOptions(languageTags = listOf("ja")))
+                                            } finally { bitmap.recycle() }
+                                            sample.copy(
+                                                hypothesis = result.regions.joinToString("\n") { it.text },
+                                                latencyMs = result.processingTimeMillis
+                                            )
+                                        }.getOrElse { sample.copy(error = it.message ?: "OCR failed") }
+                                    }
+                                }
+                                samples = results
+                                status = "PaddleOCR terminó: ${results.size} capturas procesadas. Añade las transcripciones de referencia y exporta el informe."
+                            } catch (error: Exception) {
+                                status = error.message ?: "No se pudo ejecutar PaddleOCR."
+                            } finally {
+                                runCatching { engine?.close() }
+                                busy = false
+                            }
+                        }
+                    }, enabled = !busy && samples.isNotEmpty()) { Text("Ejecutar PaddleOCR") }
+                }
+                Button(onClick = { reportExporter.launch("fgo-ocr-benchmark.md") }, enabled = !busy && samples.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                    Text("Exportar informe de texto")
+                }
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    itemsIndexed(samples) { index, sample ->
+                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Muestra ${index + 1} · ${sample.width}×${sample.height}")
+                                Text("SHA-256: ${sample.sha256.take(16)}…", style = MaterialTheme.typography.labelSmall)
+                                OutlinedTextField(
+                                    value = sample.reference,
+                                    onValueChange = { value -> samples = samples.toMutableList().also { it[index] = sample.copy(reference = value) } },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Texto japonés correcto (opcional por ahora)") },
+                                    minLines = 1
+                                )
+                                if (sample.hypothesis.isNotBlank()) Text("PaddleOCR: ${sample.hypothesis}")
+                                sample.latencyMs?.let { Text("Latencia: ${it} ms") }
+                                sample.error?.let { Text("Error: $it") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun decodeBitmap(uri: Uri): Bitmap {
+    val source = ImageDecoder.createSource(AppContextHolder.context!!.contentResolver, uri)
+    return ImageDecoder.decodeBitmap(source) { decoder, _, _ -> decoder.isMutableRequired = false }
+}
+
+private object AppContextHolder {
+    var context: android.content.Context? = null
+}
+
+private object BitmapFactoryCompat {
+    fun decode(file: File): Bitmap {
+        val source = ImageDecoder.createSource(file)
+        return ImageDecoder.decodeBitmap(source) { decoder, _, _ -> decoder.isMutableRequired = false }
+    }
+}
+
+private fun sha256(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().buffered().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) { val count = input.read(buffer); if (count < 0) break; digest.update(buffer, 0, count) }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+private fun buildBenchmarkReport(samples: List<BenchmarkSample>): String = buildString {
+    appendLine("# FGO OCR benchmark")
+    appendLine("- Date: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())}")
+    appendLine("- Device: ${android.os.Build.MODEL} / Android ${android.os.Build.VERSION.RELEASE}")
+    appendLine("- Baseline: PaddleOCR PP-OCRv6-small")
+    appendLine("- Candidate: Meiki MNN not yet integrated")
+    appendLine("- Captures remain local; this report contains OCR text and metadata only.")
+    appendLine()
+    samples.forEachIndexed { index, sample ->
+        appendLine("## Sample ${index + 1}")
+        appendLine("- Image: ${sample.file.name}")
+        appendLine("- SHA-256: ${sample.sha256}")
+        appendLine("- Dimensions: ${sample.width}x${sample.height}")
+        appendLine("- Latency: ${sample.latencyMs?.let { "$it ms" } ?: "not run"}")
+        appendLine("- Reference: ${sample.reference.ifBlank { "(not entered)"} }")
+        appendLine("- PaddleOCR: ${sample.hypothesis.ifBlank { "(not run)"} }")
+        sample.error?.let { appendLine("- Error: $it") }
+        appendLine()
+    }
+}
