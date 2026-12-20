@@ -58,6 +58,8 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.StandardCopyOption
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -546,17 +548,43 @@ private fun LibraryScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SettingsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var captureDiagnostic by remember { mutableStateOf("Todavía no hay una sesión OCR registrada.") }
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences(
+            FloatingTranslatorService.DIAGNOSTICS_PREFS,
+            android.content.Context.MODE_PRIVATE
+        )
+        val status = prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_STATUS, null)
+        val updated = prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_UPDATED_AT, 0L)
+        captureDiagnostic = if (status.isNullOrBlank()) {
+            "Todavía no hay una sesión OCR registrada."
+        } else {
+            val time = if (updated > 0L) DateFormat.getTimeInstance().format(Date(updated)) else "hora desconocida"
+            "$status\nActualizado: $time"
+        }
+    }
+
     Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
+        modifier = modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         SectionHeading("Ajustes", "Privacidad y funcionamiento")
-        SettingsRow("Procesamiento", "Diseñado para inferencia local")
-        SettingsRow("Conexión", "No se requiere cuenta ni API de pago")
-        SettingsRow("Modelo", "Index Translate 2B · GGUF local mediante llama.cpp")
-        SettingsRow("Datos", "El historial persistente aún no está implementado")
+        SettingsRow("Procesamiento", "OCR y traducción se ejecutan localmente")
+        SettingsRow("Conexión", "No se necesita Termux, API local ni clave X-API-Key")
+        SettingsRow("Modelo", "Index Translate 2B · GGUF local mediante llama.cpp/JNI")
+        SettingsRow("Datos", "No se guardan capturas ni texto OCR en el diagnóstico")
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("ÚLTIMO DIAGNÓSTICO OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(captureDiagnostic, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         Text(
-            "El texto se procesa localmente con el GGUF cargado. La compatibilidad del modelo y el rendimiento deben validarse en el dispositivo.",
+            "El diagnóstico guarda estados, conteos, tiempos y errores. No conserva capturas ni el contenido reconocido. La precisión, memoria, temperatura e interacción deben validarse en el dispositivo.",
             color = ChaldeaMuted,
             style = MaterialTheme.typography.bodySmall
         )
