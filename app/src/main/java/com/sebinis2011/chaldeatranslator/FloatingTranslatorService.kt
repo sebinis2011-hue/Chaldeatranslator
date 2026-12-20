@@ -618,11 +618,12 @@ class FloatingTranslatorService : Service() {
         }
         translationLayer = null
         controlBubble = null
+        try { projection?.unregisterCallback(projectionCallback) } catch (_: Exception) {}
+        try { imageReader?.setOnImageAvailableListener(null, null) } catch (_: Exception) {}
         virtualDisplay?.release()
         virtualDisplay = null
         imageReader?.close()
         imageReader = null
-        try { projection?.unregisterCallback(projectionCallback) } catch (_: Exception) {}
         projection?.stop()
         projection = null
         frameChangeGate.reset()
