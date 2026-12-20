@@ -31,11 +31,11 @@ def contains_term(text, term):
     if not isinstance(text, str) or not text or not isinstance(term, str) or not term:
         return False
 
-    if re.fullmatch(r"[^\\w\\s]+", term):
+    if re.fullmatch(r"[^\w\s]+", term):
         return term in text
 
     if all(ord(char) < 128 for char in term):
-        pattern = r"(?<!\\w)" + re.escape(term) + r"(?!\\w)"
+        pattern = r"(?<!\w)" + re.escape(term) + r"(?!\w)"
         return re.search(pattern, text, flags=re.IGNORECASE) is not None
 
     return term.casefold() in text.casefold()
