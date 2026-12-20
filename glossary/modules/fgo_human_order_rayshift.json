@@ -1,0 +1,120 @@
+{
+  "module": {
+    "id": "fgo_human_order_rayshift",
+    "name": "Human Order, Rayshift y fundamentos",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "none",
+    "version": "1.0.0",
+    "sources": [
+      "https://anime.fate-go.jp/ep7-tv/special/word/",
+      "https://www.fate-go.jp/world/1st/"
+    ]
+  },
+  "terms": [
+    {
+      "id": "klein_coffin",
+      "category": "chaldea_systems",
+      "source": [
+        "クラインコフィン",
+        "霊子筐体",
+        "Klein Coffin"
+      ],
+      "target": "Klein Coffin",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Contenedor de transferencia usado durante Rayshift. El sitio oficial de la serie lo identifica como una cápsula semejante a un ataúd para el procedimiento."
+    },
+    {
+      "id": "human_history",
+      "category": "fgo_story",
+      "source": [
+        "人類史",
+        "Human History"
+      ],
+      "target": "Human History",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Historia que la humanidad ha construido y continuará construyendo. Distinguir de Human Order, que designa el principio que sostiene su continuidad y prosperidad."
+    },
+    {
+      "id": "human_order_foundation",
+      "category": "fgo_story",
+      "source": [
+        "人理定礎",
+        "Human Order Foundation"
+      ],
+      "target": "Human Order Foundation",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Fundamento que sostiene Human Order. En el glosario oficial de Babylonia se explica que su valor expresa la importancia de cada punto histórico."
+    },
+    {
+      "id": "human_order_foundation_value",
+      "category": "fgo_story",
+      "source": [
+        "人理定礎値",
+        "Human Order Foundation Value"
+      ],
+      "target": "Human Order Foundation Value",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Valor que indica la importancia de un punto de la historia para el fundamento de Human Order."
+    },
+    {
+      "id": "human_order_restoration",
+      "category": "fgo_story",
+      "source": [
+        "人理修復",
+        "Human Order Restoration"
+      ],
+      "target": "Human Order Restoration",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Misión de restaurar la continuidad de la historia humana mediante la resolución de las anomalías históricas."
+    },
+    {
+      "id": "human_order_protection_designation",
+      "category": "fgo_story",
+      "source": [
+        "人理守護指定",
+        "Human Order Protection Designation"
+      ],
+      "target": "Human Order Protection Designation",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Denominación que aparece en el texto oficial asociado a la misión original de Chaldea. No confundir con Grand Order como término de la misión ni con Grand como rango."
+    },
+    {
+      "id": "manifestation",
+      "category": "summoning",
+      "source": [
+        "現界",
+        "Manifestation"
+      ],
+      "target": "Manifestation",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aparición efectiva de una entidad espiritual en el mundo físico. Distinguir de invocación, que es el proceso de llamarla."
+    },
+    {
+      "id": "magical_energy",
+      "category": "magecraft",
+      "source": [
+        "魔力",
+        "Magical Energy"
+      ],
+      "target": "Magical Energy",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Energía consumida para ejercer Magecraft. No traducir automáticamente como Mana: la fuente oficial distingue el Mana externo (大源) del Od interno (小源)."
+    }
+  ]
+}

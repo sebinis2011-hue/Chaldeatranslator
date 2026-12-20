@@ -1,0 +1,170 @@
+{
+  "module": {
+    "id": "fgo_progression_items",
+    "name": "Progresión, Servants y objetos",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "none",
+    "version": "1.0.0",
+    "sources": [
+      "https://webview.fate-go.jp/webview/help/"
+    ]
+  },
+  "terms": [
+    {
+      "id": "master_exp",
+      "category": "progression",
+      "source": [
+        "マスターEXP",
+        "Master EXP"
+      ],
+      "target": "Master EXP",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Experiencia que aumenta el nivel del Master."
+    },
+    {
+      "id": "friend_points",
+      "category": "progression",
+      "source": [
+        "フレンドポイント",
+        "Friend Points"
+      ],
+      "target": "Friend Points",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Puntos obtenidos mediante apoyos y recompensas; se utilizan en Friend Point Summon."
+    },
+    {
+      "id": "append_skill",
+      "category": "servant_progression",
+      "source": [
+        "アペンドスキル",
+        "Append Skill"
+      ],
+      "target": "Append Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Habilidad adicional desbloqueable con Servant Coins."
+    },
+    {
+      "id": "servant_coin",
+      "category": "servant_progression",
+      "source": [
+        "サーヴァントコイン",
+        "Servant Coin"
+      ],
+      "target": "Servant Coin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda asociada a un Servant y utilizada para desbloquear Append Skills y otras mejoras."
+    },
+    {
+      "id": "bond_level",
+      "category": "servant_progression",
+      "source": [
+        "絆Lv.",
+        "Bond Level"
+      ],
+      "target": "Bond Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Nivel de vínculo entre el Master y un Servant; no confundir con nivel de Servant."
+    },
+    {
+      "id": "ascension",
+      "category": "servant_progression",
+      "source": [
+        "霊基再臨",
+        "Ascension"
+      ],
+      "target": "Ascension",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
+    },
+    {
+      "id": "code_opener",
+      "category": "game_items",
+      "source": [
+        "コード・オープナー",
+        "Code Opener"
+      ],
+      "target": "Code Opener",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto utilizado para desbloquear un Command Code Slot."
+    },
+    {
+      "id": "code_remover",
+      "category": "game_items",
+      "source": [
+        "コード・リムーバー",
+        "Code Remover"
+      ],
+      "target": "Code Remover",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto utilizado para retirar la apertura de un Command Code Slot."
+    },
+    {
+      "id": "unregistered_spirit_origin",
+      "category": "game_items",
+      "source": [
+        "無記名霊基",
+        "Unregistered Spirit Origin"
+      ],
+      "target": "Unregistered Spirit Origin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto de intercambio obtenido bajo las condiciones de invocación indicadas por el juego; no confundir con Saint Graph."
+    },
+    {
+      "id": "mana_prism",
+      "category": "game_items",
+      "source": [
+        "マナプリズム",
+        "Mana Prism"
+      ],
+      "target": "Mana Prism",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop."
+    },
+    {
+      "id": "rare_prism",
+      "category": "game_items",
+      "source": [
+        "レアプリズム",
+        "Rare Prism"
+      ],
+      "target": "Rare Prism",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop obtenida mediante condiciones específicas de conversión o recompensas."
+    },
+    {
+      "id": "servant_level",
+      "category": "servant_progression",
+      "source": [
+        "サーヴァントLv.",
+        "Servant Level"
+      ],
+      "target": "Servant Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Nivel de desarrollo numérico del Servant; distinguir de Bond Level."
+    }
+  ]
+}

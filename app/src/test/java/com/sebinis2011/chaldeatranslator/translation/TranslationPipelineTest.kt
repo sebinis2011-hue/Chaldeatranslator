@@ -1,0 +1,111 @@
+package com.sebinis2011.chaldeatranslator.translation
+
+import com.sebinis2011.chaldeatranslator.inference.InferenceEngine
+import com.sebinis2011.chaldeatranslator.inference.RuntimeInfo
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TranslationPipelineTest {
+    private val glossary = GlossaryDocument(
+        metadata = GlossaryMetadata(name = "Test Fate Glossary"),
+        terms = listOf(
+            GlossaryTerm(
+                id = "command_spell",
+                source = listOf("Command Spell"),
+                target = "Command Spell",
+                mode = "fixed"
+            )
+        )
+    )
+
+    @Test
+    fun translatesWithoutCallingOptionalReviewerByDefault() = runBlocking {
+        val engine = FakeInferenceEngine(
+            "Hola, Master. Usa tu Command Spell.",
+            "This must not be requested."
+        )
+        val result = TranslationPipeline(engine, glossary).translate(
+            TranslationInput("Master, use your Command Spell.")
+        )
+
+        assertEquals(1, engine.prompts.size)
+        assertNull(result.review)
+        assertTrue(result.validation.valid)
+        assertTrue(engine.prompts.single().contains("español latino"))
+    }
+
+    @Test
+    fun runsAdvisoryReviewSequentiallyOnTheSameEngine() = runBlocking {
+        val engine = FakeInferenceEngine(
+            "Hola, Master. Usa tu Command Spell.",
+            "SIN OBSERVACIONES"
+        )
+        val result = TranslationPipeline(engine, glossary).translate(
+            TranslationInput(
+                text = "Master, use your Command Spell.",
+                character = "Ritsuka",
+                context = "A battle scene.",
+                requestReview = true
+            )
+        )
+
+        assertEquals(2, engine.prompts.size)
+        assertTrue(engine.prompts[1].contains("REVISIÓN DE CALIDAD"))
+        assertTrue(engine.prompts[1].contains("Ritsuka"))
+        assertTrue(engine.prompts[1].contains("Hola, Master."))
+        assertEquals("Hola, Master. Usa tu Command Spell.", result.translation)
+        assertNotNull(result.review)
+        assertTrue(result.review!!.completed)
+        assertEquals("SIN OBSERVACIONES", result.review.feedback)
+    }
+
+    @Test
+    fun reviewerFailureDoesNotDiscardSuccessfulTranslation() = runBlocking {
+        val engine = FakeInferenceEngine("Hola, Master.", failureOnCall = 2)
+        val result = TranslationPipeline(engine, glossary).translate(
+            TranslationInput("Hello, Master.", requestReview = true)
+        )
+
+        assertEquals("Hola, Master.", result.translation)
+        assertNotNull(result.review)
+        assertFalse(result.review!!.completed)
+        assertNotNull(result.review.error)
+    }
+
+    @Test
+    fun rejectsBlankInputBeforeInference() = runBlocking {
+        val engine = FakeInferenceEngine("unused")
+        try {
+            TranslationPipeline(engine, glossary).translate(TranslationInput("  "))
+            throw AssertionError("Expected blank input to be rejected")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(engine.prompts.isEmpty())
+        }
+    }
+
+    private class FakeInferenceEngine(
+        private val translation: String,
+        private val review: String = "",
+        private val failureOnCall: Int? = null
+    ) : InferenceEngine {
+        val prompts = mutableListOf<String>()
+
+        override suspend fun loadModel(modelFile: File) = Unit
+
+        override suspend fun translate(prompt: String, maxTokens: Int): String {
+            prompts += prompt
+            if (prompts.size == failureOnCall) error("simulated inference failure")
+            return if (prompts.size == 1) translation else review
+        }
+
+        override suspend fun cancel() = Unit
+        override suspend fun unloadModel() = Unit
+        override fun runtimeInfo() = RuntimeInfo("fake", true)
+    }
+}

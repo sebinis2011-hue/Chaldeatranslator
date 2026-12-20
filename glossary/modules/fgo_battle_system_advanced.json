@@ -1,0 +1,118 @@
+{
+  "module": {
+    "id": "fgo_battle_system_advanced",
+    "name": "Sistema de combate avanzado",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "none",
+    "version": "1.0.0",
+    "sources": [
+      "https://www.fate-go.jp/howto/system.html"
+    ]
+  },
+  "terms": [
+    {
+      "id": "command_order_battle",
+      "category": "gameplay",
+      "source": [
+        "コマンドオーダーバトル",
+        "Command Order Battle"
+      ],
+      "target": "Command Order Battle",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre oficial del sistema de combate de FGO, organizado en Tactical Phase y Command Phase."
+    },
+    {
+      "id": "tactical_phase",
+      "category": "gameplay",
+      "source": [
+        "タクティカルフェイズ",
+        "Tactical Phase"
+      ],
+      "target": "Tactical Phase",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Fase del combate en la que se pueden activar las habilidades propias de los Servants y las habilidades del Mystic Code del Master."
+    },
+    {
+      "id": "command_phase",
+      "category": "gameplay",
+      "source": [
+        "コマンドフェイズ",
+        "Command Phase"
+      ],
+      "target": "Command Phase",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Fase en la que el Master selecciona las Command Cards que determinan los ataques de los Servants."
+    },
+    {
+      "id": "quick_chain",
+      "category": "gameplay",
+      "source": [
+        "クイックチェイン",
+        "Quick Chain"
+      ],
+      "target": "Quick Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al seleccionar tres Command Cards Quick; genera Critical Stars adicionales."
+    },
+    {
+      "id": "arts_chain",
+      "category": "gameplay",
+      "source": [
+        "アーツチェイン",
+        "Arts Chain"
+      ],
+      "target": "Arts Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al seleccionar tres Command Cards Arts; aumenta el NP Gauge."
+    },
+    {
+      "id": "buster_chain",
+      "category": "gameplay",
+      "source": [
+        "バスターチェイン",
+        "Buster Chain"
+      ],
+      "target": "Buster Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al seleccionar tres Command Cards Buster; aumenta el poder de ataque."
+    },
+    {
+      "id": "mighty_chain",
+      "category": "gameplay",
+      "source": [
+        "マイティチェイン",
+        "Mighty Chain"
+      ],
+      "target": "Mighty Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al combinar una Quick, una Arts y una Buster Card, sin importar el orden."
+    },
+    {
+      "id": "class_affinity",
+      "category": "gameplay",
+      "source": [
+        "クラス相性",
+        "Class Affinity"
+      ],
+      "target": "Class Affinity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de ventaja o desventaja entre clases que modifica el daño infligido y recibido."
+    }
+  ]
+}
