@@ -51,6 +51,25 @@ class TestGlossaryIntegrity(unittest.TestCase):
         }
         self.assertEqual(collisions, {})
 
+    def test_fate_cosmology_module_is_present_and_counted(self):
+        terms = self.glossary["terms"]
+        cosmology = [term for term in terms if term.get("category") == "fate_cosmology"]
+        self.assertEqual(len(cosmology), 18)
+        self.assertEqual(self.glossary["metadata"]["version"], "1.3.0")
+        self.assertEqual(self.glossary["metadata"]["total_terms"], 120)
+
+    def test_required_cosmology_concepts_are_not_lost(self):
+        ids = {term["id"] for term in self.glossary["terms"]}
+        expected = {
+            "counter_force", "alaya", "gaia", "texture",
+            "reverse_side_of_the_world", "age_of_gods", "age_of_man",
+            "mystery", "divine_spirit", "phantasmal_species",
+            "elemental", "fairy", "counter_guardian", "parallel_world",
+            "quantum_time_lock", "pruning_theoretical_phenomenon",
+            "imaginary_number_space", "divine_authority",
+        }
+        self.assertTrue(expected.issubset(ids), sorted(expected - ids))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
