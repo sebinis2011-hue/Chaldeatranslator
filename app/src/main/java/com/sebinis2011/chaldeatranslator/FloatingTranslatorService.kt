@@ -315,7 +315,7 @@ class FloatingTranslatorService : Service() {
                 val result = engine.recognize(
                     OcrInput(frame.bitmap),
                     OcrOptions(
-                        languageTags = listOf("ja", "en"),
+                        languageTags = listOf("ja"),
                         maxRegions = MAX_BLOCKS_PER_FRAME,
                         writingDirection = dev.chaldea.ocr.OcrWritingDirection.HORIZONTAL,
                     )
@@ -415,7 +415,9 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
-        val fingerprint = blocks.joinToString("\n") { it.text }
+        val fingerprint = blocks.joinToString("\n") {
+                        "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
+                    }
         if (fingerprint == candidateFingerprint) {
             candidateCount++
             candidateBlocks = blocks
