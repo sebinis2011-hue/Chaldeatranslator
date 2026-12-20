@@ -392,6 +392,7 @@ class FloatingTranslatorService : Service() {
 
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
+            DiagnosticLog.record(this@FloatingTranslatorService, "PROJECTION_STOP", "Android detuvo la sesión de captura.", level = "WARN")
             stopSelf()
         }
 
@@ -400,6 +401,7 @@ class FloatingTranslatorService : Service() {
             worker.post {
                 if (width == screenWidth && height == screenHeight) return@post
                 try {
+                    DiagnosticLog.record(this@FloatingTranslatorService, "CAPTURE_RESIZE", "Android cambió el tamaño del contenido capturado.", details = width.toString() + "x" + height)
                     val replacement = createImageReader(width, height)
                     virtualDisplay?.resize(width, height, densityDpi)
                     virtualDisplay?.setSurface(replacement.surface)
@@ -412,7 +414,8 @@ class FloatingTranslatorService : Service() {
                     frameChangeGate.reset()
                     candidateFingerprint = ""
                     candidateCount = 0
-                } catch (_: Exception) {
+                } catch (error: Exception) {
+                    DiagnosticLog.record(this@FloatingTranslatorService, "CAPTURE_RESIZE_ERROR", "Falló el ajuste de la superficie de captura.", level = "ERROR", details = error.javaClass.name + ": " + (error.message ?: "sin detalle"))
                     stopSelf()
                 }
             }
@@ -422,6 +425,7 @@ class FloatingTranslatorService : Service() {
     private fun runOcr(frame: CaptureFrame, ignoreOverlayRects: Boolean) {
         val engine = paddleEngine
         if (engine == null) {
+            DiagnosticLog.record(this, "OCR_ENGINE_MISSING", "El motor OCR no está inicializado.", level = "ERROR")
             frame.bitmap.recycle()
             ocrBusy.set(false)
             return
