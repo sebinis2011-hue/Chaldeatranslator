@@ -40,6 +40,14 @@ class GameTextLayoutTest {
         assertEquals(listOf(shortDialogue), groups[GameTextKind.DIALOGUE]?.regions)
     }
 
+    @Test fun doesNotDiscardDialogueJustBecauseItMentionsUruk() {
+        val dialogue = TextRegion("ウルクを守るために戦いましょう", TextBounds(180, 570, 900, 630))
+        assertEquals(
+            GameTextKind.DIALOGUE,
+            GameTextLayout.classify(dialogue, 1608, 720)
+        )
+    }
+
     @Test fun recognizesLowerScreenDialogue() {
         val dialogue = TextRegion("ここから先へ進みましょう", TextBounds(200, 570, 900, 630))
         assertEquals(
