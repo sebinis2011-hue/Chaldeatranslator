@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "language": "es-419",
     "description": "Glosario canon de Fate y Fate/Grand Order. Entradas organizadas por módulos temáticos, con prioridad a fuentes oficiales y exclusión de fanon.",
-    "total_terms": 81
+    "total_terms": 102
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -25,7 +25,8 @@
     "fgo_chaldea_systems": "Sistemas de Chaldea e Historia Humana",
     "fgo_summoning": "Invocación y manifestación en FGO",
     "fgo_places": "Lugares y términos históricos de FGO",
-    "fgo_battle_ui": "Interfaz y terminología de combate de FGO"
+    "fgo_battle_ui": "Interfaz y terminología de combate de FGO",
+    "fgo_progression": "Mejora y progresión de Servants"
   },
   "terms": [
     {
@@ -728,14 +729,14 @@
       "id": "fgo_trismegistus",
       "category": "fgo_chaldea_systems",
       "source": [
-        "霊子演算装置・トリスメギストス",
+        "霊子収集機関・トリスメギストス",
         "Trismegistus"
       ],
       "target": "Trismegistus",
       "mode": "preserve",
-      "confidence": "high",
+      "confidence": "medium",
       "scope": "fgo",
-      "notes": "Sistema/dispositivo de cálculo spiritron de Chaldea. Conservar como nombre propio. Fuente oficial de contexto de Chaldea: https://fate-go.us/world/1st/"
+      "notes": "Motor de recolección/procesamiento de Spiritrons asociado a Chaldea. La investigación encontró respaldo secundario, pero no una entrada de glosario primario NA accesible para confirmar toda su función; mantener el nombre propio y no expandir su definición sin contexto de juego. Fuente secundaria localizada en la investigación TinyFish; confianza media."
     },
     {
       "id": "fgo_laplace",
@@ -746,9 +747,9 @@
       ],
       "target": "Laplace",
       "mode": "preserve",
-      "confidence": "high",
+      "confidence": "medium",
       "scope": "fgo",
-      "notes": "Sistema de registro de fenómenos de Chaldea. Conservar como nombre propio. Fuente oficial: https://fate-go.us/world/1st/"
+      "notes": "Sistema de registro de fenómenos/pasado asociado a Chaldea. La denominación aparece en material secundario consultado, pero la búsqueda no halló una entrada de glosario primario NA accesible que permita fijar una descripción técnica completa. Mantener Laplace como nombre propio y no forzar explicaciones adicionales."
     },
     {
       "id": "fgo_spiritron",
@@ -784,11 +785,11 @@
         "Coffin",
         "Rayshift Coffin"
       ],
-      "target": "Coffin",
+      "target": "Klein Coffin",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Cápsula con forma de ataúd en la que se introduce al sujeto durante Rayshift. No confundir con una tumba literal. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+      "notes": "Cápsula con forma de ataúd en la que se introduce el Master durante Rayshift. Mantener Klein Coffin como nombre, no reducirlo al genérico Coffin cuando el japonés especifica クラインコフィン. Fuentes oficiales: https://anime.fate-go.jp/ep7-tv/special/word/"
     },
     {
       "id": "fgo_demi_servant",
@@ -1039,6 +1040,277 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Modalidad de invocación que utiliza Saint Quartz. No confundir con Friend Point Summon. Fuente oficial: https://fate-go.us/howto/"
+    },
+    {
+      "id": "fgo_overcharge",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Overcharge",
+        "オーバーチャージ"
+      ],
+      "target": "Overcharge",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Estado de carga del NP por encima del 100%; aumenta o modifica el efecto de Overcharge propio del Noble Phantasm. No confundir con NP Level. Fuente oficial: https://webview.fate-go.us/webview/notice/beginner_03.html"
+    },
+    {
+      "id": "fgo_critical_stars",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Critical Stars",
+        "クリティカルスター"
+      ],
+      "target": "Critical Stars",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Recurso generado principalmente mediante Quick Cards y utilizado para determinar la probabilidad de Critical Hits. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_critical_hit",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Critical Hit",
+        "Critical"
+      ],
+      "target": "Critical Hit",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Golpe que obtiene bonificación de daño al consumir/usar Critical Stars según la distribución del turno. No traducir la palabra critical en cualquier contexto ajeno al combate como este término. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_brave_chain",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Brave Chain",
+        "ブレイブチェイン"
+      ],
+      "target": "Brave Chain",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Secuencia de tres Command Cards del mismo Servant que habilita un Extra Attack. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_np_chain",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Noble Phantasm Chain",
+        "NP Chain"
+      ],
+      "target": "Noble Phantasm Chain",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Activación de dos o más Noble Phantasms en el mismo turno; concede un bonus de cadena. No confundir con Brave Chain. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_enemy_charge_gauge",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Enemy Charge Gauge",
+        "Charge Gauge"
+      ],
+      "target": "Charge Gauge",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Indicador de carga del enemigo que anuncia la disponibilidad de su ataque especial. Distinguirlo del NP Gauge del jugador/Servant. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_master_skill",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Master Skill",
+        "Master Skills"
+      ],
+      "target": "Master Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Habilidades que el Master puede utilizar mediante el Mystic Code equipado. No confundir con las Skills propias de un Servant. Fuente oficial: https://fate-go.us/howto/system.html"
+    },
+    {
+      "id": "fgo_servant_skill",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Servant Skill",
+        "Servant Skills"
+      ],
+      "target": "Skill",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Habilidad propia de un Servant, utilizable durante el combate y sujeta a cooldown. Distinguir de Master Skill. Fuente oficial: https://fate-go.us/howto/system.html"
+    },
+    {
+      "id": "fgo_skill_cooldown_turns",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Cooldown",
+        "Skill Cooldown"
+      ],
+      "target": "Cooldown",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cantidad de turnos que deben pasar antes de reutilizar una Skill. En la interfaz puede aparecer como Cooldown. Fuente oficial: https://fate-go.us/howto/system.html"
+    },
+    {
+      "id": "fgo_invincibility",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Invincibility",
+        "無敵"
+      ],
+      "target": "Invincibility",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto defensivo que impide recibir daño de ataques durante su duración, salvo excepciones mecánicas específicas. Mantener diferenciado de Evasion. La definición detallada de excepciones puede variar por habilidad."
+    },
+    {
+      "id": "fgo_evasion",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Evasion",
+        "回避"
+      ],
+      "target": "Evasion",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto defensivo que permite evitar ataques durante un número de golpes/turnos indicado. No intercambiar con Invincibility."
+    },
+    {
+      "id": "fgo_guts",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Guts",
+        "ガッツ"
+      ],
+      "target": "Guts",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto de supervivencia que permite al Servant recuperarse con HP tras recibir un golpe fatal, si el efecto sigue activo."
+    },
+    {
+      "id": "fgo_servant_enhancement",
+      "category": "fgo_progression",
+      "source": [
+        "Servant Enhancement"
+      ],
+      "target": "Servant Enhancement",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Sistema para aumentar el nivel y las estadísticas de un Servant mediante materiales y EXP. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_skill_enhancement",
+      "category": "fgo_progression",
+      "source": [
+        "Skill Enhancement"
+      ],
+      "target": "Skill Enhancement",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Mejora de una Skill mediante materiales; puede aumentar su efecto y reducir su cooldown. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_np_level",
+      "category": "fgo_progression",
+      "source": [
+        "NP Level",
+        "Noble Phantasm Level"
+      ],
+      "target": "NP Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nivel de mejora del Noble Phantasm, que aumenta su potencia y puede ampliar el límite de carga del NP Gauge. No es el porcentaje de carga ni Overcharge. Fuente oficial: https://webview.fate-go.us/webview/notice/beginner_03.html"
+    },
+    {
+      "id": "fgo_spiritron_dress",
+      "category": "fgo_progression",
+      "source": [
+        "Spiritron Dress",
+        "霊衣"
+      ],
+      "target": "Spiritron Dress",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Vestimenta alternativa desbloqueable para ciertos Servants. No implica por sí misma una nueva clase o un Saint Graph diferente. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_support_servant",
+      "category": "fgo_progression",
+      "source": [
+        "Support Servant"
+      ],
+      "target": "Support Servant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Servant seleccionado desde la lista de apoyo de otro Master para acompañar al grupo en una quest. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_action_points",
+      "category": "game_systems",
+      "source": [
+        "Action Points",
+        "AP"
+      ],
+      "target": "AP",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Puntos de acción consumidos al iniciar quests. AP es también una sigla común fuera de FGO; aplicar esta entrada solo en contexto de juego. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_embers",
+      "category": "fgo_progression",
+      "source": [
+        "Ember",
+        "Embers",
+        "EXP Card"
+      ],
+      "target": "Ember",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Carta de experiencia utilizada para subir el nivel de un Servant. No confundir con material de ascensión. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_hero_crystal",
+      "category": "fgo_progression",
+      "source": [
+        "Hero Crystal",
+        "Hero Crystals"
+      ],
+      "target": "Hero Crystal",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Material utilizado para mejorar los parámetros de HP y ATK de los Servants. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_max_limit_break",
+      "category": "fgo_progression",
+      "source": [
+        "Max Limit Break",
+        "MLB"
+      ],
+      "target": "Max Limit Break",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Estado de una Craft Essence tras alcanzar su máximo límite de desbloqueo mediante copias. No confundir con elevar su nivel. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
     }
   ]
 }
