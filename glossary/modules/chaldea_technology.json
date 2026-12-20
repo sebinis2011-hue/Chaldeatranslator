@@ -1,0 +1,79 @@
+{
+  "module": {
+    "id": "chaldea_technology",
+    "name": "Tecnología y sistemas de Chaldea",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "none",
+    "version": "1.0.0",
+    "sources": [
+      "https://www.fate-go.jp/world/1st/"
+    ]
+  },
+  "terms": [
+    {
+      "id": "laplace",
+      "category": "chaldea_systems",
+      "source": [
+        "ラプラス",
+        "Laplace"
+      ],
+      "target": "Laplace",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre del sistema de registro de fenómenos históricos de Chaldea."
+    },
+    {
+      "id": "trismegistus",
+      "category": "chaldea_systems",
+      "source": [
+        "トリスメギストス",
+        "Trismegistus"
+      ],
+      "target": "Trismegistus",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre del dispositivo de cálculo espiritual de Chaldea."
+    },
+    {
+      "id": "fate_summoning_system",
+      "category": "chaldea_systems",
+      "source": [
+        "守護英霊召喚システム・フェイト",
+        "FATE Summoning System"
+      ],
+      "target": "FATE Summoning System",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre oficial del sistema de invocación de Espíritus Heroicos de Chaldea; FATE es un nombre propio."
+    },
+    {
+      "id": "human_order_continuation_assurance_organization",
+      "category": "chaldea_systems",
+      "source": [
+        "人理継続保障機関",
+        "Human Order Continuation Assurance Organization"
+      ],
+      "target": "Human Order Continuation Assurance Organization",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Denominación institucional completa de Chaldea; no confundir con Human Order como concepto."
+    },
+    {
+      "id": "spiritronization",
+      "category": "chaldea_systems",
+      "source": [
+        "霊子化",
+        "Spiritronization"
+      ],
+      "target": "Spiritronization",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Proceso de convertir al sujeto en estado de Spiritron para procedimientos de Rayshift."
+    }
+  ]
+}
