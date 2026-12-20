@@ -73,7 +73,7 @@ class PaddleOcrEngine(
                     text = item.text,
                     bounds = TextBounds(left, top, right, bottom),
                     confidence = item.confidence.takeIf { it.isFinite() }?.coerceIn(0f, 1f),
-                    languageTag = options.languageTags.singleOrNull(),
+                    languageTag = inferLanguageTag(item.text, options.languageTags.singleOrNull()),
                 )
             }.toList()
             return OcrResult(
@@ -92,6 +92,23 @@ class PaddleOcrEngine(
                 throw OcrException(OcrErrorCode.CANCELLED, "PaddleOCR recognition was cancelled.", t)
             }
             throw OcrException(OcrErrorCode.RECOGNITION_FAILED, "PaddleOCR recognition failed.", t)
+        }
+    }
+
+    /**
+     * languageTags is metadata for consumers, not a model switch. The bundled
+     * recognizer is multilingual, so label each returned region from its script
+     * instead of marking every Latin fragment as Japanese.
+     */
+    private fun inferLanguageTag(text: String, fallback: String?): String? {
+        val hasKana = text.any { it in '\\u3040'..'\\u30ff' }
+        val hasCjk = text.any { it in '\\u3400'..'\\u9fff' }
+        val hasLatin = text.any { it in 'A'..'Z' || it in 'a'..'z' }
+        return when {
+            hasKana -> "ja"
+            hasLatin && !hasCjk -> "en"
+            hasCjk -> fallback ?: "ja"
+            else -> fallback
         }
     }
 
