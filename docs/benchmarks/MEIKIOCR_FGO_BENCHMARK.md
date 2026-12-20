@@ -124,3 +124,19 @@ MeikiOCR is not eligible to replace the baseline until:
 - The existing translation, glossary, overlay, and capture paths remain unchanged outside the isolated experiment.
 
 A better OCR score alone is not enough if the candidate is too slow, too large, or unreliable on the actual phone.
+
+
+## On-device capture collector (experimental Android screen)
+
+The experimental APK adds a **Benchmark OCR local de FGO** entry on the translation dashboard.
+
+1. Capture FGO dialogue screenshots on the phone using Android's screenshot controls.
+2. Open the local benchmark screen and select several PNG/JPEG/WebP screenshots from the device picker.
+3. The app copies them into its private app storage, calculates SHA-256 and records dimensions. The screenshots are not uploaded.
+4. Tap **Ejecutar PaddleOCR** to run the current PP-OCRv6-small baseline locally. The first run downloads the pinned model files and therefore requires internet; later runs reuse the verified local copies.
+5. Enter the exact Japanese reference transcription in each sample card.
+6. Export **fgo-ocr-benchmark.md**. The report contains device metadata, hashes, OCR text, latency, CER and exact-line results where a reference was entered.
+
+The report is text-only. Do not share it publicly without checking that OCR output does not contain private information. The original images stay in app-private storage until app data is cleared.
+
+**Important phase boundary:** this collector currently executes the PaddleOCR baseline only. It does not yet execute Meiki MNN. The next implementation step is the separate Meiki adapter, with pinned MNN runtime/model versions, before this UI can produce a true A/B comparison. The production OCR path is not changed.
