@@ -180,10 +180,14 @@ class FloatingTranslatorService : Service() {
         }
         var image: Image? = null
         var frame: CaptureFrame? = null
+        var claimedOcrSlot = false
         try {
             image = source.acquireLatestImage() ?: return
             val now = SystemClock.elapsedRealtime()
-            if (now - lastFrameAt < FRAME_INTERVAL_MS || !ocrBusy.compareAndSet(false, true)) return
+            if (now - lastFrameAt < FRAME_INTERVAL_MS) return
+            if (!ocrBusy.compareAndSet(false, true)) return
+            claimedOcrSlot = true
+
             val roiLeft = image.width / 10
             val roiTop = (image.height * ROI_TOP_RATIO).toInt().coerceIn(0, image.height - 1)
             val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
@@ -191,16 +195,18 @@ class FloatingTranslatorService : Service() {
             val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
             if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
                 ocrBusy.set(false)
+                claimedOcrSlot = false
                 return
             }
-            frame = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight)
-            val candidate = requireNotNull(frame)
+            val candidate = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight)
+            frame = candidate
             lastFrameAt = now
             runOcr(candidate)
             frame = null // ownership moves to the OCR coroutine
+            claimedOcrSlot = false
         } catch (_: Exception) {
             frame?.bitmap?.recycle()
-            if (frame != null || ocrBusy.get()) ocrBusy.set(false)
+            if (claimedOcrSlot) ocrBusy.set(false)
             // A single damaged frame must not terminate the capture session.
         } finally {
             image?.close()
