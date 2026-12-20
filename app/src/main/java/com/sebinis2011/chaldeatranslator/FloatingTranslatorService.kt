@@ -526,6 +526,10 @@ class FloatingTranslatorService : Service() {
                             cachedTranslationPipeline = it
                         }
                     }
+                    // Translate the complete visible dialogue before touching the overlay.
+                    // This prevents a frame containing a mixture of the previous and
+                    // current Spanish lines while the local model works through a batch.
+                    val readyToRender = mutableListOf<Triple<Int, DetectedTextBlock, String>>()
                     blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
                         if (generation != overlayGeneration) return@forEach
                         val uncached = batch.filter { (_, block) ->
@@ -562,14 +566,18 @@ class FloatingTranslatorService : Service() {
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (generation == overlayGeneration && translated.isNotBlank()) {
-                                block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
-                                }
+                                readyToRender += Triple(index, block, translated)
                             }
                         }
                     }
 
                     if (generation == overlayGeneration) {
+                        // Commit all translated lines to the transparent layer together.
+                        readyToRender.forEach { (index, block, translated) ->
+                            block.backgroundPatch?.let { patch ->
+                                showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
+                            }
+                        }
                         lastTranslatedFingerprint = fingerprint
                         removeStaleTranslatedViews(blocks.indices.toSet())
                     }
@@ -638,10 +646,18 @@ class FloatingTranslatorService : Service() {
             TextView(this).apply {
                 setTextColor(0xFFFFFFFF.toInt())
                 textSize = 12f
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(2), 0, dp(2), 0)
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                textAlignment = android.view.View.TEXT_ALIGNMENT_VIEW_START
+                textDirection = android.view.View.TEXT_DIRECTION_FIRST_STRONG
+                setPadding(dp(4), 0, dp(4), 0)
                 maxLines = MAX_TRANSLATED_LINES
                 includeFontPadding = false
+                setHorizontallyScrolling(false)
+                setLineSpacing(dp(1).toFloat(), 1.0f)
+                letterSpacing = 0.005f
+                // FGO dialogue glyphs have a dark edge/shadow; reproduce that
+                // contrast so Spanish does not look like a flat subtitle sticker.
+                setShadowLayer(dp(1).toFloat(), 0f, dp(1).toFloat(), 0xD9000000.toInt())
                 if (Build.VERSION.SDK_INT >= 26) {
                     setAutoSizeTextTypeUniformWithConfiguration(
                         7, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP
