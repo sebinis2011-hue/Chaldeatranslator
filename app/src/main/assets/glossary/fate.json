@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "language": "es-419",
-    "description": "Glosario modular canon de Fate y Fate/Grand Order. Se amplía con fundamentos de Human Order, Rayshift y fases de combate; sin fanon ni spoilers argumentales.",
-    "total_terms": 158
+    "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye Human Order, Rayshift, combate avanzado y efectos oficiales de batalla; sin fanon ni spoilers argumentales.",
+    "total_terms": 165
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -2038,6 +2038,97 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Relación de ventaja o desventaja entre clases que modifica el daño infligido y recibido."
+    },
+    {
+      "id": "chain_bonus",
+      "category": "gameplay",
+      "source": [
+        "チェインボーナス",
+        "Chain Bonus"
+      ],
+      "target": "Chain Bonus",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa por la combinación de tres Command Cards. Término descrito por el sitio oficial de FGO."
+    },
+    {
+      "id": "class_advantage",
+      "category": "gameplay",
+      "source": [
+        "有利なクラス",
+        "Class Advantage"
+      ],
+      "target": "Class Advantage",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de clase favorable: aumenta el daño infligido y reduce el daño recibido."
+    },
+    {
+      "id": "class_disadvantage",
+      "category": "gameplay",
+      "source": [
+        "不利なクラス",
+        "Class Disadvantage"
+      ],
+      "target": "Class Disadvantage",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de clase desfavorable: reduce el daño infligido y aumenta el daño recibido."
+    },
+    {
+      "id": "attack_up",
+      "category": "gameplay",
+      "source": [
+        "攻撃力アップ",
+        "Attack Up"
+      ],
+      "target": "Attack Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto de aumento de ataque. El sitio oficial lo describe entre los efectos de Buster Chain y Mighty Chain."
+    },
+    {
+      "id": "np_gain_up",
+      "category": "gameplay",
+      "source": [
+        "NP獲得量アップ",
+        "NP Gain Up"
+      ],
+      "target": "NP Gain Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la cantidad de NP obtenida. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "critical_star_generation_rate_up",
+      "category": "gameplay",
+      "source": [
+        "クリティカルスター発生率アップ",
+        "Critical Star Generation Rate Up"
+      ],
+      "target": "Critical Star Generation Rate Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la probabilidad de generar Critical Stars. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "critical_rate_up",
+      "category": "gameplay",
+      "source": [
+        "クリティカル発生率アップ",
+        "Critical Rate Up"
+      ],
+      "target": "Critical Rate Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la probabilidad de realizar golpes críticos. Descrito oficialmente como efecto de Mighty Chain."
     }
   ]
 }

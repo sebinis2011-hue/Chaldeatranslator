@@ -22,7 +22,12 @@ El archivo `fate.json` es el glosario agregado que consume la aplicación. Los a
 
 ## Versionado
 
-- Glosario agregado: 1.4.0
-- Total de entradas: 158
-- Módulos nuevos en esta ampliación: Human Order/Rayshift y combate avanzado.
-- Los módulos nuevos no contienen revelaciones argumentales.
+- Glosario agregado: 1.5.0
+- Total de entradas: 165
+- Ampliación: Chain Bonus, ventajas/desventajas de clase y efectos oficiales de ataque, NP y críticos.
+- Los módulos incluidos en esta versión no contienen revelaciones argumentales.
+
+
+## Ampliación 1.5.0
+
+Se añadieron siete términos de combate a `fgo_battle_system_advanced.json`, contrastados con la página oficial del sistema de batalla de FGO: https://www.fate-go.jp/howto/system.html. El agregado `glossary/fate.json` y la copia empaquetada en `app/src/main/assets/glossary/fate.json` deben permanecer sincronizados.
