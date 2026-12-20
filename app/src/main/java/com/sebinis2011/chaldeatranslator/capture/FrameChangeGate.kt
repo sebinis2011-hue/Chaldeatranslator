@@ -19,24 +19,27 @@ internal class FrameChangeGate(
         require(width > 0 && height > 0)
         require(samples.isNotEmpty())
         val old = previous
-        val changed = old == null || width != previousWidth || height != previousHeight ||
-            old.size != samples.size || run {
-                var comparableSamples = 0
-                var changedSamples = 0
-                samples.indices.forEach { index ->
-                    // Negative samples are intentionally masked overlay pixels.
-                    // Ignore them so our own translated layer cannot retrigger OCR.
-                    val current = samples[index]
-                    val previousValue = old[index]
-                    if (current >= 0 && previousValue >= 0) {
-                        comparableSamples++
-                        if (kotlin.math.abs(current - previousValue) >= luminanceThreshold) {
-                            changedSamples++
-                        }
+        val changed = if (old == null || width != previousWidth || height != previousHeight ||
+            old.size != samples.size
+        ) {
+            true
+        } else {
+            var comparableSamples = 0
+            var changedSamples = 0
+            for (index in samples.indices) {
+                // Negative samples are intentionally masked overlay pixels.
+                // Ignore them so our own translated layer cannot retrigger OCR.
+                val current = samples[index]
+                val previousValue = old[index]
+                if (current >= 0 && previousValue >= 0) {
+                    comparableSamples++
+                    if (kotlin.math.abs(current - previousValue) >= luminanceThreshold) {
+                        changedSamples++
                     }
                 }
-                comparableSamples > 0 && changedSamples >= minimumChangedSamples
             }
+            comparableSamples > 0 && changedSamples >= minimumChangedSamples
+        }
         if (changed) {
             previous = samples.copyOf()
             previousWidth = width
