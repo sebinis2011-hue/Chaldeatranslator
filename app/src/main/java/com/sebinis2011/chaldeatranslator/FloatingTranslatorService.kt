@@ -54,7 +54,11 @@ private data class CaptureFrame(
     val screenHeight: Int,
 )
 
-private data class DetectedTextBlock(val text: String, val bounds: Rect)
+private data class DetectedTextBlock(
+    val text: String,
+    val bounds: Rect,
+    val backgroundColor: Int,
+)
 
 /**
  * Continuous on-device FGO translator.
@@ -311,7 +315,7 @@ class FloatingTranslatorService : Service() {
                 val result = engine.recognize(
                     OcrInput(frame.bitmap),
                     OcrOptions(
-                        languageTags = listOf("ja"),
+                        languageTags = listOf("ja", "en"),
                         maxRegions = MAX_BLOCKS_PER_FRAME,
                         writingDirection = dev.chaldea.ocr.OcrWritingDirection.HORIZONTAL,
                     )
@@ -362,8 +366,52 @@ class FloatingTranslatorService : Service() {
                 region.bounds.left, region.bounds.top, region.bounds.right, region.bounds.bottom
             )
             if (bounds.isEmpty || bubbleRect.contains(bounds.centerX(), bounds.centerY())) null
-            else DetectedTextBlock(region.text, bounds)
+            else {
+                val roiBounds = Rect(
+                    (bounds.left - frame.roiLeft).coerceAtLeast(0),
+                    (bounds.top - frame.roiTop).coerceAtLeast(0),
+                    (bounds.right - frame.roiLeft).coerceAtMost(frame.bitmap.width),
+                    (bounds.bottom - frame.roiTop).coerceAtMost(frame.bitmap.height),
+                )
+                DetectedTextBlock(
+                    text = region.text,
+                    bounds = bounds,
+                    backgroundColor = sampleOverlayBackground(frame.bitmap, roiBounds),
+                )
+            }
         }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
+    }
+
+    /** Estimates the dialogue panel color from a thin ring around the OCR box. */
+    private fun sampleOverlayBackground(bitmap: Bitmap, bounds: Rect): Int {
+        if (bounds.isEmpty || bitmap.isRecycled) return 0xE61B2432.toInt()
+        val margin = (bounds.height() / 3).coerceAtLeast(3)
+        val left = (bounds.left - margin).coerceIn(0, bitmap.width - 1)
+        val right = (bounds.right + margin - 1).coerceIn(0, bitmap.width - 1)
+        val top = (bounds.top - margin).coerceIn(0, bitmap.height - 1)
+        val bottom = (bounds.bottom + margin - 1).coerceIn(0, bitmap.height - 1)
+        val centerX = ((left + right) / 2).coerceIn(0, bitmap.width - 1)
+        val centerY = ((top + bottom) / 2).coerceIn(0, bitmap.height - 1)
+        val points = arrayOf(
+            left to top, centerX to top, right to top,
+            left to centerY, right to centerY,
+            left to bottom, centerX to bottom, right to bottom,
+        )
+        var red = 0L
+        var green = 0L
+        var blue = 0L
+        points.forEach { (x, y) ->
+            val color = bitmap.getPixel(x, y)
+            red += android.graphics.Color.red(color)
+            green += android.graphics.Color.green(color)
+            blue += android.graphics.Color.blue(color)
+        }
+        val count = points.size
+        return android.graphics.Color.rgb(
+            (red / count).toInt(),
+            (green / count).toInt(),
+            (blue / count).toInt(),
+        )
     }
 
     private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>) {
@@ -380,7 +428,9 @@ class FloatingTranslatorService : Service() {
         if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
             overlayGeneration++
             clearTranslatedViews()
-            pendingTranslation = candidateBlocks.map { DetectedTextBlock(it.text, Rect(it.bounds)) }
+            pendingTranslation = candidateBlocks.map {
+                DetectedTextBlock(it.text, Rect(it.bounds), it.backgroundColor)
+            }
             startPendingTranslation()
         }
     }
@@ -445,7 +495,7 @@ class FloatingTranslatorService : Service() {
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (generation == overlayGeneration && translated.isNotBlank()) {
-                                showTranslatedBlock(index, block.bounds, translated)
+                                showTranslatedBlock(index, block.bounds, translated, block.backgroundColor)
                             }
                         }
                     }
@@ -496,18 +546,25 @@ class FloatingTranslatorService : Service() {
         return parsed
     }
 
-    private fun showTranslatedBlock(index: Int, sourceBounds: Rect, translated: String) {
+    private fun showTranslatedBlock(
+        index: Int,
+        sourceBounds: Rect,
+        translated: String,
+        backgroundColor: Int,
+    ) {
         val layer = translationLayer ?: return
         val view = translatedViews.getOrPut(index) {
             TextView(this).apply {
                 setTextColor(0xFFFFFFFF.toInt())
-                textSize = 13f
-                setPadding(dp(7), dp(4), dp(7), dp(4))
+                textSize = 12f
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(2), 0, dp(2), 0)
                 maxLines = MAX_TRANSLATED_LINES
                 includeFontPadding = false
-                background = GradientDrawable().apply {
-                    setColor(0xE61B2432.toInt())
-                    cornerRadius = dp(7).toFloat()
+                if (Build.VERSION.SDK_INT >= 26) {
+                    setAutoSizeTextTypeUniformWithConfiguration(
+                        7, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                    )
                 }
             }.also { layer.addView(it) }
         }
@@ -515,12 +572,16 @@ class FloatingTranslatorService : Service() {
         view.text = translated
         val left = sourceBounds.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0))
         val top = sourceBounds.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0))
-        val maxWidth = minOf(dp(340), (screenWidth - left).coerceAtLeast(1))
-        val minWidth = minOf(dp(150), maxWidth)
-        val width = (sourceBounds.width() + dp(72)).coerceIn(minWidth, maxWidth)
-        val maxHeight = minOf(dp(150), (screenHeight - top).coerceAtLeast(1))
-        val minHeight = minOf(dp(42), maxHeight)
-        val height = (sourceBounds.height() + dp(24)).coerceIn(minHeight, maxHeight)
+        val width = sourceBounds.width().coerceIn(1, (screenWidth - left).coerceAtLeast(1))
+        val height = sourceBounds.height().coerceIn(1, (screenHeight - top).coerceAtLeast(1))
+        val luminance = 0.2126 * android.graphics.Color.red(backgroundColor) +
+            0.7152 * android.graphics.Color.green(backgroundColor) +
+            0.0722 * android.graphics.Color.blue(backgroundColor)
+        view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
+        view.background = GradientDrawable().apply {
+            setColor(backgroundColor)
+            cornerRadius = 0f
+        }
         val params = FrameLayout.LayoutParams(width, height).apply {
             leftMargin = left
             topMargin = top
@@ -682,7 +743,7 @@ class FloatingTranslatorService : Service() {
         private const val CHANNEL_ID = "chaldea_floating_translator"
         private const val NOTIFICATION_ID = 7312
         private const val FRAME_INTERVAL_MS = 400L
-        private const val ROI_TOP_RATIO = 0.58f
+        private const val ROI_TOP_RATIO = 0.35f
         private const val SAMPLE_COLUMNS = 32
         private const val SAMPLE_ROWS = 24
         private const val STABLE_FRAMES = 2
