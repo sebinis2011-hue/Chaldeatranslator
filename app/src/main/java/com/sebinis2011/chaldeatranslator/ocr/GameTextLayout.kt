@@ -52,7 +52,7 @@ object GameTextLayout {
 
     private fun isTinyNoise(text: String): Boolean {
         val compact = text.replace(" ", "")
-        if (compact.length <= 1 && compact.all { it.isLetterOrDigit() }) return true
+        if (compact.length <= 1 && compact.all { it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' }) return true
         return compact.matches(Regex("""^[.·・,，:：;；!！?？]+$"""))
     }
 }
