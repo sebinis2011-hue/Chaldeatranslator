@@ -13,7 +13,7 @@ import kotlin.math.min
  * within each column and right-to-left across columns.
  */
 object DialogueBlockAssembler {
-    data class Block(val region: TextRegion, val sourceRegions: Int)
+    data class Block(val region: TextRegion, val sourceRegions: Int, val vertical: Boolean = false)
 
     private data class Line(val regions: MutableList<TextRegion>) {
         val bounds: TextBounds get() = union(regions.map { it.bounds })
@@ -32,7 +32,15 @@ object DialogueBlockAssembler {
         val result = mutableListOf<Block>()
         if (vertical.isNotEmpty()) result += assembleVertical(vertical)
         if (horizontal.isNotEmpty()) result += assembleHorizontal(horizontal, imageWidth)
-        return result.sortedWith(compareBy({ it.region.bounds.top }, { it.region.bounds.left }))
+        return result.sortedWith(Comparator { first, second ->
+            val topOrder = first.region.bounds.top.compareTo(second.region.bounds.top)
+            if (topOrder != 0) topOrder
+            else if (first.vertical && second.vertical) {
+                second.region.bounds.left.compareTo(first.region.bounds.left)
+            } else {
+                first.region.bounds.left.compareTo(second.region.bounds.left)
+            }
+        })
     }
 
     private fun isVerticalJapanese(region: TextRegion, allRegions: List<TextRegion>): Boolean {
@@ -108,6 +116,7 @@ object DialogueBlockAssembler {
                     languageTag = fragments.firstNotNullOfOrNull { it.languageTag },
                 ),
                 sourceRegions = fragments.size,
+                vertical = true,
             )
         }.filter { it.region.text.isNotBlank() }
     }
