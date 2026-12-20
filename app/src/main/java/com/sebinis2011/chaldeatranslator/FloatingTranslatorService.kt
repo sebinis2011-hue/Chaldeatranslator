@@ -119,7 +119,8 @@ class FloatingTranslatorService : Service() {
             startProjection()
             showOverlay()
             ensureModelReady()
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            recordDiagnostic("No se pudo iniciar la captura: ${error.message ?: error.javaClass.simpleName}")
             stopSelf()
         }
         return START_NOT_STICKY
@@ -316,13 +317,19 @@ class FloatingTranslatorService : Service() {
                     )
                 )
                 val blocks = extractScreenBlocks(result, frame)
+                recordDiagnostic(
+                    "OCR: ${result.regions.size} regiones · ${blocks.size} bloques · " +
+                        "${result.processingTimeMillis ?: -1} ms"
+                )
                 withContext(Dispatchers.Main.immediate) {
                     if (blocks.isNotEmpty()) acceptOcrBlocks(blocks)
                 }
             } catch (error: Exception) {
+                val detail = error.message ?: error.javaClass.simpleName
+                recordDiagnostic("Error de OCR: $detail")
                 withContext(Dispatchers.Main.immediate) {
                     controlBubble?.text = "!"
-                    controlBubble?.contentDescription = "Error de OCR: ${error.message ?: error.javaClass.simpleName}"
+                    controlBubble?.contentDescription = "Error de OCR: $detail"
                 }
             } finally {
                 if (!frame.bitmap.isRecycled) frame.bitmap.recycle()
@@ -447,8 +454,11 @@ class FloatingTranslatorService : Service() {
                         lastTranslatedFingerprint = fingerprint
                     }
                 }
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                val detail = error.message ?: error.javaClass.simpleName
+                recordDiagnostic("Error de traducción OCR: $detail")
                 controlBubble?.text = "!"
+                controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
                 translationBusy.set(false)
                 if (pendingTranslation != null) startPendingTranslation()
@@ -555,7 +565,9 @@ class FloatingTranslatorService : Service() {
             setOnClickListener {
                 val enabled = !captureEnabled.get()
                 captureEnabled.set(enabled)
+                if (enabled) frameChangeGate.reset()
                 text = if (enabled) "CC" else "Ⅱ"
+                recordDiagnostic(if (enabled) "Captura reanudada." else "Captura pausada.")
             }
             setOnLongClickListener {
                 stopSelf()
@@ -595,10 +607,21 @@ class FloatingTranslatorService : Service() {
                 }
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
-            } catch (_: Exception) {
+                recordDiagnostic("OCR y motor local listos. Captura activa.")
+            } catch (error: Exception) {
+                val detail = error.message ?: error.javaClass.simpleName
+                recordDiagnostic("Error al preparar modelos: $detail")
                 controlBubble?.text = "!"
+                controlBubble?.contentDescription = detail
             }
         }
+    }
+
+    private fun recordDiagnostic(message: String) {
+        getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
+            .putString(DIAGNOSTICS_LAST_STATUS, message)
+            .putLong(DIAGNOSTICS_UPDATED_AT, System.currentTimeMillis())
+            .apply()
     }
 
     private fun dp(value: Int): Int =
@@ -671,5 +694,8 @@ class FloatingTranslatorService : Service() {
         private const val TRANSLATION_BATCH_SIZE = 6
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
+        const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
+        const val DIAGNOSTICS_LAST_STATUS = "last_status"
+        const val DIAGNOSTICS_UPDATED_AT = "updated_at"
     }
 }
