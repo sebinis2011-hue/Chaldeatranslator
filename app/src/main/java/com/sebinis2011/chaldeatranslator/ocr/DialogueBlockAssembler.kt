@@ -7,7 +7,10 @@ import kotlin.math.min
 
 /**
  * Groups OCR fragments into visual lines and dialogue paragraphs.
- * Every non-blank input region belongs to exactly one returned block.
+ *
+ * Horizontal Japanese/Latin text is read left-to-right within a line and
+ * top-to-bottom across lines. Vertical Japanese columns are read top-to-bottom
+ * within each column and right-to-left across columns.
  */
 object DialogueBlockAssembler {
     data class Block(val region: TextRegion, val sourceRegions: Int)
@@ -16,13 +19,82 @@ object DialogueBlockAssembler {
         val bounds: TextBounds get() = union(regions.map { it.bounds })
     }
 
+    private data class Column(val regions: MutableList<TextRegion>) {
+        val bounds: TextBounds get() = union(regions.map { it.bounds })
+    }
+
     fun assemble(regions: List<TextRegion>, imageWidth: Int, imageHeight: Int): List<Block> {
         require(imageWidth > 0 && imageHeight > 0)
         val candidates = regions.filter { it.text.isNotBlank() }
         if (candidates.isEmpty()) return emptyList()
 
+        val (vertical, horizontal) = candidates.partition(::isVerticalJapanese)
+        val result = mutableListOf<Block>()
+        if (vertical.isNotEmpty()) result += assembleVertical(vertical)
+        if (horizontal.isNotEmpty()) result += assembleHorizontal(horizontal, imageWidth)
+        return result.sortedWith(compareBy({ it.region.bounds.top }, { it.region.bounds.left }))
+    }
+
+    private fun isVerticalJapanese(region: TextRegion): Boolean {
+        val bounds = region.bounds
+        if (bounds.height < bounds.width * 1.18f) return false
+        val japaneseCount = region.text.count {
+            it in '\\u3040'..'\\u30ff' || it in '\\u3400'..'\\u9fff'
+        }
+        return japaneseCount >= 1 && japaneseCount >= region.text.count { it.isLetterOrDigit() } * 0.5
+    }
+
+    private fun assembleVertical(regions: List<TextRegion>): List<Block> {
+        val columns = mutableListOf<Column>()
+        // Japanese vertical writing advances from the rightmost column to the left.
+        regions.sortedWith(compareByDescending<TextRegion> { centerX(it.bounds) }
+            .thenBy { it.bounds.top })
+            .forEach { region ->
+                val target = columns
+                    .filter { sameVisualColumn(it.bounds, region.bounds) }
+                    .minByOrNull { kotlin.math.abs(centerX(it.bounds) - centerX(region.bounds)) }
+                if (target == null) columns += Column(mutableListOf(region))
+                else target.regions += region
+            }
+
+        val orderedColumns = columns.sortedByDescending { centerX(it.bounds) }
+        if (orderedColumns.isEmpty()) return emptyList()
+        // A dialogue's columns usually form one compact text area. Split only
+        // when the horizontal gap is clearly larger than a column itself.
+        val paragraphs = mutableListOf<MutableList<Column>>()
+        orderedColumns.forEach { column ->
+            val previous = paragraphs.lastOrNull()
+            val previousBounds = previous?.let { union(it.map(Column::bounds)) }
+            val gap = previousBounds?.let { max(0, it.left - column.bounds.right) } ?: 0
+            val allowedGap = previousBounds?.let { max(it.width, column.bounds.width) * 1.8f } ?: Float.MAX_VALUE
+            if (previous == null || gap > allowedGap) paragraphs += mutableListOf(column)
+            else previous += column
+        }
+
+        return paragraphs.map { paragraph ->
+            val ordered = paragraph.sortedByDescending { centerX(it.bounds) }
+            val fragments = ordered.flatMap { column ->
+                column.regions.sortedWith(compareBy<TextRegion>({ it.bounds.top }, { it.bounds.left }))
+            }
+            val text = ordered.joinToString("") { column ->
+                column.regions.sortedBy { it.bounds.top }.joinToString("") { it.text.trim() }
+            }.trim()
+            val confidence = fragments.mapNotNull { it.confidence }
+            Block(
+                region = TextRegion(
+                    text = text,
+                    bounds = union(ordered.map(Column::bounds)),
+                    confidence = confidence.takeIf { it.isNotEmpty() }?.average()?.toFloat(),
+                    languageTag = fragments.firstNotNullOfOrNull { it.languageTag },
+                ),
+                sourceRegions = fragments.size,
+            )
+        }.filter { it.region.text.isNotBlank() }
+    }
+
+    private fun assembleHorizontal(regions: List<TextRegion>, imageWidth: Int): List<Block> {
         val lines = mutableListOf<Line>()
-        candidates.sortedWith(compareBy<TextRegion>({ centerY(it.bounds) }, { it.bounds.left }))
+        regions.sortedWith(compareBy<TextRegion>({ centerY(it.bounds) }, { it.bounds.left }))
             .forEach { region ->
                 val target = lines
                     .filter { sameVisualLine(it.bounds, region.bounds) }
@@ -48,7 +120,7 @@ object DialogueBlockAssembler {
 
         return paragraphs.map { paragraph ->
             val fragments = paragraph.flatMap { it.regions }
-            val text = paragraph.joinToString("\n") { line ->
+            val text = paragraph.joinToString("\\n") { line ->
                 line.regions.sortedBy { it.bounds.left }.joinToString("") { it.text.trim() }
             }.trim()
             val confidenceValues = fragments.mapNotNull { it.confidence }
@@ -62,7 +134,6 @@ object DialogueBlockAssembler {
                 sourceRegions = fragments.size,
             )
         }.filter { it.region.text.isNotBlank() }
-            .sortedWith(compareBy({ it.region.bounds.top }, { it.region.bounds.left }))
     }
 
     private fun sameVisualLine(a: TextBounds, b: TextBounds): Boolean {
@@ -70,6 +141,13 @@ object DialogueBlockAssembler {
         val overlapRatio = overlap.toFloat() / min(a.height, b.height).coerceAtLeast(1)
         val centerDistance = kotlin.math.abs(centerY(a) - centerY(b))
         return overlapRatio >= 0.35f || centerDistance <= max(a.height, b.height) * 0.42f
+    }
+
+    private fun sameVisualColumn(a: TextBounds, b: TextBounds): Boolean {
+        val overlap = max(0, min(a.right, b.right) - max(a.left, b.left))
+        val overlapRatio = overlap.toFloat() / min(a.width, b.width).coerceAtLeast(1)
+        val centerDistance = kotlin.math.abs(centerX(a) - centerX(b))
+        return overlapRatio >= 0.30f || centerDistance <= max(a.width, b.width) * 0.55f
     }
 
     private fun sameParagraph(a: TextBounds, b: TextBounds, imageWidth: Int): Boolean {
@@ -82,6 +160,7 @@ object DialogueBlockAssembler {
         return overlapRatio >= 0.12f || horizontalGap <= imageWidth * 0.12f
     }
 
+    private fun centerX(bounds: TextBounds): Float = (bounds.left + bounds.right) / 2f
     private fun centerY(bounds: TextBounds): Float = (bounds.top + bounds.bottom) / 2f
 
     private fun union(bounds: List<TextBounds>): TextBounds {
