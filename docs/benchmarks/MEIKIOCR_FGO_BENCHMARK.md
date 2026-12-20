@@ -140,3 +140,12 @@ The experimental APK adds a **Benchmark OCR local de FGO** entry on the translat
 The report is text-only. Do not share it publicly without checking that OCR output does not contain private information. The original images stay in app-private storage until app data is cleared.
 
 **Important phase boundary:** this collector currently executes the PaddleOCR baseline only. It does not yet execute Meiki MNN. The next implementation step is the separate Meiki adapter, with pinned MNN runtime/model versions, before this UI can produce a true A/B comparison. The production OCR path is not changed.
+
+
+## Recorded pilot result
+
+The first user-provided Vivo V2436 / Android 16 pilot (three FGO screenshots) is recorded at [paddleocr-vivo-v2436-2026-12-20.md](../../benchmark-data/fgo-v1/runs/paddleocr-vivo-v2436-2026-12-20.md). The reported mean is about 702 ms, but no reference transcription was entered, so CER and exact-line accuracy are unavailable. The report's `SKIP` marker is not defined by the current evaluator and remains unresolved.
+
+## Meiki MNN asset discovery
+
+A community conversion of the Meiki detector and horizontal reader to MNN 3.6.2 has been found. Pinned hashes, tensor shapes, precision requirements, license notes, and the remaining vertical-reader/runtime work are documented in [MEIKI_MNN_INTEGRATION_PLAN.md](MEIKI_MNN_INTEGRATION_PLAN.md). This discovery does not mean the MNN runtime or adapter has been integrated yet.
