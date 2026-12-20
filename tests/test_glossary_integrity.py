@@ -61,12 +61,12 @@ class TestGlossaryIntegrity(unittest.TestCase):
     def test_required_cosmology_concepts_are_not_lost(self):
         ids = {term["id"] for term in self.glossary["terms"]}
         expected = {
-            "counter_force", "alaya", "gaia", "texture",
-            "reverse_side_of_the_world", "age_of_gods", "age_of_man",
-            "mystery", "divine_spirit", "phantasmal_species",
-            "elemental", "fairy", "counter_guardian", "parallel_world",
-            "quantum_time_lock", "pruning_theoretical_phenomenon",
-            "imaginary_number_space", "divine_authority",
+            "fate_counter_force", "fate_alaya", "fate_gaia", "fate_texture",
+            "fate_reverse_side_world", "fate_age_of_gods", "fate_age_of_man",
+            "fate_mystery", "fate_divine_spirit", "fate_phantasmal_species",
+            "fate_elemental", "fate_fairy", "fate_counter_guardian", "fate_parallel_world",
+            "fate_quantum_time_lock", "fate_pruning_theoretical_phenomenon",
+            "fate_imaginary_number_space", "fate_divine_authority",
         }
         self.assertTrue(expected.issubset(ids), sorted(expected - ids))
 
