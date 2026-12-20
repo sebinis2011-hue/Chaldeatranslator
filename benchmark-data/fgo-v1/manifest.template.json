@@ -1,0 +1,33 @@
+{
+  "dataset_id": "fgo-v1",
+  "status": "template_only",
+  "device_capture_target": {
+    "model": "vivo V2436",
+    "android": "16"
+  },
+  "splits": {
+    "development": [],
+    "validation": [],
+    "test": []
+  },
+  "samples": [
+    {
+      "sample_id": "replace-with-stable-id",
+      "image": "images/replace-with-sample.png",
+      "sha256": "record-sha256-after-capture",
+      "width": 0,
+      "height": 0,
+      "scene_group": "dialogue_standard",
+      "split": "development",
+      "regions": [
+        {
+          "region_id": "dialogue-1",
+          "bbox_xyxy": [0, 0, 0, 0],
+          "reference_ja": "MANUALLY VERIFIED JAPANESE TEXT"
+        }
+      ],
+      "speaker_reference_ja": null,
+      "notes": "Record capture conditions; do not include account identifiers or notifications."
+    }
+  ]
+}
