@@ -225,7 +225,31 @@ private fun buildBenchmarkReport(samples: List<BenchmarkSample>): String = build
         appendLine("- Latency: ${sample.latencyMs?.let { "$it ms" } ?: "not run"}")
         appendLine("- Reference: ${sample.reference.ifBlank { "(not entered)"} }")
         appendLine("- PaddleOCR: ${sample.hypothesis.ifBlank { "(not run)"} }")
+        if (sample.reference.isNotBlank() && sample.hypothesis.isNotBlank()) {
+            val distance = levenshtein(sample.reference, sample.hypothesis)
+            val cer = distance.toDouble() / sample.reference.length.coerceAtLeast(1)
+            appendLine("- CER: ${"%.4f".format(Locale.US, cer)}")
+            appendLine("- Exact line: ${sample.reference == sample.hypothesis}")
+        }
         sample.error?.let { appendLine("- Error: $it") }
         appendLine()
     }
+}
+
+
+private fun levenshtein(reference: String, hypothesis: String): Int {
+    var previous = IntArray(hypothesis.length + 1) { it }
+    reference.forEachIndexed { index, char ->
+        val current = IntArray(hypothesis.length + 1)
+        current[0] = index + 1
+        hypothesis.forEachIndexed { j, other ->
+            current[j + 1] = minOf(
+                current[j] + 1,
+                previous[j + 1] + 1,
+                previous[j] + if (char == other) 0 else 1
+            )
+        }
+        previous = current
+    }
+    return previous[hypothesis.length]
 }
