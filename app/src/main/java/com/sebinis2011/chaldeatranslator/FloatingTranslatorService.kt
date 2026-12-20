@@ -75,6 +75,7 @@ class FloatingTranslatorService : Service() {
     private val captureEnabled = AtomicBoolean(false)
     private val frameChangeGate = FrameChangeGate()
     @Volatile private var paddleEngine: PaddleOcrEngine? = null
+    @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
 
     private lateinit var windowManager: WindowManager
     private lateinit var workerThread: HandlerThread
@@ -152,8 +153,16 @@ class FloatingTranslatorService : Service() {
 
     private fun startProjection() {
         val metrics = resources.displayMetrics
-        screenWidth = metrics.widthPixels
-        screenHeight = metrics.heightPixels
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Maximum window metrics match the full display capture more reliably
+            // than the current app-window metrics on Android 11+.
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            screenWidth = bounds.width()
+            screenHeight = bounds.height()
+        } else {
+            screenWidth = metrics.widthPixels
+            screenHeight = metrics.heightPixels
+        }
         densityDpi = metrics.densityDpi
         require(screenWidth > 0 && screenHeight > 0 && densityDpi > 0) {
             "Dimensiones de pantalla inválidas."
@@ -328,7 +337,9 @@ class FloatingTranslatorService : Service() {
                         "${result.processingTimeMillis ?: -1} ms"
                 )
                 withContext(Dispatchers.Main.immediate) {
-                    if (blocks.isNotEmpty()) acceptOcrBlocks(blocks)
+                    // Empty OCR results are meaningful: after two stable frames they
+                    // retire stale translations from the previous dialogue.
+                    acceptOcrBlocks(blocks)
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -441,7 +452,8 @@ class FloatingTranslatorService : Service() {
 
         if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
             overlayGeneration++
-            clearTranslatedViews()
+            // Keep the previous overlay until replacement translations arrive.
+            // This avoids blanking the whole dialogue on every small scene update.
             pendingTranslation = candidateBlocks.map {
                 DetectedTextBlock(it.text, Rect(it.bounds), it.backgroundColor)
             }
@@ -470,11 +482,14 @@ class FloatingTranslatorService : Service() {
                         }
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
                     }
-                    val glossary = withContext(Dispatchers.IO) {
-                        GlossaryLoader.loadBundled(this@FloatingTranslatorService)
+                    val pipeline = cachedTranslationPipeline ?: run {
+                        val glossary = withContext(Dispatchers.IO) {
+                            GlossaryLoader.loadBundled(this@FloatingTranslatorService)
+                        }
+                        TranslationPipeline(engine, glossary).also {
+                            cachedTranslationPipeline = it
+                        }
                     }
-
-                    val pipeline = TranslationPipeline(engine, glossary)
                     blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
                         if (generation != overlayGeneration) return@forEach
                         val uncached = batch.filter { (_, block) ->
@@ -518,6 +533,7 @@ class FloatingTranslatorService : Service() {
 
                     if (generation == overlayGeneration) {
                         lastTranslatedFingerprint = fingerprint
+                        removeStaleTranslatedViews(blocks.indices.toSet())
                     }
                 }
             } catch (error: Exception) {
@@ -604,6 +620,15 @@ class FloatingTranslatorService : Service() {
         }
         view.layoutParams = params
         translatedViewBounds[index] = Rect(left, top, left + width, top + height)
+        refreshOverlayBounds()
+    }
+
+    private fun removeStaleTranslatedViews(validIndices: Set<Int>) {
+        val staleIndices = translatedViews.keys.filterNot(validIndices::contains)
+        staleIndices.forEach { index ->
+            translatedViews.remove(index)?.let { view -> translationLayer?.removeView(view) }
+            translatedViewBounds.remove(index)
+        }
         refreshOverlayBounds()
     }
 
