@@ -75,6 +75,42 @@ class TestTranslationValidator(unittest.TestCase):
         )
         self.assertTrue(result["valid"])
 
+    def test_accepts_single_string_source_alias(self):
+        glossary = {
+            "terms": [{
+                "id": "test_term",
+                "source": "Mystic Code",
+                "target": "Mystic Code",
+                "mode": "preserve",
+            }]
+        }
+        result = validate_translation(
+            "Equip the Mystic Code.",
+            "Equipa el Mystic Code.",
+            glossary,
+        )
+        self.assertTrue(result["valid"])
+
+    def test_skips_malformed_glossary_entries_without_crashing(self):
+        glossary = {
+            "terms": [
+                None,
+                "bad-entry",
+                {"id": "missing-source", "target": "Target", "mode": "fixed"},
+                {"id": "bad-source", "source": 42, "target": "Target", "mode": "fixed"},
+            ]
+        }
+        result = validate_translation("Hello.", "Hola.", glossary)
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["errors"], [])
+
+    def test_missing_glossary_reports_warning_instead_of_crashing(self):
+        result = validate_translation("Hello.", "Hola.", None)
+        self.assertTrue(result["valid"])
+        self.assertTrue(
+            any("estructura valida" in warning for warning in result["warnings"])
+        )
+
     def test_no_false_positive_without_protected_terms(self):
         result = validate_translation(
             "今日はいい天気ですね。",
