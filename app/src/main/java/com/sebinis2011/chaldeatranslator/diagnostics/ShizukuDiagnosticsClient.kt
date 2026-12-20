@@ -64,7 +64,7 @@ object ShizukuDiagnosticsClient {
                         "Error consultando el servicio Shizuku: " +
                             (error.message ?: error.javaClass.simpleName)
                     }
-                    runCatching { Shizuku.unbindUserService(connection, args, true) }
+                    runCatching { Shizuku.unbindUserService(args, connection, false) }
                     if (continuation.isActive) continuation.resume(result)
                 }
 
