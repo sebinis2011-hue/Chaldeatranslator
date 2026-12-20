@@ -40,6 +40,7 @@ import dev.chaldea.ocr.paddle.PaddleOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
+import com.sebinis2011.chaldeatranslator.diagnostics.DiagnosticLog
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -100,6 +101,7 @@ class FloatingTranslatorService : Service() {
     private var screenHeight = 0
     private var densityDpi = 0
     private var lastFrameAt = 0L
+    private var lastCaptureJournalAt = 0L
     private var candidateFingerprint = ""
     private var candidateCount = 0
     private var candidateBlocks: List<DetectedTextBlock> = emptyList()
@@ -206,6 +208,10 @@ class FloatingTranslatorService : Service() {
         try {
             image = source.acquireLatestImage() ?: return
             val now = SystemClock.elapsedRealtime()
+            if (now - lastCaptureJournalAt >= 5000L) {
+                lastCaptureJournalAt = now
+                DiagnosticLog.record(this, "CAPTURE", "Captura recibiendo fotogramas.", details = "${image.width}x${image.height}; intervalo objetivo=${FRAME_INTERVAL_MS}ms")
+            }
             val cleanCapture = cleanCapturePending.get()
             if (!cleanCapture && now - lastFrameAt < FRAME_INTERVAL_MS) return
             if (!ocrBusy.compareAndSet(false, true)) return
@@ -419,6 +425,8 @@ class FloatingTranslatorService : Service() {
         }
         scope.launch(Dispatchers.Default) {
             try {
+                DiagnosticLog.record(this@FloatingTranslatorService, "OCR_START", "Ejecutando reconocimiento japonés.", details = "ROI=${frame.bitmap.width}x${frame.bitmap.height}; idioma=ja")
+                val ocrStartedAt = SystemClock.elapsedRealtime()
                 val result = engine.recognize(
                     OcrInput(frame.bitmap),
                     OcrOptions(
@@ -428,6 +436,13 @@ class FloatingTranslatorService : Service() {
                     )
                 )
                 val blocks = extractScreenBlocks(result, frame, ignoreOverlayRects)
+                val recognizedText = blocks.joinToString("") { it.text }
+                val kanaCount = recognizedText.count { it in '\u3040'..'\u30ff' }
+                val kanjiCount = recognizedText.count { it in '\u4e00'..'\u9fff' }
+                val latinCount = recognizedText.count { it in 'A'..'Z' || it in 'a'..'z' }
+                val ocrElapsed = SystemClock.elapsedRealtime() - ocrStartedAt
+                val ocrDetails = "regiones=${result.regions.size}; bloques=${blocks.size}; kana=$kanaCount; kanji=$kanjiCount; latin=$latinCount; elapsed=${ocrElapsed}ms; ${result.diagnostics.orEmpty()}"
+                DiagnosticLog.record(this@FloatingTranslatorService, "OCR_RESULT", if (blocks.isEmpty()) "OCR no produjo bloques utilizables." else "OCR detectó bloques de texto.", level = if (blocks.isEmpty()) "WARN" else "INFO", details = ocrDetails)
                 recordDiagnostic(
                     "OCR: ${result.regions.size} regiones · ${blocks.size} bloques · " +
                         "${result.processingTimeMillis ?: -1} ms" +
@@ -436,7 +451,11 @@ class FloatingTranslatorService : Service() {
                 val pending = withContext(Dispatchers.Main.immediate) {
                     acceptOcrBlocks(blocks)
                 }
+                if (pending == null && blocks.isNotEmpty()) {
+                    DiagnosticLog.record(this@FloatingTranslatorService, "OCR_STABILITY", "Texto detectado; esperando estabilidad del fotograma.", details = "bloques=${blocks.size}; umbral=${STABLE_FRAMES}")
+                }
                 if (pending != null) {
+                    DiagnosticLog.record(this@FloatingTranslatorService, "OCR_ACCEPTED", "Bloques OCR aceptados para traducción.", details = "bloques=${pending.second.size}")
                     val (generation, candidates) = pending
                     // OpenCV inpainting used to run inside acceptOcrBlocks on the main
                     // thread. Prepare all clean dialogue patches off-thread instead.
@@ -459,6 +478,7 @@ class FloatingTranslatorService : Service() {
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
+                DiagnosticLog.record(this@FloatingTranslatorService, "OCR_ERROR", "Falló el reconocimiento OCR.", level = "ERROR", details = error.javaClass.name + ": " + detail)
                 recordDiagnostic("Error de OCR: $detail")
                 withContext(Dispatchers.Main.immediate) {
                     controlBubble?.text = "!"
@@ -645,6 +665,8 @@ class FloatingTranslatorService : Service() {
                     }
 
                     val engine = ChaldeaRuntime.engine
+                    val translationStartedAt = SystemClock.elapsedRealtime()
+                    DiagnosticLog.record(this@FloatingTranslatorService, "TRANSLATION_START", "Iniciando traducción local.", details = "bloques=${blocks.size}; modelo=index-translate-2b.gguf; sourceMode=$sourceMode")
                     val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
                     if (!engine.runtimeInfo().modelLoaded) {
                         check(model.isFile && model.length() > 0L) {
@@ -699,6 +721,7 @@ class FloatingTranslatorService : Service() {
                                     pipeline.translate(TranslationInput(text = block.text, maxTokens = 256)).translation
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
+                            if (translated.isBlank()) DiagnosticLog.record(this@FloatingTranslatorService, "TRANSLATION_EMPTY", "El motor devolvió una traducción vacía.", level = "ERROR", details = "bloque=$index; caracteres_entrada=${block.text.length}")
                             if (generation == overlayGeneration && translated.isNotBlank()) {
                                 readyToRender += Triple(index, block, translated)
                             }
@@ -714,11 +737,13 @@ class FloatingTranslatorService : Service() {
                         }
                         lastTranslatedFingerprint = fingerprint
                         removeStaleTranslatedViews(blocks.indices.toSet())
+                        DiagnosticLog.record(this@FloatingTranslatorService, "OVERLAY_RENDER", "Resultado procesado por el overlay.", details = "traducidos=${readyToRender.size}; bloques=${blocks.size}; elapsed=${SystemClock.elapsedRealtime() - translationStartedAt}ms")
                     }
                     releaseUnrenderedPatches(blocks)
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
+                DiagnosticLog.record(this@FloatingTranslatorService, "TRANSLATION_ERROR", "Falló la traducción local.", level = "ERROR", details = error.javaClass.name + ": " + detail)
                 recordDiagnostic("Error de traducción OCR: $detail")
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = "Error de traducción: $detail"
@@ -923,6 +948,7 @@ class FloatingTranslatorService : Service() {
                 }
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
+                DiagnosticLog.record(this@FloatingTranslatorService, "READY", "OCR y motor local inicializados.", details = "modelo_cargado=${engine.runtimeInfo().modelLoaded}; captura=activa")
                 recordDiagnostic("OCR y motor local listos. Captura activa.")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -934,6 +960,13 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun recordDiagnostic(message: String) {
+        val stage = when {
+            message.startsWith("Error de OCR") -> "OCR_ERROR"
+            message.startsWith("Error de traducción") -> "TRANSLATION_ERROR"
+            message.startsWith("No se pudo iniciar") -> "CAPTURE_ERROR"
+            else -> "STATUS"
+        }
+        DiagnosticLog.record(this, stage, message, level = if (stage.endsWith("ERROR")) "ERROR" else "INFO")
         getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
             .putString(DIAGNOSTICS_LAST_STATUS, message)
             .putLong(DIAGNOSTICS_UPDATED_AT, System.currentTimeMillis())
