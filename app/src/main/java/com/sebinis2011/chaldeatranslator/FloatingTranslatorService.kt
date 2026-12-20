@@ -421,7 +421,7 @@ class FloatingTranslatorService : Service() {
     /** Estimates the dialogue panel color from a thin ring around the OCR box. */
     private fun sampleOverlayBackground(bitmap: Bitmap, bounds: Rect): Int {
         if (bounds.isEmpty || bitmap.isRecycled) return 0xE61B2432.toInt()
-        val margin = (bounds.height() / 3).coerceAtLeast(3)
+        val margin = (minOf(bounds.width(), bounds.height()) / 3).coerceAtLeast(3)
         val left = (bounds.left - margin).coerceIn(0, bitmap.width - 1)
         val right = (bounds.right + margin - 1).coerceIn(0, bitmap.width - 1)
         val top = (bounds.top - margin).coerceIn(0, bitmap.height - 1)
