@@ -54,6 +54,9 @@ import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.StandardCopyOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -137,15 +140,42 @@ private fun ChaldeaApp() {
                             val copiedBytes = context.contentResolver.openInputStream(uri)?.use { input ->
                                 temporary.outputStream().use { output -> input.copyTo(output) }
                             } ?: error("Android no pudo abrir el archivo seleccionado.")
-                            require(copiedBytes > 0L && temporary.length() > 0L) {
-                                "El archivo GGUF está vacío o no se pudo copiar."
+                            require(copiedBytes >= 8L && temporary.length() >= 8L) {
+                                "El archivo GGUF está vacío o incompleto."
                             }
-                            // Replace the previous model only after a complete copy.
-                            if (destination.exists() && !destination.delete()) {
-                                error("No se pudo reemplazar el modelo anterior.")
+                            val header = ByteArray(8)
+                            temporary.inputStream().buffered().use { input ->
+                                var offset = 0
+                                while (offset < header.size) {
+                                    val count = input.read(header, offset, header.size - offset)
+                                    if (count < 0) break
+                                    offset += count
+                                }
+                                require(offset == header.size) { "La cabecera GGUF está incompleta." }
                             }
-                            if (!temporary.renameTo(destination)) {
-                                error("No se pudo finalizar la importación del modelo.")
+                            val magic = header.copyOfRange(0, 4).toString(Charsets.US_ASCII)
+                            val version = (header[4].toInt() and 0xff) or
+                                ((header[5].toInt() and 0xff) shl 8) or
+                                ((header[6].toInt() and 0xff) shl 16) or
+                                ((header[7].toInt() and 0xff) shl 24)
+                            require(magic == "GGUF" && version in 1..3) {
+                                "El archivo no tiene una cabecera GGUF reconocida."
+                            }
+                            // Replace the stored model only after the new file has been copied
+                            // and its GGUF header checked. Keep the operation on the same volume.
+                            try {
+                                Files.move(
+                                    temporary.toPath(),
+                                    destination.toPath(),
+                                    StandardCopyOption.ATOMIC_MOVE,
+                                    StandardCopyOption.REPLACE_EXISTING
+                                )
+                            } catch (_: AtomicMoveNotSupportedException) {
+                                Files.move(
+                                    temporary.toPath(),
+                                    destination.toPath(),
+                                    StandardCopyOption.REPLACE_EXISTING
+                                )
                             }
                         } finally {
                             if (temporary.exists()) temporary.delete()
