@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from core.validator import validate_translation
+from core.validator import contains_term, validate_translation
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -110,6 +110,15 @@ class TestTranslationValidator(unittest.TestCase):
         self.assertTrue(
             any("estructura valida" in warning for warning in result["warnings"])
         )
+
+    def test_ascii_terms_use_real_word_boundaries(self):
+        self.assertTrue(contains_term("Noble Phantasm activated.", "Noble Phantasm"))
+        self.assertFalse(contains_term("SuperNoble Phantasm activated.", "Noble Phantasm"))
+        self.assertFalse(contains_term("Noble Phantasms activated.", "Noble Phantasm"))
+
+    def test_punctuation_only_alias_is_detected(self):
+        self.assertTrue(contains_term("A+B", "+"))
+        self.assertTrue(contains_term("Use [Command] now.", "[Command]"))
 
     def test_no_false_positive_without_protected_terms(self):
         result = validate_translation(
