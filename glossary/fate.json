@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "language": "es-419",
-    "description": "Glosario canon de Fate y Fate/Grand Order. Entradas organizadas por módulos temáticos, con prioridad a fuentes oficiales y exclusión de fanon.",
-    "total_terms": 102
+    "description": "Glosario canon de Fate y Fate/Grand Order. Incluye terminología de cosmología TYPE-MOON, sistemas mágicos, Chaldea y juego; entradas organizadas por módulos temáticos, con prioridad a fuentes oficiales y exclusión de fanon.",
+    "total_terms": 120
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -26,7 +26,8 @@
     "fgo_summoning": "Invocación y manifestación en FGO",
     "fgo_places": "Lugares y términos históricos de FGO",
     "fgo_battle_ui": "Interfaz y terminología de combate de FGO",
-    "fgo_progression": "Mejora y progresión de Servants"
+    "fgo_progression": "Mejora y progresión de Servants",
+    "fate_cosmology": "Cosmología y estructura del mundo de Fate"
   },
   "terms": [
     {
@@ -1309,6 +1310,248 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Estado de una Craft Essence tras alcanzar su máximo límite de desbloqueo mediante copias. No confundir con elevar su nivel. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fate_counter_force",
+      "category": "fate_cosmology",
+      "source": [
+        "Counter Force",
+        "抑止力"
+      ],
+      "target": "Counter Force",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Mecanismo correctivo y defensivo del World frente a amenazas que ponen en peligro su continuidad. No tratarlo como una organización ni como una fuerza idéntica a Alaya: puede manifestarse mediante la voluntad de la humanidad o la del planeta."
+    },
+    {
+      "id": "fate_alaya",
+      "category": "fate_cosmology",
+      "source": [
+        "Alaya",
+        "アラヤ"
+      ],
+      "target": "Alaya",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Aspecto de la Counter Force vinculado a la supervivencia colectiva de la humanidad y a su inconsciente colectivo. Distinguir de Gaia, que representa la voluntad del planeta."
+    },
+    {
+      "id": "fate_gaia",
+      "category": "fate_cosmology",
+      "source": [
+        "Gaia",
+        "ガイア"
+      ],
+      "target": "Gaia",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Voluntad o principio de la supervivencia del planeta dentro de la cosmología TYPE-MOON. No confundir con Alaya ni traducir como el planeta físico en cualquier contexto."
+    },
+    {
+      "id": "fate_texture",
+      "category": "fate_cosmology",
+      "source": [
+        "Texture",
+        "World Texture"
+      ],
+      "target": "Texture",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fate",
+      "notes": "Capa o configuración del mundo que establece las condiciones bajo las cuales existe una realidad o era. En contextos cosmológicos no traducir como textura visual o material."
+    },
+    {
+      "id": "fate_reverse_side_world",
+      "category": "fate_cosmology",
+      "source": [
+        "Reverse Side of the World",
+        "裏側の世界",
+        "世界の裏側"
+      ],
+      "target": "Reverse Side of the World",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Dominio situado al reverso de la superficie del mundo humano, asociado con seres y fenómenos sobrenaturales que dejaron de pertenecer a la textura dominante de la era humana. No confundir con una dimensión genérica."
+    },
+    {
+      "id": "fate_age_of_gods",
+      "category": "fate_cosmology",
+      "source": [
+        "Age of Gods",
+        "神代"
+      ],
+      "target": "Age of Gods",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Era en la que Mystery era mucho más intenso y los dioses y fenómenos sobrenaturales podían intervenir directamente en el mundo. No equivale simplemente a la antigüedad histórica."
+    },
+    {
+      "id": "fate_age_of_man",
+      "category": "fate_cosmology",
+      "source": [
+        "Age of Man"
+      ],
+      "target": "Age of Man",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Era posterior al declive de Mystery, en la que la humanidad y sus propias reglas pasan a ocupar el lugar dominante en la superficie del mundo. Mantener diferenciada de Human Order, aunque los conceptos están relacionados."
+    },
+    {
+      "id": "fate_mystery",
+      "category": "fate_cosmology",
+      "source": [
+        "Mystery",
+        "神秘"
+      ],
+      "target": "Mystery",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Principio sobrenatural que sustenta fenómenos cuya existencia no puede explicarse mediante el conocimiento ordinario de la humanidad. No traducir automáticamente como misterio narrativo ni confundir con Magecraft, que es una práctica."
+    },
+    {
+      "id": "fate_divine_spirit",
+      "category": "fate_cosmology",
+      "source": [
+        "Divine Spirit",
+        "Divine Spirits",
+        "神霊"
+      ],
+      "target": "Divine Spirit",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Forma espiritual de una divinidad dentro del marco de Fate. Distinguir de un Heroic Spirit y de un Servant: las condiciones de manifestación y naturaleza no son equivalentes."
+    },
+    {
+      "id": "fate_phantasmal_species",
+      "category": "fate_cosmology",
+      "source": [
+        "Phantasmal Species",
+        "幻想種"
+      ],
+      "target": "Phantasmal Species",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Categoría de seres sobrenaturales y criaturas legendarias cuya existencia está vinculada a Mystery. No reducir el término a monstruos ni confundirlo con una especie biológica ordinaria."
+    },
+    {
+      "id": "fate_elemental",
+      "category": "fate_cosmology",
+      "source": [
+        "Elemental",
+        "Elementals",
+        "精霊"
+      ],
+      "target": "Elemental",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fate",
+      "notes": "Ser espiritual asociado a elementos o fenómenos naturales. 精霊 puede requerir una traducción distinta según el contexto; conservar Elemental cuando sea una clasificación cosmológica."
+    },
+    {
+      "id": "fate_fairy",
+      "category": "fate_cosmology",
+      "source": [
+        "Fairy",
+        "Fairies",
+        "妖精"
+      ],
+      "target": "Fairy",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Ser feérico dentro del marco sobrenatural de Fate. En contextos de Avalon y la historia británica puede tener una naturaleza y reglas propias; no traducir automáticamente como espíritu o hada folclórica genérica."
+    },
+    {
+      "id": "fate_counter_guardian",
+      "category": "fate_cosmology",
+      "source": [
+        "Counter Guardian",
+        "Counter Guardians",
+        "抑止の守護者"
+      ],
+      "target": "Counter Guardian",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Agente empleado por la Counter Force para intervenir ante amenazas a la continuidad del mundo o de la humanidad. No es sinónimo de Counter Force ni una clase estándar de Servant."
+    },
+    {
+      "id": "fate_parallel_world",
+      "category": "fate_cosmology",
+      "source": [
+        "Parallel World",
+        "Parallel Worlds",
+        "並行世界",
+        "平行世界"
+      ],
+      "target": "Parallel World",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Mundo o línea de realidad paralela dentro de la estructura de posibilidades del universo TYPE-MOON. No confundir con una Singularity ni con un Lostbelt."
+    },
+    {
+      "id": "fate_quantum_time_lock",
+      "category": "fate_cosmology",
+      "source": [
+        "Quantum Time-Lock",
+        "Quantum Time Lock",
+        "量子固定帯"
+      ],
+      "target": "Quantum Time-Lock",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Punto o acontecimiento fijado en la estructura temporal, cuya estabilidad limita las variaciones posibles de la historia. Mantenerlo diferenciado de una Singularity."
+    },
+    {
+      "id": "fate_pruning_theoretical_phenomenon",
+      "category": "fate_cosmology",
+      "source": [
+        "Pruning Theoretical Phenomenon",
+        "Pruning Phenomenon",
+        "剪定事象"
+      ],
+      "target": "Pruning Theoretical Phenomenon",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Fenómeno por el que una posibilidad histórica o mundo paralelo que deja de tener futuro viable es podado del conjunto de posibilidades. En FGO está relacionado con la selección de mundos que pueden continuar."
+    },
+    {
+      "id": "fate_imaginary_number_space",
+      "category": "fate_cosmology",
+      "source": [
+        "Imaginary Number Space",
+        "Imaginary Number Domain",
+        "虚数空間"
+      ],
+      "target": "Imaginary Number Space",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Espacio o dominio asociado con los números imaginarios y utilizado en fenómenos y sistemas de Fate/Grand Order. No confundir con una dimensión espacial ordinaria ni traducir literalmente como un espacio imaginario ficticio."
+    },
+    {
+      "id": "fate_divine_authority",
+      "category": "fate_cosmology",
+      "source": [
+        "Divine Authority"
+      ],
+      "target": "Divine Authority",
+      "mode": "preserve",
+      "confidence": "medium",
+      "scope": "fate",
+      "notes": "Autoridad o potestad sobrenatural propia de una divinidad. Su alcance depende de la deidad y del contexto; no equiparar automáticamente con Magecraft, True Magic o Noble Phantasm."
     }
   ]
 }
