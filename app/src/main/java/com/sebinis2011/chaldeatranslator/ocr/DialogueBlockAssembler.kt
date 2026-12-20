@@ -55,8 +55,12 @@ object DialogueBlockAssembler {
         if (bounds.height.toFloat() < bounds.width * 0.72f) return false
         return allRegions.any { other ->
             if (other === region || !containsJapanese(other.text)) return@any false
+            // Do not infer vertical writing from a nearby horizontal line.
+            // A supporting fragment must itself have a column-like bounding box.
+            val otherBounds = other.bounds
+            if (otherBounds.width.toFloat() > otherBounds.height * 1.15f) return@any false
             val a = bounds
-            val b = other.bounds
+            val b = otherBounds
             val horizontalOverlap = max(0, min(a.right, b.right) - max(a.left, b.left))
             val overlapRatio = horizontalOverlap.toFloat() / min(a.width, b.width).coerceAtLeast(1)
             val xDistance = kotlin.math.abs(centerX(a) - centerX(b))
