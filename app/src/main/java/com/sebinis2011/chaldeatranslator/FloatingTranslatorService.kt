@@ -477,8 +477,11 @@ class FloatingTranslatorService : Service() {
         ignoreOverlayRects: Boolean,
     ): List<DetectedTextBlock> {
         val dialogueCandidates = result.regions.filter { region ->
+            val kind = GameTextLayout.classify(region, result.imageWidth, result.imageHeight)
             region.text.trim().length >= MIN_BLOCK_LENGTH &&
-                GameTextLayout.classify(region, result.imageWidth, result.imageHeight) != GameTextKind.UI
+                kind != GameTextKind.UI &&
+                kind != GameTextKind.LOCATION &&
+                kind != GameTextKind.SPEAKER
         }
         val assembled = DialogueBlockAssembler.assemble(
             dialogueCandidates,
