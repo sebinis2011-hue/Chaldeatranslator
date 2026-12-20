@@ -368,6 +368,7 @@ private fun TranslationDashboard(
                                     val glossary = withContext(Dispatchers.IO) {
                                         GlossaryLoader.loadBundled(context)
                                     }
+                                    DiagnosticLog.record(context, "MANUAL_TRANSLATION_START", "Iniciando traducción manual.", details = "caracteres_entrada=" + sourceText.length + "; perfil=" + selectedProfile.name)
                                     val result = TranslationPipeline(engine, glossary).translate(
                                         TranslationInput(
                                             text = sourceText,
@@ -377,6 +378,7 @@ private fun TranslationDashboard(
                                         )
                                     )
                                     translation = result.translation
+                                    DiagnosticLog.record(context, "MANUAL_TRANSLATION_DONE", "Traducción manual completada.", details = "caracteres_salida=" + result.translation.length + "; validacion=" + result.validation.valid)
                                     reviewFeedback = result.review?.let { if (it.completed) it.feedback else (it.error ?: "La revisión no pudo completarse.") }.orEmpty()
                                     status = if (result.validation.valid) {
                                         "Traducción completada · Validación terminológica correcta."
@@ -384,6 +386,7 @@ private fun TranslationDashboard(
                                         "Traducción completada con alertas terminológicas."
                                     }
                                 } catch (error: Exception) {
+                                    DiagnosticLog.record(context, "MANUAL_TRANSLATION_ERROR", "Falló la traducción manual.", level = "ERROR", details = error.javaClass.name + ": " + (error.message ?: "sin detalle"))
                                     status = error.message ?: "La traducción falló."
                                 } finally {
                                     busy = false
