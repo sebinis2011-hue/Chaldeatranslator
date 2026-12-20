@@ -8,9 +8,22 @@ La base incluye construcción de prompts, selección contextual de terminología
 
 La API y el motor de inferencia son componentes separados. El repositorio no incluye el modelo GGUF ni aloja un modelo de IA.
 
-## Ejecutar en Android con Termux
+## Aplicación Android integrada (en desarrollo)
 
-El modo local permite ejecutar llama.cpp y la API en el mismo teléfono, sin Render ni un servidor de inferencia externo.
+La rama Android integra en **una sola APK ChaldeaTranslator + Chaldea-OCR**:
+- OCR japonés PP-OCRv6-small mediante ONNX Runtime/OpenCV.
+- Captura de FGO con MediaProjection, detección de cambios y análisis del recorte inferior.
+- Agrupación de fragmentos de texto y mapeo de coordenadas para el overlay.
+- Traducción local con llama.cpp/JNI, GGUF importado desde Android y glosario Fate.
+- Sin Termux, Python, FastAPI, servidor localhost ni clave X-API-Key en el flujo de la APK.
+
+El GGUF no se incluye en la APK: se importa desde el selector de documentos y queda en el almacenamiento privado de ChaldeaTranslator. Los modelos OCR se descargan una vez desde revisiones fijadas y se verifican por SHA-256.
+
+**Estado:** prototipo integrado en la PR #11. La CI comprueba compilación, pruebas unitarias y alineación nativa de 16 KB; todavía falta la validación física en Android 16 (precisión FGO, RAM, temperatura, interacción táctil y sesiones largas). No se presenta como versión estable.
+
+## Backend Python local heredado (opcional, desarrollo)
+
+Esta ruta conserva el backend Python/FastAPI histórico para desarrollo y pruebas. **No es necesaria para instalar ni utilizar la APK Android nativa**, que ejecuta OCR y llama.cpp directamente dentro de la aplicación.
 
 1. Clona este repositorio dentro del almacenamiento privado de Termux.
 2. Ejecuta `bash scripts/termux-setup.sh` para instalar herramientas, compilar `llama-server` y preparar el entorno Python.
@@ -44,16 +57,10 @@ La API ofrece `GET /health`, `GET /health/ready` y `POST /v1/translate`. Consult
 - Codespaces es opcional; úsalo solo dentro de la cuota gratuita y sin activar facturación.
 - OCR contextual y memoria persistente siguen pendientes de implementación y validación.
 
-## Aplicación Android nativa (en desarrollo)
+## Desarrollo de la aplicación Android
 
-La rama `feature/android-native-app` contiene el inicio de una aplicación Kotlin + Jetpack Compose, separada del modo Termux:
+La aplicación Android está en la rama `feature/android-translation-assistant` y su integración OCR se mantiene en la PR #11. La aplicación utiliza Kotlin + Jetpack Compose, JNI/llama.cpp y PP-OCRv6-small con ONNX Runtime.
 
-- Proyecto Gradle Android con `minSdk 26`, `compileSdk 35` y objetivo inicial `arm64-v8a` pendiente de enlazar al motor nativo.
-- Primera migración de prompts, perfiles, selección de términos y validación a Kotlin.
-- Glosario Fate original empaquetado como recurso, sin modificar su contenido.
-- Esquema para un Lore Pack con procedencia y niveles de certeza; el paquete inicial está vacío deliberadamente para no introducir afirmaciones de canon sin fuentes.
-- Pruebas unitarias Kotlin y workflow de CI para generar una APK debug.
+Para compilar desde un entorno de desarrollo compatible, importa la raíz del repositorio en Android Studio y selecciona el módulo `:app`. La CI usa JDK 17, Gradle 8.9, NDK 28.2 y CMake 3.31.6.
 
-**Estado real:** es un esqueleto de aplicación y núcleo de traducción; todavía no traduce con IA. La integración JNI de llama.cpp, el gestor seguro de GGUF, las descargas reanudables y la evaluación de modelos están pendientes. No instalar como versión funcional todavía.
-
-Para abrirla, importa la raíz del repositorio en Android Studio y selecciona el módulo `:app`. La CI usa Gradle 8.9 y JDK 17.
+No instalar una APK de CI como versión estable: es una compilación de desarrollo y necesita pruebas reales en el dispositivo objetivo.

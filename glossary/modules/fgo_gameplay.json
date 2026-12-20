@@ -1,0 +1,197 @@
+{
+  "module": {
+    "id": "fgo_gameplay",
+    "name": "Combate e interfaz",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "none",
+    "version": "1.0.0",
+    "sources": [
+      "https://webview.fate-go.jp/webview/help/",
+      "https://fate-go.us/howto/system.html"
+    ]
+  },
+  "terms": [
+    {
+      "id": "ap",
+      "category": "gameplay",
+      "source": [
+        "アクションポイント",
+        "AP"
+      ],
+      "target": "AP",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Puntos de acción consumidos para iniciar determinados quests; conservar AP cuando aparezca como indicador."
+    },
+    {
+      "id": "command_card",
+      "category": "gameplay",
+      "source": [
+        "コマンドカード",
+        "Command Card"
+      ],
+      "target": "Command Card",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Carta seleccionada durante la fase de comandos para ordenar un ataque."
+    },
+    {
+      "id": "quick_card",
+      "category": "gameplay",
+      "source": [
+        "クイック",
+        "Quick"
+      ],
+      "target": "Quick",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card asociado a la obtención de Critical Stars."
+    },
+    {
+      "id": "arts_card",
+      "category": "gameplay",
+      "source": [
+        "アーツ",
+        "Arts"
+      ],
+      "target": "Arts",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card que favorece la carga del NP Gauge."
+    },
+    {
+      "id": "buster_card",
+      "category": "gameplay",
+      "source": [
+        "バスター",
+        "Buster"
+      ],
+      "target": "Buster",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card orientado a aumentar el daño del ataque."
+    },
+    {
+      "id": "extra_attack",
+      "category": "gameplay",
+      "source": [
+        "エクストラアタック",
+        "Extra Attack"
+      ],
+      "target": "Extra Attack",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Ataque adicional que se activa al seleccionar las tres Command Cards del mismo Servant."
+    },
+    {
+      "id": "critical_star",
+      "category": "gameplay",
+      "source": [
+        "クリティカルスター",
+        "Critical Star"
+      ],
+      "target": "Critical Star",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Recurso de combate que determina la probabilidad de Critical Hit; no traducir como estrella astronómica."
+    },
+    {
+      "id": "np_gauge",
+      "category": "gameplay",
+      "source": [
+        "NPゲージ",
+        "NP Gauge"
+      ],
+      "target": "NP Gauge",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Indicador de carga necesario para activar un Noble Phantasm."
+    },
+    {
+      "id": "master_skill",
+      "category": "gameplay",
+      "source": [
+        "マスタースキル",
+        "Master Skill"
+      ],
+      "target": "Master Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Habilidad activada por el Master mediante el Mystic Code equipado."
+    },
+    {
+      "id": "support_servant",
+      "category": "gameplay",
+      "source": [
+        "サポートサーヴァント",
+        "Support Servant"
+      ],
+      "target": "Support Servant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Servant seleccionado desde la lista de apoyo para participar en un quest."
+    },
+    {
+      "id": "command_code_slot",
+      "category": "gameplay",
+      "source": [
+        "コマンドコードスロット",
+        "Command Code Slot"
+      ],
+      "target": "Command Code Slot",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Espacio de una Command Card que debe desbloquearse para grabar un Command Code."
+    },
+    {
+      "id": "quest",
+      "category": "gameplay",
+      "source": [
+        "クエスト",
+        "Quest"
+      ],
+      "target": "Quest",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Contenido jugable que se inicia desde el mapa o la lista de quests; evitar reemplazar el verbo cotidiano 'preguntar'."
+    },
+    {
+      "id": "main_quest",
+      "category": "gameplay",
+      "source": [
+        "メインクエスト",
+        "Main Quest"
+      ],
+      "target": "Main Quest",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Quest principal que desarrolla la historia del juego."
+    },
+    {
+      "id": "free_quest",
+      "category": "gameplay",
+      "source": [
+        "フリークエスト",
+        "Free Quest"
+      ],
+      "target": "Free Quest",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Quest repetible asociado a una región o capítulo."
+    }
+  ]
+}

@@ -1,8 +1,14 @@
 package com.sebinis2011.chaldeatranslator
 
 import android.os.Bundle
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import android.provider.Settings
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,18 +33,36 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sebinis2011.chaldeatranslator.inference.LlamaCppEngine
+import com.sebinis2011.chaldeatranslator.inference.GgufHeaderValidator
 import com.sebinis2011.chaldeatranslator.translation.ContentProfile
+import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
+import com.sebinis2011.chaldeatranslator.translation.TranslationInput
+import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.StandardCopyOption
+import java.text.DateFormat
+import java.util.Date
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val ChaldeaNavy = Color(0xFF0B1020)
 private val ChaldeaPanel = Color(0xFF151E32)
@@ -78,6 +102,112 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun ChaldeaApp() {
     var section by remember { mutableStateOf(AppSection.TRANSLATE) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val engine = remember { ChaldeaRuntime.engine }
+    var modelFile by remember { mutableStateOf<File?>(null) }
+    var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
+    var modelLoaded by remember { mutableStateOf(false) }
+
+    // The imported GGUF lives in app-private storage. Restore it after process death.
+    LaunchedEffect(Unit) {
+        val savedModel = File(context.filesDir, "models/index-translate-2b.gguf")
+        if (savedModel.isFile && savedModel.length() > 0L) {
+            modelStatus = "Modelo guardado encontrado · cargando…"
+            try {
+                withContext(Dispatchers.IO) { engine.loadModel(savedModel) }
+                modelFile = savedModel
+                modelLoaded = true
+                modelStatus = "Modelo guardado · cargado automáticamente."
+            } catch (error: Exception) {
+                modelLoaded = false
+                modelStatus = error.message ?: "El modelo guardado no se pudo cargar."
+            }
+        } else {
+            modelStatus = "Selecciona el archivo GGUF de Index Translate 2B."
+        }
+    }
+
+    val modelPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                modelStatus = "Copiando el modelo al almacenamiento privado…"
+                try {
+                    val imported = withContext(Dispatchers.IO) {
+                        val directory = File(context.filesDir, "models").apply { mkdirs() }
+                        val destination = File(directory, "index-translate-2b.gguf")
+                        val temporary = File(directory, "index-translate-2b.gguf.importing")
+                        try {
+                            val copiedBytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                                temporary.outputStream().use { output -> input.copyTo(output) }
+                            } ?: error("Android no pudo abrir el archivo seleccionado.")
+                            require(copiedBytes >= 8L && temporary.length() >= 8L) {
+                                "El archivo GGUF está vacío o incompleto."
+                            }
+                            GgufHeaderValidator.validate(temporary)
+                            // Replace the stored model only after the new file has been copied
+                            // and its GGUF header checked. Keep the operation on the same volume.
+                            try {
+                                Files.move(
+                                    temporary.toPath(),
+                                    destination.toPath(),
+                                    StandardCopyOption.ATOMIC_MOVE,
+                                    StandardCopyOption.REPLACE_EXISTING
+                                )
+                            } catch (_: AtomicMoveNotSupportedException) {
+                                Files.move(
+                                    temporary.toPath(),
+                                    destination.toPath(),
+                                    StandardCopyOption.REPLACE_EXISTING
+                                )
+                            }
+                        } finally {
+                            if (temporary.exists()) temporary.delete()
+                        }
+                        destination
+                    }
+                    modelStatus = "Cargando GGUF. En modelos grandes puede tardar varios minutos…"
+                    withContext(Dispatchers.IO) { engine.loadModel(imported) }
+                    modelFile = imported
+                    modelLoaded = true
+                    context.getSharedPreferences("chaldea_model", android.content.Context.MODE_PRIVATE)
+                        .edit().putString("model_path", imported.absolutePath).apply()
+                    modelStatus = "Modelo guardado · se cargará automáticamente al abrir la aplicación."
+                } catch (error: Exception) {
+                    modelLoaded = false
+                    modelStatus = error.message ?: "No se pudo cargar el modelo."
+                }
+            }
+        }
+    }
+
+    val screenCaptureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+        if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
+            val serviceIntent = Intent(context, FloatingTranslatorService::class.java).apply {
+                putExtra(FloatingTranslatorService.EXTRA_RESULT_CODE, result.resultCode)
+                putExtra(FloatingTranslatorService.EXTRA_RESULT_DATA, data)
+            }
+            context.startForegroundService(serviceIntent)
+        }
+    }
+
+    val startFloatingTranslator = {
+        if (!Settings.canDrawOverlays(context)) {
+            val settingsIntent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:${context.packageName}")
+            )
+            context.startActivity(settingsIntent)
+        } else {
+            val manager = context.getSystemService(MediaProjectionManager::class.java)
+            screenCaptureLauncher.launch(manager.createScreenCaptureIntent())
+        }
+    }
 
     MaterialTheme(colorScheme = ChaldeaColors) {
         Scaffold(
@@ -97,7 +227,14 @@ private fun ChaldeaApp() {
         ) { padding ->
             when (section) {
                 AppSection.TRANSLATE -> TranslationDashboard(
-                    modifier = Modifier.padding(padding)
+                    modifier = Modifier.padding(padding),
+                    engine = engine,
+                    modelLoaded = modelLoaded,
+                    modelStatus = modelStatus,
+                    onChooseModel = {
+                        modelPicker.launch(arrayOf("*/*"))
+                    },
+                    onStartFloatingTranslator = { startFloatingTranslator() }
                 )
                 AppSection.LIBRARY -> LibraryScreen(
                     modifier = Modifier.padding(padding)
@@ -111,10 +248,23 @@ private fun ChaldeaApp() {
 }
 
 @Composable
-private fun TranslationDashboard(modifier: Modifier = Modifier) {
+private fun TranslationDashboard(
+    modifier: Modifier = Modifier,
+    engine: LlamaCppEngine,
+    modelLoaded: Boolean,
+    modelStatus: String,
+    onChooseModel: () -> Unit,
+    onStartFloatingTranslator: () -> Unit
+) {
     var sourceText by remember { mutableStateOf("") }
     var selectedProfile by remember { mutableStateOf(ContentProfile.DIALOGUE) }
-    var status by remember { mutableStateOf("El motor local todavía no está conectado.") }
+    var status by remember { mutableStateOf("Importa un GGUF compatible para comenzar.") }
+    var translation by remember { mutableStateOf("") }
+    var review by remember { mutableStateOf(false) }
+    var reviewFeedback by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     Column(
         modifier = modifier
@@ -124,7 +274,33 @@ private fun TranslationDashboard(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         HeaderBlock()
-        RuntimeCard()
+        RuntimeCard(
+            status = if (modelLoaded) "MODELO LISTO" else "SIN MODELO",
+            detail = modelStatus
+        )
+        Button(
+            onClick = onStartFloatingTranslator,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ChaldeaMint,
+                contentColor = ChaldeaNavy
+            )
+        ) {
+            Text("Activar traductor flotante de pantalla", fontWeight = FontWeight.Bold)
+        }
+        Button(
+            onClick = onChooseModel,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy && !modelLoaded,
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ChaldeaPanelRaised,
+                contentColor = ChaldeaGold
+            )
+        ) {
+            Text(if (modelLoaded) "Modelo cargado" else "Importar modelo GGUF")
+        }
         SectionHeading("Nueva traducción", "FGO · Novelas visuales · Texto narrativo")
         Card(
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
@@ -139,11 +315,7 @@ private fun TranslationDashboard(modifier: Modifier = Modifier) {
                     Text("→", color = ChaldeaGold, modifier = Modifier.padding(top = 8.dp))
                     LanguagePill("ES-419", "Destino")
                 }
-                Text(
-                    "Texto original",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = ChaldeaMuted
-                )
+                Text("Texto original", style = MaterialTheme.typography.titleSmall, color = ChaldeaMuted)
                 OutlinedTextField(
                     value = sourceText,
                     onValueChange = { sourceText = it },
@@ -153,11 +325,7 @@ private fun TranslationDashboard(modifier: Modifier = Modifier) {
                     maxLines = 9,
                     shape = RoundedCornerShape(14.dp)
                 )
-                Text(
-                    "Perfil narrativo",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = ChaldeaMuted
-                )
+                Text("Perfil narrativo", style = MaterialTheme.typography.titleSmall, color = ChaldeaMuted)
                 ProfileRow(
                     profiles = listOf(ContentProfile.DIALOGUE, ContentProfile.NARRATION),
                     selected = selectedProfile,
@@ -168,27 +336,73 @@ private fun TranslationDashboard(modifier: Modifier = Modifier) {
                     selected = selectedProfile,
                     onSelect = { selectedProfile = it }
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Revisión auxiliar", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Usa el mismo modelo para revisar coherencia y términos.",
+                            color = ChaldeaMuted,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Switch(checked = review, onCheckedChange = { review = it }, enabled = !busy)
+                }
                 Button(
                     onClick = {
-                        status = if (sourceText.isBlank()) {
-                            "Añade un texto para preparar la traducción."
+                        if (!modelLoaded) {
+                            status = "Primero importa y carga el modelo GGUF."
+                        } else if (sourceText.isBlank()) {
+                            status = "Añade un texto para traducir."
                         } else {
-                            "Texto recibido. La interfaz está lista; falta conectar el motor GGUF."
+                            scope.launch {
+                                busy = true
+                                status = if (review) "Traduciendo y preparando revisión auxiliar…" else "Traduciendo localmente…"
+                                translation = ""
+                                reviewFeedback = ""
+                                try {
+                                    val glossary = withContext(Dispatchers.IO) {
+                                        GlossaryLoader.loadBundled(context)
+                                    }
+                                    val result = TranslationPipeline(engine, glossary).translate(
+                                        TranslationInput(
+                                            text = sourceText,
+                                            profile = selectedProfile,
+                                            requestReview = review,
+                                            maxTokens = 768
+                                        )
+                                    )
+                                    translation = result.translation
+                                    reviewFeedback = result.review?.let { if (it.completed) it.feedback else (it.error ?: "La revisión no pudo completarse.") }.orEmpty()
+                                    status = if (result.validation.valid) {
+                                        "Traducción completada · Validación terminológica correcta."
+                                    } else {
+                                        "Traducción completada con alertas terminológicas."
+                                    }
+                                } catch (error: Exception) {
+                                    status = error.message ?: "La traducción falló."
+                                } finally {
+                                    busy = false
+                                }
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    enabled = !busy,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ChaldeaGold,
                         contentColor = ChaldeaNavy
                     )
                 ) {
-                    Text("Preparar traducción", fontWeight = FontWeight.Bold)
+                    Text(if (busy) "Procesando…" else "Traducir texto", fontWeight = FontWeight.Bold)
                 }
                 Text(status, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
             }
         }
-        SectionHeading("Resultado", "La salida aparecerá aquí cuando el motor esté integrado")
+        SectionHeading("Resultado", "Traducción generada localmente")
         Card(
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
             shape = RoundedCornerShape(22.dp)
@@ -197,16 +411,20 @@ private fun TranslationDashboard(modifier: Modifier = Modifier) {
                 Text("ESPAÑOL LATINO", color = ChaldeaMint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Tu traducción conservará la voz del personaje, el contexto y la terminología del glosario.",
-                    color = ChaldeaMuted,
+                    translation.ifBlank { "La traducción aparecerá aquí después de ejecutar el modelo." },
+                    color = if (translation.isBlank()) ChaldeaMuted else Color.White,
                     style = MaterialTheme.typography.bodyMedium
                 )
-                Spacer(Modifier.height(12.dp))
-                Text("Sin traducciones simuladas · Inferencia local pendiente", color = ChaldeaMuted, fontSize = 11.sp)
+                if (reviewFeedback.isNotBlank()) {
+                    Spacer(Modifier.height(16.dp))
+                    Text("REVISIÓN AUXILIAR", color = ChaldeaGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text(reviewFeedback, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
         Text(
-            "CHALDEA TRANSLATION SYSTEM  /  BUILD EXPERIMENTAL",
+            "CHALDEA TRANSLATION SYSTEM  /  LOCAL INFERENCE",
             color = ChaldeaMuted,
             fontSize = 9.sp,
             letterSpacing = 1.2.sp,
@@ -233,7 +451,7 @@ private fun HeaderBlock() {
 }
 
 @Composable
-private fun RuntimeCard() {
+private fun RuntimeCard(status: String, detail: String) {
     Card(
         colors = CardDefaults.cardColors(containerColor = ChaldeaPanelRaised),
         shape = RoundedCornerShape(18.dp)
@@ -242,15 +460,15 @@ private fun RuntimeCard() {
             modifier = Modifier.fillMaxWidth().padding(15.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                 Text("MOTOR DE TRADUCCIÓN", color = ChaldeaMuted, fontSize = 10.sp, letterSpacing = 1.sp)
                 Text("Index Translate 2B", color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text("Modelo local · GGUF", color = ChaldeaMuted, fontSize = 12.sp)
+                Text("Modelo GGUF · llama.cpp", color = ChaldeaMuted, fontSize = 12.sp)
+                Text(detail, color = ChaldeaMuted, fontSize = 10.sp)
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("ESTADO", color = ChaldeaMuted, fontSize = 10.sp, letterSpacing = 1.sp)
-                Text("NO CONECTADO", color = ChaldeaGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("Integración pendiente", color = ChaldeaMuted, fontSize = 11.sp)
+                Text(status, color = ChaldeaGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -330,17 +548,43 @@ private fun LibraryScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SettingsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var captureDiagnostic by remember { mutableStateOf("Todavía no hay una sesión OCR registrada.") }
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences(
+            FloatingTranslatorService.DIAGNOSTICS_PREFS,
+            android.content.Context.MODE_PRIVATE
+        )
+        val status = prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_STATUS, null)
+        val updated = prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_UPDATED_AT, 0L)
+        captureDiagnostic = if (status.isNullOrBlank()) {
+            "Todavía no hay una sesión OCR registrada."
+        } else {
+            val time = if (updated > 0L) DateFormat.getTimeInstance().format(Date(updated)) else "hora desconocida"
+            "$status\nActualizado: $time"
+        }
+    }
+
     Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
+        modifier = modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         SectionHeading("Ajustes", "Privacidad y funcionamiento")
-        SettingsRow("Procesamiento", "Diseñado para inferencia local")
-        SettingsRow("Conexión", "No se requiere cuenta ni API de pago")
-        SettingsRow("Modelo", "Index Translate 2B · integración pendiente")
-        SettingsRow("Datos", "El historial persistente aún no está implementado")
+        SettingsRow("Procesamiento", "OCR y traducción se ejecutan localmente")
+        SettingsRow("Conexión", "No se necesita Termux, API local ni clave X-API-Key")
+        SettingsRow("Modelo", "Index Translate 2B · GGUF local mediante llama.cpp/JNI")
+        SettingsRow("Datos", "No se guardan capturas ni texto OCR en el diagnóstico")
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("ÚLTIMO DIAGNÓSTICO OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(captureDiagnostic, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         Text(
-            "Esta versión no envía el texto a un servicio remoto. Las funciones de inferencia todavía no están conectadas.",
+            "El diagnóstico guarda estados, conteos, tiempos y errores. No conserva capturas ni el contenido reconocido. La precisión, memoria, temperatura e interacción deben validarse en el dispositivo.",
             color = ChaldeaMuted,
             style = MaterialTheme.typography.bodySmall
         )
