@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import org.opencv.android.Utils
 import org.opencv.core.Core
-import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.Size
 import org.opencv.photo.Photo
@@ -31,7 +30,7 @@ object TextBackgroundRestorer {
         val blurred = Mat()
         val detail = Mat()
         val mask = Mat()
-        val kernel = Mat()
+        var kernel: Mat? = null
         val restored = Mat()
         return try {
             Utils.bitmapToMat(crop, rgba)
@@ -55,7 +54,7 @@ object TextBackgroundRestorer {
             blurred.release()
             detail.release()
             mask.release()
-            kernel.release()
+            kernel?.release()
             restored.release()
         }
     }
