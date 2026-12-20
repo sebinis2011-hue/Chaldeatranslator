@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "language": "es-419",
-    "description": "Glosario canon de Fate y Fate/Grand Order. Separado de las extensiones de universos alternativos.",
-    "total_terms": 49
+    "description": "Glosario canon de Fate y Fate/Grand Order. Entradas organizadas por módulos temáticos, con prioridad a fuentes oficiales y exclusión de fanon.",
+    "total_terms": 67
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -21,7 +21,10 @@
     "organizations": "Organizaciones",
     "fgo_story": "Narrativa de Fate Grand Order",
     "game_systems": "Sistemas y objetos del juego",
-    "servant_designations": "Designaciones y rangos de Servant"
+    "servant_designations": "Designaciones y rangos de Servant",
+    "fgo_chaldea_systems": "Sistemas de Chaldea e Historia Humana",
+    "fgo_summoning": "Invocación y manifestación en FGO",
+    "fgo_places": "Lugares y términos históricos de FGO"
   },
   "terms": [
     {
@@ -613,6 +616,244 @@
       "confidence": "medium",
       "scope": "fgo",
       "notes": "QP es la abreviatura habitual. Quantum Piece es la expansion usada por Atlas Academy; comprobar localizacion antes de imponerla."
+    },
+    {
+      "id": "fgo_grand_order",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "グランドオーダー",
+        "Grand Order"
+      ],
+      "target": "Grand Order",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "En FGO designa la misión primordial de Chaldea para restaurar la continuidad de la Historia Humana. No confundir automáticamente con 冠位指定 (Grand Designation/Grand Order en otros contextos). Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_history",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人類史",
+        "Human History"
+      ],
+      "target": "Historia Humana",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "La historia que la humanidad ha escrito y continuará escribiendo. Mantener diferenciada de 人理 (Human Order). Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_order",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理",
+        "Human Order"
+      ],
+      "target": "Human Order",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Principio/orden que sostiene la prosperidad y continuidad de la humanidad. No traducir como Historia Humana: 人類史 es un concepto distinto. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_order_foundation",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理定礎",
+        "Human Order Foundation"
+      ],
+      "target": "Human Order Foundation",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Base que sostiene Human Order; la importancia de un punto se expresa mediante su valor de Foundation. No confundir con Human Order en general. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_order_restoration",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理修復",
+        "Human Order Restoration"
+      ],
+      "target": "Human Order Restoration",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Restauración de la continuidad de Human Order, misión central del arco inicial de FGO. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_chaldea_organization",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理継続保障機関カルデア",
+        "Chaldea Security Organization"
+      ],
+      "target": "Chaldea",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre institucional completo de Chaldea: organización especial fundada para observar el mundo y prevenir la extinción humana. En traducción narrativa, conservar Chaldea salvo que el nombre institucional completo sea relevante. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_chaldeas",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "疑似地球環境モデル・カルデアス",
+        "CHALDEAS",
+        "Chaldeas"
+      ],
+      "target": "CHALDEAS",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Modelo planetario artificial que reproduce el alma de la Tierra en una escala diminuta; no es la propia Tierra. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_sheba",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "近未来観測レンズ・シバ",
+        "SHEBA",
+        "Sheba"
+      ],
+      "target": "SHEBA",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Lente de observación del futuro cercano utilizada por Chaldea. Conservar como nombre de sistema. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_trismegistus",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "霊子演算装置・トリスメギストス",
+        "Trismegistus"
+      ],
+      "target": "Trismegistus",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Sistema/dispositivo de cálculo spiritron de Chaldea. Conservar como nombre propio. Fuente oficial de contexto de Chaldea: https://fate-go.us/world/1st/"
+    },
+    {
+      "id": "fgo_laplace",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "事象記録電脳魔・ラプラス",
+        "Laplace"
+      ],
+      "target": "Laplace",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Sistema de registro de fenómenos de Chaldea. Conservar como nombre propio. Fuente oficial: https://fate-go.us/world/1st/"
+    },
+    {
+      "id": "fgo_spiritron",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "霊子",
+        "Spiritron"
+      ],
+      "target": "Spiritron",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Partícula/componente espiritual empleado en sistemas de conversión y cálculo de Chaldea. No traducir como espíritu ni como alma sin contexto. Fuente oficial: https://fate-go.us/world/1st/"
+    },
+    {
+      "id": "fgo_spiritron_conversion",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "霊子変換",
+        "Spiritron Conversion"
+      ],
+      "target": "Spiritron Conversion",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Conversión de una persona a forma spiritronizada/digital para su transferencia. Es parte del procedimiento de Rayshift; no es una traducción genérica de teleportación. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_rayshift_coffin",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "クラインコフィン",
+        "Coffin",
+        "Rayshift Coffin"
+      ],
+      "target": "Coffin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cápsula con forma de ataúd en la que se introduce al sujeto durante Rayshift. No confundir con una tumba literal. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_demi_servant",
+      "category": "fgo_summoning",
+      "source": [
+        "デミ・サーヴァント",
+        "Demi-Servant"
+      ],
+      "target": "Demi-Servant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Tipo de existencia en la que un Servant se fusiona/posee a un humano vivo. Las circunstancias varían entre individuos; no asumir que todos los casos funcionan igual. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_manifestation",
+      "category": "fgo_summoning",
+      "source": [
+        "現界",
+        "Manifestation",
+        "Materialization"
+      ],
+      "target": "Manifestación",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Acción de una entidad espiritual al hacerse presente en el mundo físico. En contexto de Servants, evitar traducirlo como invocación: la invocación y la manifestación son etapas/conceptos distintos. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_uruk",
+      "category": "fgo_places",
+      "source": [
+        "ウルク",
+        "Uruk"
+      ],
+      "target": "Uruk",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Ciudad central de la Séptima Singularidad en la adaptación oficial de Babylonia. Mantener el topónimo. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_ziggurat",
+      "category": "fgo_places",
+      "source": [
+        "ジグラット",
+        "Ziggurat"
+      ],
+      "target": "Ziggurat",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término arquitectónico asociado al edificio central de Uruk; conservar la forma Ziggurat cuando sea el término del original. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_underworld",
+      "category": "fgo_places",
+      "source": [
+        "冥界",
+        "Underworld"
+      ],
+      "target": "Underworld",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Dominio de los muertos descrito en el contexto de la Séptima Singularidad. Distinguir el concepto mitológico del lugar concreto representado en FGO. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
     }
   ]
 }
