@@ -40,7 +40,7 @@ The converted weights are stored as FP16, but the model card explicitly warns ag
 
 Do not use the old `com.alibaba.android:mnn:0.0.8` artifact as a shortcut: it is a 2021-era AAR and is not established as compatible with models converted by MNN 3.6.2.
 
-The Android implementation must pin MNN 3.6.2 ARM64 runtime libraries and headers, use the supported MNN C++ interpreter/session/tensor APIs behind a small JNI bridge, and build only `arm64-v8a` for the current app configuration. The existing ONNX Runtime dependency remains untouched for the current baseline.
+The experimental branch now pins the exact MNN 3.6.2 release commit `7e3c6fb5225d3ccf22807ee641332669df34650d` in the app CMake build, compiles a CPU-only static runtime for the app's existing `arm64-v8a` target, and adds a narrow JNI model-inspection function. The first-stage UI downloads the two community-converted models, verifies their SHA-256 digests, opens each model with `Precision_High`, creates a CPU session, and reports input/output tensor names and shapes. This is a model/runtime smoke test only: it does not yet preprocess screenshots, execute OCR inference, or decode recognition outputs. The existing ONNX Runtime dependency remains untouched for the PaddleOCR baseline.
 
 ## Implementation sequence
 
@@ -61,10 +61,20 @@ The model card marks the converted model files and original weights as LGPL-3.0.
 
 - [x] Confirmed that a community MNN conversion exists for detector + horizontal reader.
 - [x] Recorded model hashes, tensor contract, precision warning, and licensing.
-- [ ] MNN 3.6.2 ARM64 runtime packaged in this Android app.
-- [ ] JNI inference bridge implemented and tested.
-- [ ] Meiki detector/reader adapter implemented.
+- [x] MNN 3.6.2 ARM64 CPU runtime pinned and wired into the app CMake build (CI/device build still pending).
+- [x] JNI model/session inspection smoke-test bridge added (CI/device execution still pending).
+- [ ] Meiki detector/reader image-inference adapter implemented.
 - [ ] Vertical reader converted and validated.
 - [ ] A/B execution wired into the benchmark screen.
 
 No Meiki MNN inference is claimed until the unchecked implementation items above are complete.
+
+
+## First runtime smoke-test implementation
+
+Files added on the experimental branch:
+- `app/src/main/cpp/meiki_mnn_bridge.cpp`: opens one MNN model, creates a CPU session at high precision, and returns tensor names/shapes as JSON.
+- `app/src/main/java/com/sebinis2011/chaldeatranslator/MeikiMnnRuntime.kt`: downloads the detector and horizontal reader into app-private storage, verifies their pinned SHA-256 values, then invokes the JNI inspection.
+- `LocalOcrBenchmarkActivity.kt`: adds a separate **Comprobar runtime y modelos Meiki MNN** action. PaddleOCR remains a separate baseline action.
+
+The CMake build compiles MNN CPU-only for the current ARM64 ABI. GPU acceleration is intentionally deferred until correctness is established. A green Android CI build is required before treating the native bridge as build-validated, and a Vivo device run is required before treating model loading as device-validated.
