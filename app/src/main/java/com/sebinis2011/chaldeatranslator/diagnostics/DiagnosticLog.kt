@@ -28,7 +28,7 @@ object DiagnosticLog {
     fun record(context: Context, stage: String, message: String, level: String = "INFO", details: String = "") {
         val now = System.currentTimeMillis()
         val throttleMs = when (stage) {
-            "CAPTURE", "OCR_RESULT", "OCR_STABILITY" -> 3000L
+            "CAPTURE", "FRAME_GATE", "OCR_RESULT", "OCR_STABILITY" -> 3000L
             else -> 0L
         }
         val previous = lastRecordedAt[stage] ?: 0L
