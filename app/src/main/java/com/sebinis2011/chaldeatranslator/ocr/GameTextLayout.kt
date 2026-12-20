@@ -27,11 +27,17 @@ object GameTextLayout {
         if (uiPattern.matches(text) || menuLabels.any(text::contains) || isTinyNoise(text)) {
             return GameTextKind.UI
         }
-        if (locationTokens.any(text::contains)) return GameTextKind.LOCATION
         val centerY = (region.bounds.top + region.bounds.bottom) / 2f
         val hasJapanese = text.any { it in '\u3040'..'\u30ff' || it in '\u4e00'..'\u9fff' }
         val codePoints = text.codePointCount(0, text.length)
         val widthRatio = region.bounds.width.toFloat() / imageWidth.coerceAtLeast(1)
+        val compactText = text.replace(" ", "")
+        val isLocationLabel = locationTokens.any { token ->
+            compactText == token ||
+                (token.codePointCount(0, token.length) > 1 && compactText.endsWith(token)) ||
+                (compactText.startsWith(token) && codePoints <= 4)
+        }
+        if (isLocationLabel) return GameTextKind.LOCATION
 
         // FGO's speaker name is a short, narrow label above the body text.
         // Keep it untouched instead of merging it into the dialogue paragraph.
