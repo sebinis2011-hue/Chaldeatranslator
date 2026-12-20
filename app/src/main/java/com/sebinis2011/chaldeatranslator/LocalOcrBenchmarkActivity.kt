@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -21,11 +24,14 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
@@ -60,6 +66,7 @@ class LocalOcrBenchmarkActivity : ComponentActivity() {
 private fun LocalOcrBenchmarkScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
     var samples by remember { mutableStateOf(emptyList<BenchmarkSample>()) }
     var status by remember { mutableStateOf("Las capturas y el informe permanecen en este teléfono.") }
     var busy by remember { mutableStateOf(false) }
@@ -97,6 +104,21 @@ private fun LocalOcrBenchmarkScreen() {
             } catch (error: Exception) {
                 status = error.message ?: "No se pudieron importar las capturas."
             } finally { busy = false }
+        }
+    }
+
+    val meikiExporter = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+                        it.write(buildMeikiDiagnosticReport(meikiStatus))
+                    } ?: error("Android no pudo crear el diagnóstico Meiki.")
+                }
+            }.onSuccess { status = "Diagnóstico completo de Meiki exportado." }
+             .onFailure { status = it.message ?: "Falló la exportación del diagnóstico Meiki." }
         }
     }
 
@@ -178,7 +200,32 @@ private fun LocalOcrBenchmarkScreen() {
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Comprobar runtime y modelos Meiki MNN") }
-                Text(meikiStatus, style = MaterialTheme.typography.bodySmall)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Diagnóstico completo de Meiki", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            meikiStatus,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(meikiStatus))
+                                    status = "Resultado completo de Meiki copiado."
+                                },
+                                enabled = meikiStatus.contains("\"runtime\"")
+                            ) { Text("Copiar resultado") }
+                            OutlinedButton(
+                                onClick = { meikiExporter.launch("meiki-mnn-diagnostic.txt") },
+                                enabled = meikiStatus.contains("\"runtime\"")
+                            ) { Text("Exportar .txt") }
+                        }
+                    }
+                }
                 Button(onClick = { reportExporter.launch("fgo-ocr-benchmark.md") }, enabled = !busy && samples.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
                     Text("Exportar informe de texto")
                 }
@@ -256,6 +303,16 @@ private fun buildBenchmarkReport(samples: List<BenchmarkSample>): String = build
     }
 }
 
+
+private fun buildMeikiDiagnosticReport(raw: String): String = buildString {
+    appendLine("# Meiki MNN device diagnostic")
+    appendLine("- Date: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())}")
+    appendLine("- Device: ${android.os.Build.MODEL} / Android ${android.os.Build.VERSION.RELEASE}")
+    appendLine("- App build: ${android.os.Build.DISPLAY}")
+    appendLine("- Scope: model loading and tensor inspection only; this is not an OCR inference result.")
+    appendLine()
+    appendLine(raw)
+}
 
 private fun levenshtein(reference: String, hypothesis: String): Int {
     var previous = IntArray(hypothesis.length + 1) { it }
