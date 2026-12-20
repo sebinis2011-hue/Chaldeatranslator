@@ -362,10 +362,29 @@ class FloatingTranslatorService : Service() {
                     "OCR: ${result.regions.size} regiones · ${blocks.size} bloques · " +
                         "${result.processingTimeMillis ?: -1} ms"
                 )
-                withContext(Dispatchers.Main.immediate) {
-                    // Empty OCR results are meaningful: after two stable frames they
-                    // retire stale translations from the previous dialogue.
-                    acceptOcrBlocks(blocks, frame.bitmap)
+                val pending = withContext(Dispatchers.Main.immediate) {
+                    acceptOcrBlocks(blocks)
+                }
+                if (pending != null) {
+                    val (generation, candidates) = pending
+                    // OpenCV inpainting used to run inside acceptOcrBlocks on the main
+                    // thread. Prepare all clean dialogue patches off-thread instead.
+                    val restored = withContext(Dispatchers.Default) {
+                        candidates.map { block ->
+                            block.copy(
+                                backgroundPatch = TextBackgroundRestorer.restore(frame.bitmap, block.roiBounds)
+                            )
+                        }
+                    }
+                    withContext(Dispatchers.Main.immediate) {
+                        if (generation == overlayGeneration) {
+                            pendingTranslation?.let(::releaseUnrenderedPatches)
+                            pendingTranslation = restored
+                            startPendingTranslation()
+                        } else {
+                            releaseUnrenderedPatches(restored)
+                        }
+                    }
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -479,7 +498,9 @@ class FloatingTranslatorService : Service() {
                 "${bounds.right / quantum},${bounds.bottom / quantum}"
         }
 
-    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>, sourceBitmap: Bitmap) {
+    private fun acceptOcrBlocks(
+        blocks: List<DetectedTextBlock>,
+    ): Pair<Int, List<DetectedTextBlock>>? {
         // An empty result while a translated block is visible usually means the
         // capture saw our own overlay and the OCR filter correctly rejected it.
         // Retire the old overlay only after a real frame change outside its bounds
@@ -497,7 +518,7 @@ class FloatingTranslatorService : Service() {
                 frameChangeGate.reset()
                 recordDiagnostic("Diálogo anterior retirado; buscando el siguiente texto.")
             }
-            return
+            return null
         }
 
         val fingerprint = fingerprintOf(blocks)
@@ -510,21 +531,24 @@ class FloatingTranslatorService : Service() {
             candidateCount = 1
         }
 
-        if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
-            overlayGeneration++
-            // Keep the previous overlay until replacement translations arrive.
-            pendingTranslation?.let(::releaseUnrenderedPatches)
-            pendingTranslation = candidateBlocks.map { block ->
-                DetectedTextBlock(
-                    text = block.text,
-                    bounds = Rect(block.bounds),
-                    backgroundColor = block.backgroundColor,
-                    roiBounds = Rect(block.roiBounds),
-                    backgroundPatch = TextBackgroundRestorer.restore(sourceBitmap, block.roiBounds),
-                )
-            }
-            startPendingTranslation()
+        if (candidateCount < STABLE_FRAMES || fingerprint == lastTranslatedFingerprint) {
+            return null
         }
+
+        // Invalidate older work now, but leave the currently visible translation
+        // in place until the new translation and its clean patch are ready.
+        overlayGeneration++
+        pendingTranslation?.let(::releaseUnrenderedPatches)
+        pendingTranslation = null
+        val candidates = candidateBlocks.map { block ->
+            DetectedTextBlock(
+                text = block.text,
+                bounds = Rect(block.bounds),
+                backgroundColor = block.backgroundColor,
+                roiBounds = Rect(block.roiBounds),
+            )
+        }
+        return overlayGeneration to candidates
     }
 
     private fun startPendingTranslation() {
