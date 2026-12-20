@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.1.0",
+    "version": "1.3.0",
     "language": "es-419",
-    "description": "Glosario canon de Fate y Fate/Grand Order. Separado de las extensiones de universos alternativos.",
-    "total_terms": 49
+    "description": "Glosario canon de Fate y Fate/Grand Order. Incluye terminología de cosmología TYPE-MOON, sistemas mágicos, Chaldea y juego; entradas organizadas por módulos temáticos, con prioridad a fuentes oficiales y exclusión de fanon.",
+    "total_terms": 120
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -21,7 +21,13 @@
     "organizations": "Organizaciones",
     "fgo_story": "Narrativa de Fate Grand Order",
     "game_systems": "Sistemas y objetos del juego",
-    "servant_designations": "Designaciones y rangos de Servant"
+    "servant_designations": "Designaciones y rangos de Servant",
+    "fgo_chaldea_systems": "Sistemas de Chaldea e Historia Humana",
+    "fgo_summoning": "Invocación y manifestación en FGO",
+    "fgo_places": "Lugares y términos históricos de FGO",
+    "fgo_battle_ui": "Interfaz y terminología de combate de FGO",
+    "fgo_progression": "Mejora y progresión de Servants",
+    "fate_cosmology": "Cosmología y estructura del mundo de Fate"
   },
   "terms": [
     {
@@ -613,6 +619,939 @@
       "confidence": "medium",
       "scope": "fgo",
       "notes": "QP es la abreviatura habitual. Quantum Piece es la expansion usada por Atlas Academy; comprobar localizacion antes de imponerla."
+    },
+    {
+      "id": "fgo_grand_order",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "グランドオーダー",
+        "Grand Order"
+      ],
+      "target": "Grand Order",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "En FGO designa la misión primordial de Chaldea para restaurar la continuidad de la Historia Humana. No confundir automáticamente con 冠位指定 (Grand Designation/Grand Order en otros contextos). Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_history",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人類史",
+        "Human History"
+      ],
+      "target": "Historia Humana",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "La historia que la humanidad ha escrito y continuará escribiendo. Mantener diferenciada de 人理 (Human Order). Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_order",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理",
+        "Human Order"
+      ],
+      "target": "Human Order",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Principio/orden que sostiene la prosperidad y continuidad de la humanidad. No traducir como Historia Humana: 人類史 es un concepto distinto. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_order_foundation",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理定礎",
+        "Human Order Foundation"
+      ],
+      "target": "Human Order Foundation",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Base que sostiene Human Order; la importancia de un punto se expresa mediante su valor de Foundation. No confundir con Human Order en general. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_human_order_restoration",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理修復",
+        "Human Order Restoration"
+      ],
+      "target": "Human Order Restoration",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Restauración de la continuidad de Human Order, misión central del arco inicial de FGO. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_chaldea_organization",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "人理継続保障機関カルデア",
+        "Chaldea Security Organization"
+      ],
+      "target": "Chaldea",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre institucional completo de Chaldea: organización especial fundada para observar el mundo y prevenir la extinción humana. En traducción narrativa, conservar Chaldea salvo que el nombre institucional completo sea relevante. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_chaldeas",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "疑似地球環境モデル・カルデアス",
+        "CHALDEAS",
+        "Chaldeas"
+      ],
+      "target": "CHALDEAS",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Modelo planetario artificial que reproduce el alma de la Tierra en una escala diminuta; no es la propia Tierra. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_sheba",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "近未来観測レンズ・シバ",
+        "SHEBA",
+        "Sheba"
+      ],
+      "target": "SHEBA",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Lente de observación del futuro cercano utilizada por Chaldea. Conservar como nombre de sistema. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_trismegistus",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "霊子収集機関・トリスメギストス",
+        "Trismegistus"
+      ],
+      "target": "Trismegistus",
+      "mode": "preserve",
+      "confidence": "medium",
+      "scope": "fgo",
+      "notes": "Motor de recolección/procesamiento de Spiritrons asociado a Chaldea. La investigación encontró respaldo secundario, pero no una entrada de glosario primario NA accesible para confirmar toda su función; mantener el nombre propio y no expandir su definición sin contexto de juego. Fuente secundaria localizada en la investigación TinyFish; confianza media."
+    },
+    {
+      "id": "fgo_laplace",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "事象記録電脳魔・ラプラス",
+        "Laplace"
+      ],
+      "target": "Laplace",
+      "mode": "preserve",
+      "confidence": "medium",
+      "scope": "fgo",
+      "notes": "Sistema de registro de fenómenos/pasado asociado a Chaldea. La denominación aparece en material secundario consultado, pero la búsqueda no halló una entrada de glosario primario NA accesible que permita fijar una descripción técnica completa. Mantener Laplace como nombre propio y no forzar explicaciones adicionales."
+    },
+    {
+      "id": "fgo_spiritron",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "霊子",
+        "Spiritron"
+      ],
+      "target": "Spiritron",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Partícula/componente espiritual empleado en sistemas de conversión y cálculo de Chaldea. No traducir como espíritu ni como alma sin contexto. Fuente oficial: https://fate-go.us/world/1st/"
+    },
+    {
+      "id": "fgo_spiritron_conversion",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "霊子変換",
+        "Spiritron Conversion"
+      ],
+      "target": "Spiritron Conversion",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Conversión de una persona a forma spiritronizada/digital para su transferencia. Es parte del procedimiento de Rayshift; no es una traducción genérica de teleportación. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_rayshift_coffin",
+      "category": "fgo_chaldea_systems",
+      "source": [
+        "クラインコフィン",
+        "Coffin",
+        "Rayshift Coffin"
+      ],
+      "target": "Klein Coffin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cápsula con forma de ataúd en la que se introduce el Master durante Rayshift. Mantener Klein Coffin como nombre, no reducirlo al genérico Coffin cuando el japonés especifica クラインコフィン. Fuentes oficiales: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_demi_servant",
+      "category": "fgo_summoning",
+      "source": [
+        "デミ・サーヴァント",
+        "Demi-Servant"
+      ],
+      "target": "Demi-Servant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Tipo de existencia en la que un Servant se fusiona/posee a un humano vivo. Las circunstancias varían entre individuos; no asumir que todos los casos funcionan igual. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_manifestation",
+      "category": "fgo_summoning",
+      "source": [
+        "現界",
+        "Manifestation",
+        "Materialization"
+      ],
+      "target": "Manifestación",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Acción de una entidad espiritual al hacerse presente en el mundo físico. En contexto de Servants, evitar traducirlo como invocación: la invocación y la manifestación son etapas/conceptos distintos. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_uruk",
+      "category": "fgo_places",
+      "source": [
+        "ウルク",
+        "Uruk"
+      ],
+      "target": "Uruk",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Ciudad central de la Séptima Singularidad en la adaptación oficial de Babylonia. Mantener el topónimo. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_ziggurat",
+      "category": "fgo_places",
+      "source": [
+        "ジグラット",
+        "Ziggurat"
+      ],
+      "target": "Ziggurat",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término arquitectónico asociado al edificio central de Uruk; conservar la forma Ziggurat cuando sea el término del original. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_underworld",
+      "category": "fgo_places",
+      "source": [
+        "冥界",
+        "Underworld"
+      ],
+      "target": "Underworld",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Dominio de los muertos descrito en el contexto de la Séptima Singularidad. Distinguir el concepto mitológico del lugar concreto representado en FGO. Fuente oficial: https://anime.fate-go.jp/ep7-tv/special/word/"
+    },
+    {
+      "id": "fgo_command_card",
+      "category": "fgo_battle_ui",
+      "source": [
+        "コマンドカード",
+        "Command Card"
+      ],
+      "target": "Command Card",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Carta de comando seleccionada para determinar la acción de un Servant durante el turno. Término de interfaz y combate, no carta física. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_arts_card",
+      "category": "fgo_battle_ui",
+      "source": [
+        "アーツ",
+        "Arts"
+      ],
+      "target": "Arts",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Tipo de Command Card asociado al aumento de NP Gauge y a Arts Chain. Conservar el nombre de tipo de carta. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_buster_card",
+      "category": "fgo_battle_ui",
+      "source": [
+        "バスター",
+        "Buster"
+      ],
+      "target": "Buster",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Tipo de Command Card centrado en potencia de ataque; Buster Chain aumenta el ataque. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_quick_card",
+      "category": "fgo_battle_ui",
+      "source": [
+        "クイック",
+        "Quick"
+      ],
+      "target": "Quick",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Tipo de Command Card asociado a la generación de Critical Stars y Quick Chain. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_extra_attack",
+      "category": "fgo_battle_ui",
+      "source": [
+        "エクストラアタック",
+        "Extra Attack"
+      ],
+      "target": "Extra Attack",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Ataque adicional que puede activarse al seleccionar tres Command Cards del mismo Servant en la secuencia correspondiente. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_np_gauge",
+      "category": "fgo_battle_ui",
+      "source": [
+        "NPゲージ",
+        "Noble Phantasm Gauge",
+        "NP Gauge"
+      ],
+      "target": "NP Gauge",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Indicador de carga que permite activar el Noble Phantasm al alcanzar el umbral requerido. No traducir como medidor de energía genérico. Fuente oficial: https://fate-go.us/webview/notice/beginner_03.html"
+    },
+    {
+      "id": "fgo_arts_chain",
+      "category": "fgo_battle_ui",
+      "source": [
+        "アーツチェイン",
+        "Arts Chain"
+      ],
+      "target": "Arts Chain",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cadena formada al seleccionar tres cartas Arts; aumenta la carga de NP de los Servants participantes. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_buster_chain",
+      "category": "fgo_battle_ui",
+      "source": [
+        "バスターチェイン",
+        "Buster Chain"
+      ],
+      "target": "Buster Chain",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cadena de tres cartas Buster que potencia el ataque de los Servants participantes. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_quick_chain",
+      "category": "fgo_battle_ui",
+      "source": [
+        "クイックチェイン",
+        "Quick Chain"
+      ],
+      "target": "Quick Chain",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cadena de tres cartas Quick que genera Critical Stars adicionales. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_ascension",
+      "category": "fgo_battle_ui",
+      "source": [
+        "霊基再臨",
+        "Ascension"
+      ],
+      "target": "Ascension",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Sistema de progresión que eleva el límite de nivel del Servant y puede cambiar su apariencia. No confundir con la manifestación espiritual en la historia. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_skill_cooldown",
+      "category": "fgo_battle_ui",
+      "source": [
+        "スキルチャージ",
+        "Skill Cooldown"
+      ],
+      "target": "Skill Cooldown",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Número de turnos que deben transcurrir antes de volver a utilizar una Skill. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_class_affinity",
+      "category": "fgo_battle_ui",
+      "source": [
+        "クラス相性",
+        "Class Affinity",
+        "Class Advantage"
+      ],
+      "target": "Class Affinity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de ventajas y desventajas entre clases durante el combate. Conservar Class Advantage cuando sea la etiqueta exacta de la interfaz. Fuente oficial: https://fate-go.us/howtoplay/"
+    },
+    {
+      "id": "fgo_friend_point_summon",
+      "category": "game_systems",
+      "source": [
+        "フレンドポイント召喚",
+        "Friend Point Summon"
+      ],
+      "target": "Friend Point Summon",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Modalidad de invocación que utiliza Friend Points. Distinguir de Saint Quartz Summon. Fuente oficial: https://fate-go.us/howto/"
+    },
+    {
+      "id": "fgo_saint_quartz_summon",
+      "category": "game_systems",
+      "source": [
+        "聖晶石召喚",
+        "Saint Quartz Summon"
+      ],
+      "target": "Saint Quartz Summon",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Modalidad de invocación que utiliza Saint Quartz. No confundir con Friend Point Summon. Fuente oficial: https://fate-go.us/howto/"
+    },
+    {
+      "id": "fgo_overcharge",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Overcharge",
+        "オーバーチャージ"
+      ],
+      "target": "Overcharge",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Estado de carga del NP por encima del 100%; aumenta o modifica el efecto de Overcharge propio del Noble Phantasm. No confundir con NP Level. Fuente oficial: https://webview.fate-go.us/webview/notice/beginner_03.html"
+    },
+    {
+      "id": "fgo_critical_stars",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Critical Stars",
+        "クリティカルスター"
+      ],
+      "target": "Critical Stars",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Recurso generado principalmente mediante Quick Cards y utilizado para determinar la probabilidad de Critical Hits. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_critical_hit",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Critical Hit"
+      ],
+      "target": "Critical Hit",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Golpe que obtiene bonificación de daño al consumir/usar Critical Stars según la distribución del turno. No traducir la palabra critical en cualquier contexto ajeno al combate como este término. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_brave_chain",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Brave Chain",
+        "ブレイブチェイン"
+      ],
+      "target": "Brave Chain",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Secuencia de tres Command Cards del mismo Servant que habilita un Extra Attack. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_np_chain",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Noble Phantasm Chain",
+        "NP Chain"
+      ],
+      "target": "Noble Phantasm Chain",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Activación de dos o más Noble Phantasms en el mismo turno; concede un bonus de cadena. No confundir con Brave Chain. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_enemy_charge_gauge",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Enemy Charge Gauge",
+        "Charge Gauge"
+      ],
+      "target": "Charge Gauge",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Indicador de carga del enemigo que anuncia la disponibilidad de su ataque especial. Distinguirlo del NP Gauge del jugador/Servant. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_master_skill",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Master Skill",
+        "Master Skills"
+      ],
+      "target": "Master Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Habilidades que el Master puede utilizar mediante el Mystic Code equipado. No confundir con las Skills propias de un Servant. Fuente oficial: https://fate-go.us/howto/system.html"
+    },
+    {
+      "id": "fgo_servant_skill",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Servant Skill",
+        "Servant Skills"
+      ],
+      "target": "Skill",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Habilidad propia de un Servant, utilizable durante el combate y sujeta a cooldown. Distinguir de Master Skill. Fuente oficial: https://fate-go.us/howto/system.html"
+    },
+    {
+      "id": "fgo_skill_cooldown_turns",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Cooldown"
+      ],
+      "target": "Cooldown",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cantidad de turnos que deben pasar antes de reutilizar una Skill. En la interfaz puede aparecer como Cooldown. Fuente oficial: https://fate-go.us/howto/system.html"
+    },
+    {
+      "id": "fgo_invincibility",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Invincibility",
+        "無敵"
+      ],
+      "target": "Invincibility",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto defensivo que impide recibir daño de ataques durante su duración, salvo excepciones mecánicas específicas. Mantener diferenciado de Evasion. La definición detallada de excepciones puede variar por habilidad."
+    },
+    {
+      "id": "fgo_evasion",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Evasion",
+        "回避"
+      ],
+      "target": "Evasion",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto defensivo que permite evitar ataques durante un número de golpes/turnos indicado. No intercambiar con Invincibility."
+    },
+    {
+      "id": "fgo_guts",
+      "category": "fgo_battle_ui",
+      "source": [
+        "Guts",
+        "ガッツ"
+      ],
+      "target": "Guts",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto de supervivencia que permite al Servant recuperarse con HP tras recibir un golpe fatal, si el efecto sigue activo."
+    },
+    {
+      "id": "fgo_servant_enhancement",
+      "category": "fgo_progression",
+      "source": [
+        "Servant Enhancement"
+      ],
+      "target": "Servant Enhancement",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Sistema para aumentar el nivel y las estadísticas de un Servant mediante materiales y EXP. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_skill_enhancement",
+      "category": "fgo_progression",
+      "source": [
+        "Skill Enhancement"
+      ],
+      "target": "Skill Enhancement",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Mejora de una Skill mediante materiales; puede aumentar su efecto y reducir su cooldown. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_np_level",
+      "category": "fgo_progression",
+      "source": [
+        "NP Level",
+        "Noble Phantasm Level"
+      ],
+      "target": "NP Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nivel de mejora del Noble Phantasm, que aumenta su potencia y puede ampliar el límite de carga del NP Gauge. No es el porcentaje de carga ni Overcharge. Fuente oficial: https://webview.fate-go.us/webview/notice/beginner_03.html"
+    },
+    {
+      "id": "fgo_spiritron_dress",
+      "category": "fgo_progression",
+      "source": [
+        "Spiritron Dress",
+        "霊衣"
+      ],
+      "target": "Spiritron Dress",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Vestimenta alternativa desbloqueable para ciertos Servants. No implica por sí misma una nueva clase o un Saint Graph diferente. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_support_servant",
+      "category": "fgo_progression",
+      "source": [
+        "Support Servant"
+      ],
+      "target": "Support Servant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Servant seleccionado desde la lista de apoyo de otro Master para acompañar al grupo en una quest. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_action_points",
+      "category": "game_systems",
+      "source": [
+        "Action Points",
+        "AP"
+      ],
+      "target": "AP",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Puntos de acción consumidos al iniciar quests. AP es también una sigla común fuera de FGO; aplicar esta entrada solo en contexto de juego. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_embers",
+      "category": "fgo_progression",
+      "source": [
+        "Ember",
+        "Embers",
+        "EXP Card"
+      ],
+      "target": "Ember",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Carta de experiencia utilizada para subir el nivel de un Servant. No confundir con material de ascensión. Fuente oficial: https://fate-go.us/howto/servant.html"
+    },
+    {
+      "id": "fgo_hero_crystal",
+      "category": "fgo_progression",
+      "source": [
+        "Hero Crystal",
+        "Hero Crystals"
+      ],
+      "target": "Hero Crystal",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Material utilizado para mejorar los parámetros de HP y ATK de los Servants. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fgo_max_limit_break",
+      "category": "fgo_progression",
+      "source": [
+        "Max Limit Break",
+        "MLB"
+      ],
+      "target": "Max Limit Break",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Estado de una Craft Essence tras alcanzar su máximo límite de desbloqueo mediante copias. No confundir con elevar su nivel. Fuente oficial: https://fate-go.us/howto/pdf/How_to_Play_Fate_Grand_Order_Official_USA_Website.pdf"
+    },
+    {
+      "id": "fate_counter_force",
+      "category": "fate_cosmology",
+      "source": [
+        "Counter Force",
+        "抑止力"
+      ],
+      "target": "Counter Force",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Mecanismo correctivo y defensivo del World frente a amenazas que ponen en peligro su continuidad. No tratarlo como una organización ni como una fuerza idéntica a Alaya: puede manifestarse mediante la voluntad de la humanidad o la del planeta."
+    },
+    {
+      "id": "fate_alaya",
+      "category": "fate_cosmology",
+      "source": [
+        "Alaya",
+        "アラヤ"
+      ],
+      "target": "Alaya",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Aspecto de la Counter Force vinculado a la supervivencia colectiva de la humanidad y a su inconsciente colectivo. Distinguir de Gaia, que representa la voluntad del planeta."
+    },
+    {
+      "id": "fate_gaia",
+      "category": "fate_cosmology",
+      "source": [
+        "Gaia",
+        "ガイア"
+      ],
+      "target": "Gaia",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Voluntad o principio de la supervivencia del planeta dentro de la cosmología TYPE-MOON. No confundir con Alaya ni traducir como el planeta físico en cualquier contexto."
+    },
+    {
+      "id": "fate_texture",
+      "category": "fate_cosmology",
+      "source": [
+        "Texture",
+        "World Texture"
+      ],
+      "target": "Texture",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fate",
+      "notes": "Capa o configuración del mundo que establece las condiciones bajo las cuales existe una realidad o era. En contextos cosmológicos no traducir como textura visual o material."
+    },
+    {
+      "id": "fate_reverse_side_world",
+      "category": "fate_cosmology",
+      "source": [
+        "Reverse Side of the World",
+        "裏側の世界",
+        "世界の裏側"
+      ],
+      "target": "Reverse Side of the World",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Dominio situado al reverso de la superficie del mundo humano, asociado con seres y fenómenos sobrenaturales que dejaron de pertenecer a la textura dominante de la era humana. No confundir con una dimensión genérica."
+    },
+    {
+      "id": "fate_age_of_gods",
+      "category": "fate_cosmology",
+      "source": [
+        "Age of Gods",
+        "神代"
+      ],
+      "target": "Age of Gods",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Era en la que Mystery era mucho más intenso y los dioses y fenómenos sobrenaturales podían intervenir directamente en el mundo. No equivale simplemente a la antigüedad histórica."
+    },
+    {
+      "id": "fate_age_of_man",
+      "category": "fate_cosmology",
+      "source": [
+        "Age of Man"
+      ],
+      "target": "Age of Man",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Era posterior al declive de Mystery, en la que la humanidad y sus propias reglas pasan a ocupar el lugar dominante en la superficie del mundo. Mantener diferenciada de Human Order, aunque los conceptos están relacionados."
+    },
+    {
+      "id": "fate_mystery",
+      "category": "fate_cosmology",
+      "source": [
+        "Mystery",
+        "神秘"
+      ],
+      "target": "Mystery",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Principio sobrenatural que sustenta fenómenos cuya existencia no puede explicarse mediante el conocimiento ordinario de la humanidad. No traducir automáticamente como misterio narrativo ni confundir con Magecraft, que es una práctica."
+    },
+    {
+      "id": "fate_divine_spirit",
+      "category": "fate_cosmology",
+      "source": [
+        "Divine Spirit",
+        "Divine Spirits",
+        "神霊"
+      ],
+      "target": "Divine Spirit",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Forma espiritual de una divinidad dentro del marco de Fate. Distinguir de un Heroic Spirit y de un Servant: las condiciones de manifestación y naturaleza no son equivalentes."
+    },
+    {
+      "id": "fate_phantasmal_species",
+      "category": "fate_cosmology",
+      "source": [
+        "Phantasmal Species",
+        "幻想種"
+      ],
+      "target": "Phantasmal Species",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Categoría de seres sobrenaturales y criaturas legendarias cuya existencia está vinculada a Mystery. No reducir el término a monstruos ni confundirlo con una especie biológica ordinaria."
+    },
+    {
+      "id": "fate_elemental",
+      "category": "fate_cosmology",
+      "source": [
+        "Elemental",
+        "Elementals",
+        "精霊"
+      ],
+      "target": "Elemental",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fate",
+      "notes": "Ser espiritual asociado a elementos o fenómenos naturales. 精霊 puede requerir una traducción distinta según el contexto; conservar Elemental cuando sea una clasificación cosmológica."
+    },
+    {
+      "id": "fate_fairy",
+      "category": "fate_cosmology",
+      "source": [
+        "Fairy",
+        "Fairies",
+        "妖精"
+      ],
+      "target": "Fairy",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Ser feérico dentro del marco sobrenatural de Fate. En contextos de Avalon y la historia británica puede tener una naturaleza y reglas propias; no traducir automáticamente como espíritu o hada folclórica genérica."
+    },
+    {
+      "id": "fate_counter_guardian",
+      "category": "fate_cosmology",
+      "source": [
+        "Counter Guardian",
+        "Counter Guardians",
+        "抑止の守護者"
+      ],
+      "target": "Counter Guardian",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Agente empleado por la Counter Force para intervenir ante amenazas a la continuidad del mundo o de la humanidad. No es sinónimo de Counter Force ni una clase estándar de Servant."
+    },
+    {
+      "id": "fate_parallel_world",
+      "category": "fate_cosmology",
+      "source": [
+        "Parallel World",
+        "Parallel Worlds",
+        "並行世界",
+        "平行世界"
+      ],
+      "target": "Parallel World",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Mundo o línea de realidad paralela dentro de la estructura de posibilidades del universo TYPE-MOON. No confundir con una Singularity ni con un Lostbelt."
+    },
+    {
+      "id": "fate_quantum_time_lock",
+      "category": "fate_cosmology",
+      "source": [
+        "Quantum Time-Lock",
+        "Quantum Time Lock",
+        "量子固定帯"
+      ],
+      "target": "Quantum Time-Lock",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Punto o acontecimiento fijado en la estructura temporal, cuya estabilidad limita las variaciones posibles de la historia. Mantenerlo diferenciado de una Singularity."
+    },
+    {
+      "id": "fate_pruning_theoretical_phenomenon",
+      "category": "fate_cosmology",
+      "source": [
+        "Pruning Theoretical Phenomenon",
+        "Pruning Phenomenon",
+        "剪定事象"
+      ],
+      "target": "Pruning Theoretical Phenomenon",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Fenómeno por el que una posibilidad histórica o mundo paralelo que deja de tener futuro viable es podado del conjunto de posibilidades. En FGO está relacionado con la selección de mundos que pueden continuar."
+    },
+    {
+      "id": "fate_imaginary_number_space",
+      "category": "fate_cosmology",
+      "source": [
+        "Imaginary Number Space",
+        "Imaginary Number Domain",
+        "虚数空間"
+      ],
+      "target": "Imaginary Number Space",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Espacio o dominio asociado con los números imaginarios y utilizado en fenómenos y sistemas de Fate/Grand Order. No confundir con una dimensión espacial ordinaria ni traducir literalmente como un espacio imaginario ficticio."
+    },
+    {
+      "id": "fate_divine_authority",
+      "category": "fate_cosmology",
+      "source": [
+        "Divine Authority"
+      ],
+      "target": "Divine Authority",
+      "mode": "preserve",
+      "confidence": "medium",
+      "scope": "fate",
+      "notes": "Autoridad o potestad sobrenatural propia de una divinidad. Su alcance depende de la deidad y del contexto; no equiparar automáticamente con Magecraft, True Magic o Noble Phantasm."
     }
   ]
 }
