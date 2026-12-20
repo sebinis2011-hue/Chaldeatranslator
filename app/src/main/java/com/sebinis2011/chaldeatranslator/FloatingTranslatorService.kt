@@ -279,14 +279,18 @@ class FloatingTranslatorService : Service() {
             }
             translationLayer?.visibility = android.view.View.INVISIBLE
             controlBubble?.visibility = android.view.View.INVISIBLE
-            cleanCapturePending.set(true)
             cleanCaptureRequesting.set(false)
-            // If MediaProjection stops delivering frames, never leave the controls hidden.
+            // Let the compositor publish a frame after the visibility change before
+            // arming capture, otherwise ImageReader may hand us the previous frame.
             worker.postDelayed({
-                if (cleanCapturePending.compareAndSet(true, false)) {
-                    restoreOverlayAfterCleanCapture()
-                }
-            }, CLEAN_CAPTURE_TIMEOUT_MS)
+                cleanCapturePending.set(true)
+                // If MediaProjection stops delivering frames, never leave controls hidden.
+                worker.postDelayed({
+                    if (cleanCapturePending.compareAndSet(true, false)) {
+                        restoreOverlayAfterCleanCapture()
+                    }
+                }, CLEAN_CAPTURE_TIMEOUT_MS)
+            }, CLEAN_CAPTURE_SETTLE_MS)
         }
     }
 
@@ -991,6 +995,7 @@ class FloatingTranslatorService : Service() {
         private const val CHANNEL_ID = "chaldea_floating_translator"
         private const val NOTIFICATION_ID = 7312
         private const val FRAME_INTERVAL_MS = 250L
+        private const val CLEAN_CAPTURE_SETTLE_MS = 40L
         private const val CLEAN_CAPTURE_TIMEOUT_MS = 600L
         private const val ROI_TOP_RATIO = 0.42f
         private const val SAMPLE_COLUMNS = 32
