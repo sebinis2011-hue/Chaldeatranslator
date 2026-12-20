@@ -75,7 +75,7 @@ private fun LocalOcrBenchmarkScreen() {
                     val dir = File(context.filesDir, "benchmark/fgo-v1/images").apply { mkdirs() }
                     uris.mapIndexedNotNull { index, uri ->
                         runCatching {
-                            val bitmap = decodeBitmap(uri)
+                            val bitmap = decodeBitmap(context, uri)
                             val file = File(dir, "fgo-${System.currentTimeMillis()}-${index}.png")
                             file.outputStream().use { out ->
                                 check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) { "No se pudo guardar la imagen." }
@@ -188,13 +188,9 @@ private fun LocalOcrBenchmarkScreen() {
     }
 }
 
-private fun decodeBitmap(uri: Uri): Bitmap {
-    val source = ImageDecoder.createSource(AppContextHolder.context!!.contentResolver, uri)
+private fun decodeBitmap(context: android.content.Context, uri: Uri): Bitmap {
+    val source = ImageDecoder.createSource(context.contentResolver, uri)
     return ImageDecoder.decodeBitmap(source) { decoder, _, _ -> decoder.isMutableRequired = false }
-}
-
-private object AppContextHolder {
-    var context: android.content.Context? = null
 }
 
 private object BitmapFactoryCompat {
