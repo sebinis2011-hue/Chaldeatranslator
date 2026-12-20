@@ -987,7 +987,9 @@ class FloatingTranslatorService : Service() {
             message.startsWith("No se pudo iniciar") -> "CAPTURE_ERROR"
             else -> "STATUS"
         }
-        DiagnosticLog.record(this, stage, message, level = if (stage.endsWith("ERROR")) "ERROR" else "INFO")
+        if (!message.startsWith("OCR:")) {
+            DiagnosticLog.record(this, stage, message, level = if (stage.endsWith("ERROR")) "ERROR" else "INFO")
+        }
         getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
             .putString(DIAGNOSTICS_LAST_STATUS, message)
             .putLong(DIAGNOSTICS_UPDATED_AT, System.currentTimeMillis())
