@@ -47,7 +47,7 @@ class DialogueBlockAssemblerTest {
             TextRegion("左", TextBounds(60, 10, 84, 95), 0.9f, "ja"),
         )
         val block = DialogueBlockAssembler.assemble(regions, 240, 180).single()
-        assertEquals("上下来左", block.region.text)
+        assertEquals("上下左", block.region.text)
     }
 
     @Test fun ignoresBlankRegions() {
