@@ -1,65 +1,32 @@
-# FGO OCR pilot run: vivo V2436
+# PaddleOCR baseline run: Vivo V2436
 
-- Date reported by device: 2026-12-20 17:15:58
-- Device: V2436 / Android 16
-- Baseline label in report: PaddleOCR PP-OCRv6-small
-- Candidate: Meiki MNN not integrated at time of capture
-- Image files remain local; only OCR text and metadata are recorded here.
-- Ground-truth references: not entered for all three samples.
-- CER / exact-line accuracy: not computable from this run.
+- Date: 2026-12-20 19:05 (local device report)
+- Device: Vivo V2436 / Android 16
+- Engine: PaddleOCR PP-OCRv6-small
+- Candidate: Meiki MNN 3.6.2, model/session inspection only
+- The report's imported PNG hashes differ from the original JPG hashes. The rows are associated by sample appearance and dimensions; byte identity is not claimed.
+- SKIP and SKIPH are retained as opaque app status markers, not OCR text and not interpreted as success/failure.
 
-| Sample | Image dimensions | Reported latency |
-|---|---:|---:|
-| 1 | 640×359 | 777 ms |
-| 2 | 690×388 | 676 ms |
-| 3 | 640×359 | 652 ms |
-| **Mean** | | **701.7 ms** |
+## Measurements
 
-## OCR output
+| Sample | Latency | Extra/unmatched lines |
+|---|---:|---|
+| FGO-JP-001 Merlin | 744 ms | 指 |
+| FGO-JP-002 Altera | 791 ms | 华, 日 |
+| FGO-JP-003 Olga Marie | 719 ms | D, AUTO, 日 |
 
-### Sample 1
-- SHA-256: `3af73d14bb6d7e67f3451edf9651ccaaad276e0655d27604228dd05a4dae341e`
-- Reference: not entered
-- Reported output:
+- Mean latency: **751.3 ms**
+- Median latency: **744 ms**
+- p95 latency (interpolated): **786.3 ms**
+- Raw CER: **7.09%** (9 edits / 127 reference characters)
+- Exact-line recall: **100%** (9 / 9)
+- Exact-line precision: **60.00%** (9 / 15)
+- Exact-line F1: **75.00%**
+- Extra/unmatched detections: **6**
+- Missed reference lines: **0**
 
-```text
-マーリン
-指
-そう、私はグランドキャスター・マーリンお兄さん。
-魔術師の中の魔術師だ！
-```
+CER is computed on concatenated Unicode code points, without line separators, glossary correction, punctuation normalization, or translation. Exact-line precision/recall use order-preserving exact-line alignment. These are pilot metrics from three samples, not a representative accuracy claim.
 
-### Sample 2
-- SHA-256: `dda1b5e2d714d71a54f2d8f4d1a71ba1d989e5a2380862ef5990782c86007bfa`
-- Reference: not entered
-- Reported output:
+AUTO is a visible UI control and is an unmatched non-dialogue detection under the dialogue-only reference policy. The remaining unmatched strings are unclassified detections; their regions must be inspected before calling them model false positives. SKIP/SKIPH are status markers, not OCR text.
 
-```text
-アルテラ
-华
-あれだけ多くの仲間たちを率いておきながら、
-誰一人として、私の記憶にはない、なんて。
-日
-```
-
-### Sample 3
-- SHA-256: `74c4ea911060ea3b7969361f563f4ebc06d07ace6cbcc2c3cb16759ebd7883f3`
-- Reference: not entered
-- Reported output:
-
-```text
-オルガマリー
-今から12年前の過去の日本に転移し、
-D
-未来消失の原因を究明、これを破壊する。
-AUTO
-日
-```
-
-## Interpretation and caveats
-
-- Mean reported latency is approximately 702 ms across only three captures. This is a pilot observation, not a stable performance estimate.
-- Names and dialogue are visibly present in the OCR output, but stray glyphs and UI text also appear. Without manually transcribed references, recognition accuracy cannot be scored.
-- The source report prefixes each output with `SKIP` / `SKIPH` in its PaddleOCR field. That marker's meaning is not defined by the current benchmark evaluator. Preserve it as an unresolved report-format/status marker; do not interpret it as proof that OCR was skipped or successful.
-- The benchmark app's current report generator writes `(not run)` when OCR has not run and does not itself define a `SKIP` status. Confirm the exact exporter/build that produced this report before comparing it with future runs.
-- OCR-only latency must remain separate from translation and overlay latency.
+Meiki has no A/B result yet. The device report only confirms MNN model loading and tensor inspection.
