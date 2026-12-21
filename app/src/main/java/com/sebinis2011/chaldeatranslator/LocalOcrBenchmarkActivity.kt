@@ -339,11 +339,20 @@ private fun buildBenchmarkReport(samples: List<BenchmarkSample>): String = build
         appendLine("- Meiki MNN: ${sample.meikiHypothesis.ifBlank { "(not run)"} }")
         appendLine("- Meiki latency: ${sample.meikiLatencyMs?.let { "$it ms" } ?: "not run"}")
         sample.meikiError?.let { appendLine("- Meiki note/error: $it") }
-        if (sample.reference.isNotBlank() && sample.hypothesis.isNotBlank()) {
-            val distance = levenshtein(sample.reference, sample.hypothesis)
-            val cer = distance.toDouble() / sample.reference.length.coerceAtLeast(1)
-            appendLine("- CER: ${"%.4f".format(Locale.US, cer)}")
-            appendLine("- Exact line: ${sample.reference == sample.hypothesis}")
+        val referenceForCer = sample.reference.replace("\\n", "").replace("\\r", "")
+        if (referenceForCer.isNotBlank() && sample.hypothesis.isNotBlank()) {
+            val hypothesisForCer = sample.hypothesis.replace("\\n", "").replace("\\r", "")
+            val distance = levenshtein(referenceForCer, hypothesisForCer)
+            val cer = distance.toDouble() / referenceForCer.length.coerceAtLeast(1)
+            appendLine("- PaddleOCR CER (line breaks excluded): ${"%.4f".format(Locale.US, cer)}")
+            appendLine("- PaddleOCR exact output: ${sample.reference == sample.hypothesis}")
+        }
+        if (referenceForCer.isNotBlank() && sample.meikiHypothesis.isNotBlank()) {
+            val hypothesisForCer = sample.meikiHypothesis.replace("\\n", "").replace("\\r", "")
+            val distance = levenshtein(referenceForCer, hypothesisForCer)
+            val cer = distance.toDouble() / referenceForCer.length.coerceAtLeast(1)
+            appendLine("- Meiki MNN CER (line breaks excluded): ${"%.4f".format(Locale.US, cer)}")
+            appendLine("- Meiki MNN exact output: ${sample.reference == sample.meikiHypothesis}")
         }
         sample.error?.let { appendLine("- Error: $it") }
         appendLine()
