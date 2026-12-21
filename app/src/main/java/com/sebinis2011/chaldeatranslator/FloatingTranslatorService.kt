@@ -534,6 +534,17 @@ class FloatingTranslatorService : Service() {
                         dialogueContext
                     )
                     val sceneCachePrefix = sourceMode.toString() + "|" + dialogueContext.fingerprint + "|"
+                    val translationContextPrompt = buildString {
+                        appendLine(dialogueContext.prompt)
+                        appendLine()
+                        appendLine(
+                            if (route == com.sebinis2011.chaldeatranslator.translation.TranslationRoute.SCENE_CONTEXT) {
+                                "MODO CONTEXTUAL: interpreta cada segmento a la luz de los demás fragmentos del mismo diálogo."
+                            } else {
+                                "MODO RÁPIDO: prioriza una traducción fiel y directa."
+                            }
+                        )
+                    }
 
                     blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
                         if (generation != overlayGeneration) return@forEach
@@ -545,15 +556,7 @@ class FloatingTranslatorService : Service() {
                                 "[[OCR_${index.toString().padStart(3, '0')}]] ${block.text}"
                             }
                             val context = buildString {
-                                appendLine(dialogueContext.prompt)
-                                appendLine()
-                                appendLine(
-                                    if (route == com.sebinis2011.chaldeatranslator.translation.TranslationRoute.SCENE_CONTEXT) {
-                                        "MODO CONTEXTUAL: interpreta cada segmento a la luz de los demás fragmentos del mismo diálogo."
-                                    } else {
-                                        "MODO RÁPIDO: prioriza una traducción fiel y directa."
-                                    }
-                                )
+                                appendLine(translationContextPrompt)
                                 appendLine("El texto siguiente contiene segmentos OCR con etiquetas ASCII [[OCR_NNN]].")
                                 appendLine("Conserva cada etiqueta exactamente y en el mismo orden. Traduce cada segmento por separado,")
                                 appendLine("pero usa el contexto compartido para resolver referencias y mantener la continuidad.")
@@ -582,7 +585,7 @@ class FloatingTranslatorService : Service() {
                                     pipeline.translate(
                                         TranslationInput(
                                             text = block.text,
-                                            context = dialogueContext.prompt,
+                                            context = translationContextPrompt,
                                             maxTokens = 256
                                         )
                                     ).translation
