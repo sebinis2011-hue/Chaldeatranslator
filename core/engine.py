@@ -21,9 +21,15 @@ class LlamaCppServerEngine:
             else os.getenv("CHALDEA_LLAMACPP_URL", "")
         ).rstrip("/")
         self.model = model or os.getenv("CHALDEA_MODEL_NAME", "local-model")
-        self.timeout = timeout or float(
-            os.getenv("CHALDEA_ENGINE_TIMEOUT", "120")
-        )
+        if timeout:
+            self.timeout = timeout
+        else:
+            try:
+                self.timeout = float(os.getenv("CHALDEA_ENGINE_TIMEOUT", "120"))
+            except ValueError:
+                self.timeout = 120.0
+            if self.timeout <= 0:
+                self.timeout = 120.0
 
     @property
     def is_configured(self):

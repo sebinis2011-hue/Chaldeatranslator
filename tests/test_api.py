@@ -125,6 +125,34 @@ class TestTranslationAPI(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
 
+    def test_ocr_batch_rejects_bounds_outside_image(self):
+        response = self.client.post(
+            "/v1/translate/ocr",
+            headers={"X-API-Key": "test-secret"},
+            json={
+                "image_width": 100,
+                "image_height": 200,
+                "engine_id": "test",
+                "regions": [
+                    {
+                        "id": "dialogue-0",
+                        "text": "こんにちは",
+                        "bounds": {"left": 10, "top": 10, "right": 150, "bottom": 40},
+                    }
+                ],
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_translation_passes_character_to_prompt(self):
+        response = self.client.post(
+            "/v1/translate",
+            headers={"X-API-Key": "test-secret"},
+            json={"text": "Master, use your Command Spell.", "character": "Mash"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Mash", self.engine.prompt)
+
     def test_rejects_empty_text(self):
         response = self.client.post(
             "/v1/translate",

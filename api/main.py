@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from core.engine import EngineUnavailableError, LlamaCppServerEngine
 from core.prompts import build_translation_prompt
@@ -101,6 +101,16 @@ class OcrTranslationRequest(BaseModel):
     context: str | None = Field(default=None, max_length=4000)
     regions: list[OcrRegion] = Field(min_length=1, max_length=32)
 
+    @model_validator(mode="after")
+    def validate_regions_inside_image(self):
+        for region in self.regions:
+            bounds = region.bounds
+            if bounds.right > self.image_width or bounds.bottom > self.image_height:
+                raise ValueError(
+                    f"La región {region.id} queda fuera de la imagen."
+                )
+        return self
+
 
 class TranslationResponse(BaseModel):
     translation: str
@@ -182,13 +192,14 @@ def translate_text(
     glossary: dict,
     engine: LlamaCppServerEngine,
     max_tokens: int = 512,
+    character: str | None = None,
 ):
     prompt = build_translation_prompt(
         text,
         glossary=glossary,
         content_type=content_type,
         context=context,
-        character=None,
+        character=character,
     )
     try:
         translated = engine.translate(prompt, max_tokens=max_tokens)
@@ -217,6 +228,7 @@ def translate(
         glossary=glossary,
         engine=engine,
         max_tokens=payload.max_tokens,
+        character=payload.character,
     )
     return TranslationResponse(
         translation=translated,
