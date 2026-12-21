@@ -65,7 +65,8 @@ object TranslationCore {
         glossary: GlossaryDocument,
         profile: ContentProfile = ContentProfile.DIALOGUE,
         context: String? = null,
-        character: String? = null
+        character: String? = null,
+        forcedGlossaryTermIds: Set<String> = emptySet()
     ): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
         val instructions = baseRules.toMutableList().apply {
@@ -74,7 +75,7 @@ object TranslationCore {
                 add("No sustituyas los términos establecidos por sinónimos.")
             }
             glossary.terms.filter { term ->
-                term.source.any { containsTerm(text, it) }
+                term.source.any { containsTerm(text, it) } || term.id in forcedGlossaryTermIds
             }.forEach { term ->
                 when (term.mode) {
                     "fixed", "preserve" -> if (glossary.rules.preserve_fixed_terms) {
