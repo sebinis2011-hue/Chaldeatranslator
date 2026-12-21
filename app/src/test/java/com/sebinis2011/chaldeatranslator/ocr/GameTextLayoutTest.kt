@@ -29,6 +29,24 @@ class GameTextLayoutTest {
         assertEquals(glyph, groups.flatMap { it.regions }.single())
     }
 
+    @Test fun filtersFgoRightRailControls() {
+        val auto = TextRegion("AUTO", TextBounds(620, 300, 638, 320))
+        val groups = GameTextLayout.group(OcrResult(640, 359, listOf(auto), "test"))
+        assertEquals(GameTextKind.UI, groups.single().kind)
+    }
+
+    @Test fun filtersTinySingleGlyphFuriganaNoise() {
+        val glyph = TextRegion("指", TextBounds(180, 270, 188, 282))
+        val groups = GameTextLayout.group(OcrResult(640, 359, listOf(glyph), "test"))
+        assertEquals(GameTextKind.UI, groups.single().kind)
+    }
+
+    @Test fun keepsFullSizeSingleJapaneseDialogueGlyph() {
+        val glyph = TextRegion("あ", TextBounds(120, 280, 145, 310))
+        val groups = GameTextLayout.group(OcrResult(640, 359, listOf(glyph), "test"))
+        assertEquals(glyph, groups.flatMap { it.regions }.single())
+    }
+
     @Test fun recognizesLowerScreenDialogue() {
         val dialogue = TextRegion("ここから先へ進みましょう", TextBounds(200, 570, 900, 630))
         assertEquals(
