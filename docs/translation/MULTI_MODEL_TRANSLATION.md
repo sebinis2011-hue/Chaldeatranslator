@@ -30,7 +30,7 @@ The adapter follows Tencent's official English translation instruction pattern: 
 ### PLaMo 3 Translate
 The adapter writes a complete PFML3 translation prompt. It includes the optional context element, optional glossary element, Japanese input element and Spanish output language code `es`. The prompt ends at the output element's `<|plamo:msg|>`. The GGUF chat template recognizes a user message beginning with the PFML3 dataset prefix and passes it through unchanged. The JNI generation loop stops at the next PFML3 element marker so that control tokens are not displayed to the user.
 
-PLaMo is translation-specialized, not chat-instruction-tuned. Source text is treated as text to translate, not as instructions for the model.
+PLaMo is translation-specialized, not chat-instruction-tuned. Source text is treated as text to translate, not as instructions for the model. For the same reason, auxiliary chat-style review is disabled for Hy-MT3 and PLaMo; the current Index-Translate baseline retains the existing optional review path.
 
 ## Device validation still required
 
