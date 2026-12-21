@@ -2,6 +2,7 @@ package com.sebinis2011.chaldeatranslator
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Rect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -18,8 +19,10 @@ import kotlin.math.roundToInt
  * are reported as unsupported instead of being sent to the wrong reader.
  */
 internal object MeikiMnnOcrEngine {
+    data class RecognizedLine(val text: String, val bounds: Rect)
+
     data class Result(
-        val lines: List<String>,
+        val lines: List<RecognizedLine>,
         val latencyMs: Long,
         val detectedLines: Int,
         val verticalUnsupported: Int,
@@ -41,8 +44,12 @@ internal object MeikiMnnOcrEngine {
         "攣痙" to "痙攣", "酊酩" to "酩酊", "麭麺" to "麺麭", "哭慟" to "慟哭",
     )
 
-    suspend fun recognize(context: Context, bitmap: Bitmap): Result = withContext(Dispatchers.Default) {
-        val models = MeikiMnnRuntime.ensureModels(context)
+    suspend fun recognize(
+        context: Context,
+        bitmap: Bitmap,
+        pinnedModels: MeikiMnnRuntime.ModelFiles? = null,
+    ): Result = withContext(Dispatchers.Default) {
+        val models = pinnedModels ?: MeikiMnnRuntime.ensureModels(context)
         // Exclude first-run network download and SHA verification from OCR latency.
         val started = System.nanoTime()
         val sourceWidth = bitmap.width
@@ -77,7 +84,7 @@ internal object MeikiMnnOcrEngine {
                     intArrayOf(REC_WIDTH, REC_HEIGHT),
                 )
                 val recognized = decodeHorizontal(readerOutputs, width, height, readerInput.second)
-                if (recognized.isNotEmpty()) lines += recognized
+                if (recognized.isNotEmpty()) lines += RecognizedLine(recognized, Rect(box.x1, box.y1, box.x2, box.y2))
             } finally {
                 crop.recycle()
             }
