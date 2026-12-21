@@ -53,6 +53,9 @@ private data class BenchmarkSample(
     val hypothesis: String = "",
     val latencyMs: Long? = null,
     val error: String? = null,
+    val meikiHypothesis: String = "",
+    val meikiLatencyMs: Long? = null,
+    val meikiError: String? = null,
 )
 
 class LocalOcrBenchmarkActivity : ComponentActivity() {
@@ -186,6 +189,38 @@ private fun LocalOcrBenchmarkScreen() {
                 Button(
                     onClick = {
                         scope.launch {
+                            if (samples.isEmpty()) { status = "Primero añade capturas."; return@launch }
+                            busy = true
+                            status = "Ejecutando Meiki MNN en CPU. Primera ejecución puede descargar los modelos…"
+                            try {
+                                val results = samples.map { sample ->
+                                    runCatching {
+                                        val bitmap = withContext(Dispatchers.IO) { BitmapFactoryCompat.decode(sample.file) }
+                                        try {
+                                            val result = MeikiMnnOcrEngine.recognize(context, bitmap)
+                                            sample.copy(
+                                                meikiHypothesis = result.lines.joinToString("\n"),
+                                                meikiLatencyMs = result.latencyMs,
+                                                meikiError = if (result.verticalUnsupported > 0) {
+                                                    "Líneas verticales detectadas sin lector vertical: \${result.verticalUnsupported}"
+                                                } else null
+                                            )
+                                        } finally { bitmap.recycle() }
+                                    }.getOrElse { sample.copy(meikiError = it.message ?: "Meiki inference failed") }
+                                }
+                                samples = results
+                                status = "Meiki MNN terminó en \${results.size} capturas. Revisa resultados y latencias antes de cualquier comparación."
+                            } catch (error: Exception) {
+                                status = error.message ?: "No se pudo ejecutar Meiki MNN."
+                            } finally { busy = false }
+                        }
+                    },
+                    enabled = !busy && samples.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Ejecutar Meiki MNN (experimental)") }
+                Button(
+                    onClick = {
+                        scope.launch {
                             busy = true
                             meikiStatus = "Descargando modelos MNN verificados y creando sesiones CPU…"
                             try {
@@ -243,8 +278,11 @@ private fun LocalOcrBenchmarkScreen() {
                                     minLines = 1
                                 )
                                 if (sample.hypothesis.isNotBlank()) Text("PaddleOCR: ${sample.hypothesis}")
-                                sample.latencyMs?.let { Text("Latencia: ${it} ms") }
-                                sample.error?.let { Text("Error: $it") }
+                                sample.latencyMs?.let { Text("PaddleOCR: ${it} ms") }
+                                if (sample.meikiHypothesis.isNotBlank()) Text("Meiki MNN: ${sample.meikiHypothesis}")
+                                sample.meikiLatencyMs?.let { Text("Meiki MNN: ${it} ms") }
+                                sample.meikiError?.let { Text("Meiki: $it") }
+                                sample.error?.let { Text("PaddleOCR error: $it") }
                             }
                         }
                     }
@@ -280,8 +318,8 @@ private fun buildBenchmarkReport(samples: List<BenchmarkSample>): String = build
     appendLine("- Date: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())}")
     appendLine("- Device: ${android.os.Build.MODEL} / Android ${android.os.Build.VERSION.RELEASE}")
     appendLine("- Baseline: PaddleOCR PP-OCRv6-small")
-    appendLine("- Candidate: Meiki MNN 3.6.2 runtime/model inspection only; OCR inference adapter not yet integrated")
-    appendLine("- Candidate status: MNN model loading/tensor inspection only; no Meiki OCR inference yet.")
+    appendLine("- Candidate: Meiki MNN 3.6.2 experimental horizontal OCR inference; vertical reader unavailable in the pinned model package.")
+    appendLine("- Meiki status: inference output is experimental and requires review against the pinned reference set.")
     appendLine("- Captures remain local; this report contains OCR text and metadata only.")
     appendLine()
     samples.forEachIndexed { index, sample ->
@@ -292,6 +330,9 @@ private fun buildBenchmarkReport(samples: List<BenchmarkSample>): String = build
         appendLine("- Latency: ${sample.latencyMs?.let { "$it ms" } ?: "not run"}")
         appendLine("- Reference: ${sample.reference.ifBlank { "(not entered)"} }")
         appendLine("- PaddleOCR: ${sample.hypothesis.ifBlank { "(not run)"} }")
+        appendLine("- Meiki MNN: ${sample.meikiHypothesis.ifBlank { "(not run)"} }")
+        appendLine("- Meiki latency: ${sample.meikiLatencyMs?.let { "$it ms" } ?: "not run"}")
+        sample.meikiError?.let { appendLine("- Meiki note/error: $it") }
         if (sample.reference.isNotBlank() && sample.hypothesis.isNotBlank()) {
             val distance = levenshtein(sample.reference, sample.hypothesis)
             val cer = distance.toDouble() / sample.reference.length.coerceAtLeast(1)
