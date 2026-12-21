@@ -234,7 +234,8 @@ private fun ChaldeaApp() {
                     onChooseModel = {
                         modelPicker.launch(arrayOf("*/*"))
                     },
-                    onStartFloatingTranslator = { startFloatingTranslator() }
+                    onStartFloatingTranslator = { startFloatingTranslator() },
+                    onOpenBenchmark = { context.startActivity(Intent(context, LocalOcrBenchmarkActivity::class.java)) }
                 )
                 AppSection.LIBRARY -> LibraryScreen(
                     modifier = Modifier.padding(padding)
@@ -254,7 +255,8 @@ private fun TranslationDashboard(
     modelLoaded: Boolean,
     modelStatus: String,
     onChooseModel: () -> Unit,
-    onStartFloatingTranslator: () -> Unit
+    onStartFloatingTranslator: () -> Unit,
+    onOpenBenchmark: () -> Unit
 ) {
     var sourceText by remember { mutableStateOf("") }
     var selectedProfile by remember { mutableStateOf(ContentProfile.DIALOGUE) }
@@ -289,6 +291,12 @@ private fun TranslationDashboard(
         ) {
             Text("Activar traductor flotante de pantalla", fontWeight = FontWeight.Bold)
         }
+        Button(
+            onClick = onOpenBenchmark,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = ChaldeaPanelRaised, contentColor = ChaldeaMint)
+        ) { Text("Benchmark OCR local de FGO") }
         Button(
             onClick = onChooseModel,
             modifier = Modifier.fillMaxWidth(),
