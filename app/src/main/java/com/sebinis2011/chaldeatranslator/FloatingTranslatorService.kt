@@ -22,8 +22,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
+import android.os.Looper
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -55,6 +57,8 @@ private data class CaptureFrame(
     val roiTop: Int,
     val screenWidth: Int,
     val screenHeight: Int,
+    /** Captured while our translation layer was hidden, so it shows the real game text. */
+    val peek: Boolean = false,
 )
 
 private data class DetectedTextBlock(
@@ -94,6 +98,13 @@ class FloatingTranslatorService : Service() {
     private val translatedViewBounds = mutableMapOf<Int, Rect>()
     private val translatedBackgrounds = mutableMapOf<Int, Bitmap>()
     @Volatile private var overlayBoundsSnapshot: List<Rect> = emptyList()
+    @Volatile private var bubbleBoundsSnapshot: List<Rect> = emptyList()
+    @Volatile private var overlayActive = false
+    // The capture includes our own overlay, so while translations are visible the
+    // service periodically hides the layer for one frame ("peek") to read the game.
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile private var peekHiddenAt = 0L
+    @Volatile private var lastPeekAt = 0L
     private var screenWidth = 0
     private var screenHeight = 0
     private var densityDpi = 0
@@ -204,7 +215,27 @@ class FloatingTranslatorService : Service() {
         try {
             image = source.acquireLatestImage() ?: return
             val now = SystemClock.elapsedRealtime()
-            if (now - lastFrameAt < FRAME_INTERVAL_MS) return
+            var peeking = peekHiddenAt != 0L
+            if (peeking) {
+                if (now - peekHiddenAt > PEEK_TIMEOUT_MS) {
+                    endPeek(now)
+                    return
+                }
+                // Frames captured right after hiding may still contain the overlay.
+                if (now - peekHiddenAt < PEEK_SETTLE_MS) return
+            } else {
+                if (now - lastFrameAt < FRAME_INTERVAL_MS) return
+                if (overlayActive) {
+                    // While translations are visible, OCR would read our own Spanish text.
+                    if (now - lastPeekAt >= PEEK_INTERVAL_MS &&
+                        !ocrBusy.get() && !translationBusy.get() && pendingTranslation == null
+                    ) {
+                        peekHiddenAt = now
+                        mainHandler.post { translationLayer?.visibility = View.INVISIBLE }
+                    }
+                    return
+                }
+            }
             if (!ocrBusy.compareAndSet(false, true)) return
             claimedOcrSlot = true
 
@@ -213,12 +244,17 @@ class FloatingTranslatorService : Service() {
             val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
             val roiHeight = (image.height - roiTop).coerceAtLeast(1)
             val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
-            if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
+            val gateOpen = frameChangeGate.shouldProcess(roiWidth, roiHeight, samples, now)
+            if (!gateOpen && !peeking) {
                 ocrBusy.set(false)
                 claimedOcrSlot = false
                 return
             }
-            val candidate = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight)
+            val candidate = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight, peeking)
+            if (peeking) {
+                endPeek(now)
+                peeking = false
+            }
             frame = candidate
             lastFrameAt = now
             runOcr(candidate)
@@ -226,6 +262,7 @@ class FloatingTranslatorService : Service() {
             claimedOcrSlot = false
         } catch (_: Exception) {
             frame?.bitmap?.recycle()
+            if (peekHiddenAt != 0L) endPeek(SystemClock.elapsedRealtime())
             if (claimedOcrSlot) ocrBusy.set(false)
             // A single damaged frame must not terminate the capture session.
         } finally {
@@ -240,6 +277,7 @@ class FloatingTranslatorService : Service() {
         roiTop: Int,
         roiWidth: Int,
         roiHeight: Int,
+        peek: Boolean = false,
     ): CaptureFrame {
         val plane = image.planes.firstOrNull() ?: error("La captura no contiene un plano de imagen.")
         val pixels = IntArray(roiWidth * roiHeight)
@@ -263,7 +301,15 @@ class FloatingTranslatorService : Service() {
             roiTop = roiTop,
             screenWidth = image.width,
             screenHeight = image.height,
+            peek = peek,
         )
+    }
+
+    /** Shows the translation layer again after a peek capture (or a missed frame). */
+    private fun endPeek(now: Long) {
+        peekHiddenAt = 0L
+        lastPeekAt = now
+        mainHandler.post { translationLayer?.visibility = View.VISIBLE }
     }
 
     private fun sampleRoiLuminance(
@@ -358,7 +404,7 @@ class FloatingTranslatorService : Service() {
                 withContext(Dispatchers.Main.immediate) {
                     // Empty OCR results are meaningful: after two stable frames they
                     // retire stale translations from the previous dialogue.
-                    acceptOcrBlocks(blocks, frame.bitmap)
+                    acceptOcrBlocks(blocks, frame.bitmap, frame.peek)
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -392,7 +438,7 @@ class FloatingTranslatorService : Service() {
             screenHeight = frame.screenHeight,
         )
         // Snapshot is updated on the main thread; OCR reads immutable geometry off-thread.
-        val overlayRects = overlayBoundsSnapshot
+        val overlayRects = if (frame.peek) bubbleBoundsSnapshot else overlayBoundsSnapshot
         return screenRegions.mapNotNull { region ->
             val bounds = Rect(
                 region.bounds.left, region.bounds.top, region.bounds.right, region.bounds.bottom
@@ -457,13 +503,25 @@ class FloatingTranslatorService : Service() {
             val rect = Rect()
             if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) bounds += rect
         }
+        bubbleBoundsSnapshot = bounds.toList()
         translatedViewBounds.values.forEach { bounds += Rect(it) }
         overlayBoundsSnapshot = bounds
+        overlayActive = translatedViewBounds.isNotEmpty()
     }
 
-    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>, sourceBitmap: Bitmap) {
+    private fun acceptOcrBlocks(blocks: List<DetectedTextBlock>, sourceBitmap: Bitmap, peek: Boolean = false) {
         val fingerprint = blocks.joinToString("\n") {
             "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
+        }
+        if (peek) {
+            // Overlay was hidden for this frame, so this is the real game text.
+            if (fingerprint == lastTranslatedFingerprint) return // same dialogue: keep overlay
+            // Dialogue changed or ended: drop the stale translation and start over.
+            overlayGeneration++
+            lastTranslatedFingerprint = ""
+            clearTranslatedViews()
+            candidateFingerprint = ""
+            candidateCount = 0
         }
         if (fingerprint == candidateFingerprint) {
             candidateCount++
@@ -532,7 +590,7 @@ class FloatingTranslatorService : Service() {
                         val uncached = batch.filter { (_, block) ->
                             translationCache.get(sourceMode.toString() + "|" + block.text) == null
                         }
-                        val batchTranslations = if (uncached.size > 1) {
+                        val batchTranslations = if (!COMPACT_PROMPTS && uncached.size > 1) {
                             val markedSource = uncached.joinToString("\n") { (index, block) ->
                                 "[[OCR_${index.toString().padStart(3, '0')}]] ${block.text}"
                             }
@@ -564,7 +622,9 @@ class FloatingTranslatorService : Service() {
                                         TranslationInput(
                                             text = block.text,
                                             eventProfile = FgoStoryProfile.PRISON_TOWER,
-                                            maxTokens = 256
+                                            // Scale with the source: a fixed 256 cut long dialogue short.
+                                            maxTokens = translationTokenBudget(block.text),
+                                            compactPrompt = COMPACT_PROMPTS
                                         )
                                     ).translation
                                 }
@@ -594,6 +654,9 @@ class FloatingTranslatorService : Service() {
             }
         }
     }
+
+    private fun translationTokenBudget(source: String): Int =
+        (source.codePointCount(0, source.length) * 2 + 48).coerceIn(96, 1024)
 
     private fun parseMarkedTranslations(output: String): Map<Int, String> {
         val marker = Regex("""^\s*\[\[OCR_(\d{3})]]\s*(.*)$""")
@@ -860,12 +923,17 @@ class FloatingTranslatorService : Service() {
         private const val SAMPLE_COLUMNS = 32
         private const val SAMPLE_ROWS = 24
         private const val STABLE_FRAMES = 2
+        private const val PEEK_INTERVAL_MS = 1500L
+        private const val PEEK_SETTLE_MS = 160L
+        private const val PEEK_TIMEOUT_MS = 1200L
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
         private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
         private const val TRANSLATION_BATCH_SIZE = 6
+        // Dedicated MT models (Hy-MT) work best with a short prompt, one block per call.
+        private const val COMPACT_PROMPTS = true
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"

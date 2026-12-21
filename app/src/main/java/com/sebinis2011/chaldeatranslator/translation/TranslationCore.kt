@@ -109,6 +109,41 @@ object TranslationCore {
         }
     }
 
+    /**
+     * Short prompt for dedicated translation models (Hy-MT and similar). They are
+     * trained on a fixed instruction and have no system prompt, so long rule lists
+     * only add prefill time and can degrade output. Matched fixed/preserve glossary
+     * entries use the model's terminology-intervention format.
+     */
+    fun buildCompactPrompt(
+        text: String,
+        glossary: GlossaryDocument,
+        targetLanguage: String = "Spanish (Latin America)",
+        maxTerms: Int = COMPACT_MAX_TERMS
+    ): String {
+        require(text.isNotBlank()) { "El texto original está vacío." }
+        val terms = glossary.terms
+            .filter { it.mode == "fixed" || it.mode == "preserve" }
+            .mapNotNull { term ->
+                val matched = term.source.firstOrNull { containsTerm(text, it) }
+                matched?.let { it to term.target }
+            }
+            .distinct()
+            .take(maxTerms)
+        return buildString {
+            if (terms.isNotEmpty()) {
+                appendLine("Refer to the following translations:")
+                terms.forEach { (source, target) -> appendLine("$source -> $target") }
+                appendLine()
+            }
+            appendLine("Translate the following segment into $targetLanguage, without additional explanation.")
+            appendLine()
+            append(text.trim())
+        }
+    }
+
+    const val COMPACT_MAX_TERMS = 8
+
     fun validate(source: String, translation: String, glossary: GlossaryDocument): ValidationResult {
         val errors = mutableListOf<String>()
         val warnings = mutableListOf<String>()
