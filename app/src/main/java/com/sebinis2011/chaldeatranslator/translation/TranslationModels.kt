@@ -27,7 +27,8 @@ data class TranslationModelSpec(
     val licenseUrl: String,
     val quantization: String,
     val adapter: TranslationPromptAdapter,
-    val requiresGuardianConsent: Boolean = false
+    val requiresGuardianConsent: Boolean = false,
+    val supportsAssistantReview: Boolean = false
 )
 
 object TranslationModelCatalog {
@@ -52,7 +53,8 @@ object TranslationModelCatalog {
                     ),
                     input.maxTokens.coerceIn(128, 768)
                 )
-            }
+            },
+            supportsAssistantReview = true
         ),
         TranslationModelSpec(
             id = ModelId.HY_MT3_1_8B,
