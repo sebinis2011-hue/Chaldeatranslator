@@ -42,8 +42,9 @@ internal object MeikiMnnOcrEngine {
     )
 
     suspend fun recognize(context: Context, bitmap: Bitmap): Result = withContext(Dispatchers.Default) {
-        val started = System.nanoTime()
         val models = MeikiMnnRuntime.ensureModels(context)
+        // Exclude first-run network download and SHA verification from OCR latency.
+        val started = System.nanoTime()
         val sourceWidth = bitmap.width
         val sourceHeight = bitmap.height
         require(sourceWidth > 0 && sourceHeight > 0) { "Empty FGO screenshot" }
