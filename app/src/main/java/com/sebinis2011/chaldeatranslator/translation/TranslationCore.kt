@@ -74,7 +74,9 @@ object TranslationCore {
                 add("No sustituyas los términos establecidos por sinónimos.")
             }
             glossary.terms.filter { term ->
-                term.source.any { containsTerm(text, it) }
+                term.source.any { containsTerm(text, it) } ||
+                    (context?.contains("CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER") == true &&
+                        term.id in setOf("edmond_dantes", "dantes_epithet", "chateau_dif", "prison_tower_event", "avenger"))
             }.forEach { term ->
                 when (term.mode) {
                     "fixed", "preserve" -> if (glossary.rules.preserve_fixed_terms) {
