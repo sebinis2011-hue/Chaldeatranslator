@@ -43,7 +43,7 @@ class TranslationModelsTest {
         assertTrue(request.prompt.startsWith("<|plamo:tag|>dataset<|plamo:msg|>translation"))
         assertTrue(request.prompt.contains("<|plamo:tag|>context<|plamo:msg|>Merlin is the speaker."))
         assertTrue(request.prompt.contains("<|plamo:tag|>glossary<|plamo:index|>マーリン<|plamo:item|>Merlin"))
-        assertTrue(request.prompt.contains("<|plamo:tag|>input<|plamo:msg|>マーリンが来た。"))
+        assertTrue(request.prompt.contains("<|plamo:tag|>input<|plamo:key|>lang<|plamo:val|>ja<|plamo:msg|>マーリンが来た。"))
         assertTrue(request.prompt.endsWith("<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>es<|plamo:msg|>"))
     }
 
