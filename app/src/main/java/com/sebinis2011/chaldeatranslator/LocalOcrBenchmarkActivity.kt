@@ -199,7 +199,7 @@ private fun LocalOcrBenchmarkScreen() {
                                         try {
                                             val result = MeikiMnnOcrEngine.recognize(context, bitmap)
                                             sample.copy(
-                                                meikiHypothesis = result.lines.joinToString("\n"),
+                                                meikiHypothesis = result.lines.joinToString("\n") { it.text },
                                                 meikiLatencyMs = result.latencyMs,
                                                 meikiError = if (result.verticalUnsupported > 0) {
                                                     "Líneas verticales detectadas sin lector vertical: \${result.verticalUnsupported}"
