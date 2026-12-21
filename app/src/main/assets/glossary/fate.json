@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "language": "es-419",
-    "description": "Glosario modular canon de Fate y Fate/Grand Order. Se amplía con fundamentos de Human Order, Rayshift y fases de combate; sin fanon ni spoilers argumentales.",
-    "total_terms": 158
+    "description": "Glosario modular canon de Fate y Fate/Grand Order. Se amplía con fundamentos de Human Order, Rayshift y fases de combate; sin fanon ni spoilers argumentales. Incluye terminología contextual de Edmond Dantès y el evento Prison Tower, sin spoilers posteriores.",
+    "total_terms": 162
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -2038,6 +2038,66 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Relación de ventaja o desventaja entre clases que modifica el daño infligido y recibido."
+    },
+    {
+      "id": "edmond_dantes",
+      "category": "servants",
+      "source": [
+        "エドモン・ダンテス",
+        "エドモン・ダンテ",
+        "エドモン",
+        "Edmond Dantès",
+        "Edmond Dantes"
+      ],
+      "target": "Edmond Dantès",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre propio del Servant Avenger protagonista de Prison Tower. Mantener la grafía Edmond Dantès; no traducir como Dante."
+    },
+    {
+      "id": "dantes_epithet",
+      "category": "servants",
+      "source": [
+        "巌窟王",
+        "Count of Monte Cristo",
+        "The Count of Monte Cristo"
+      ],
+      "target": "Conde de Montecristo",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Epíteto y referencia literaria vinculada a Edmond Dantès. Mantener diferenciado del nombre propio."
+    },
+    {
+      "id": "chateau_dif",
+      "category": "fgo_story",
+      "source": [
+        "シャトー・ディフ",
+        "シャトー・ディフ牢獄",
+        "Château d'If",
+        "Chateau d'If"
+      ],
+      "target": "Château d'If",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Prisión-fortaleza de la novela El conde de Montecristo y escenario central del evento Prison Tower."
+    },
+    {
+      "id": "prison_tower_event",
+      "category": "fgo_story",
+      "source": [
+        "監獄塔に復讐鬼は哭く",
+        "監獄塔",
+        "Prison Tower",
+        "The Vengeful Demon's Wail at the Prison Tower"
+      ],
+      "target": "Prison Tower",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Evento de FGO centrado en Edmond Dantès. No confundir con una Singularidad principal ni incorporar acontecimientos posteriores a la cronología indicada."
     }
   ]
 }
