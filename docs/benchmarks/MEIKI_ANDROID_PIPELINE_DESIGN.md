@@ -54,4 +54,4 @@ The manifest pins the original image filenames, dimensions and SHA-256 hashes. T
 
 ## Current implementation boundary
 
-The current PR adds complete Meiki diagnostic copy/export and independent, sequential detector/reader inspection. It does not yet run Meiki image inference. Accuracy and latency improvements remain unproven until the adapter and A/B validation gates are complete. The new FGO reference set makes the benchmark ready for repeatable PaddleOCR evaluation, but Meiki cannot be compared until image inference is implemented.
+The current experimental branch now includes a first horizontal-only Meiki inference adapter, JNI MNN tensor execution, a separate benchmark action, and export of per-engine raw text/latency. Detector and reader sessions are opened sequentially; the current reader path creates one session per detected line, which bounds memory but may be slow. The app reports vertical detections as unsupported. This adapter is not yet build- or device-validated. Accuracy and latency improvements remain unproven until CI passes, tensor parity is tested, and the same three local captures are run through both engines on the Vivo V2436.
