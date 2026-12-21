@@ -50,7 +50,15 @@ class TranslationPipeline(
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
             val validation = TranslationCore.validate(input.text, translated, glossary)
-            val review = if (input.requestReview) {
+            val review = if (!input.requestReview) {
+                null
+            } else if (!model.supportsAssistantReview) {
+                AssistantReview(
+                    feedback = "",
+                    completed = false,
+                    error = "Este modelo está especializado en traducción y no admite revisión auxiliar."
+                )
+            } else {
                 try {
                     val reviewPrompt = buildReviewPrompt(input, translated, validation)
                     val feedback = engine.translate(reviewPrompt, REVIEW_MAX_TOKENS).trim()
@@ -72,8 +80,6 @@ class TranslationPipeline(
                         error = "No se pudo completar la revisión auxiliar."
                     )
                 }
-            } else {
-                null
             }
 
             TranslationOutput(
