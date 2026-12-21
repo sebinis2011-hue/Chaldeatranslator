@@ -40,6 +40,7 @@ import dev.chaldea.ocr.paddle.PaddleOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.FgoDialogueContextBuilder
 import com.sebinis2011.chaldeatranslator.translation.FgoTranslationRouter
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
+import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import com.sebinis2011.chaldeatranslator.translation.TranslationModelCatalog
@@ -572,6 +573,7 @@ class FloatingTranslatorService : Service() {
                                     TranslationInput(
                                         text = markedSource,
                                         context = context,
+                                        eventProfile = FgoStoryProfile.PRISON_TOWER,
                                         maxTokens = minOf(1024, uncached.size * 160)
                                     )
                                 ).translation
@@ -591,6 +593,7 @@ class FloatingTranslatorService : Service() {
                                         TranslationInput(
                                             text = block.text,
                                             context = translationContextPrompt,
+                                            eventProfile = FgoStoryProfile.PRISON_TOWER,
                                             maxTokens = 256
                                         )
                                     ).translation
