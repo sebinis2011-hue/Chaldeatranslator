@@ -46,7 +46,7 @@ object TranslationModelCatalog {
                 PromptRequest(
                     TranslationCore.buildPrompt(
                         text = input.text,
-                        glossary = GlossaryDocument(),
+                        glossary = GlossaryDocument(terms = glossary),
                         profile = input.profile,
                         context = input.context,
                         character = input.character
