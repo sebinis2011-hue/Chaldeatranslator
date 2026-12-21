@@ -104,6 +104,21 @@ class TranslationPipelineTest {
         assertEquals(768, engine.tokenLimits.single())
     }
 
+
+    @Test
+    fun translationOnlyModelDoesNotReceiveChatStyleReviewPrompt() = runBlocking {
+        val engine = FakeInferenceEngine("Hola.")
+        val result = TranslationPipeline(
+            engine,
+            glossary,
+            TranslationModelCatalog.get(ModelId.PLAMO3_0_8B)
+        ).translate(TranslationInput("こんにちは", requestReview = true))
+
+        assertEquals(1, engine.prompts.size)
+        assertNotNull(result.review)
+        assertFalse(result.review!!.completed)
+    }
+
     private class FakeInferenceEngine(
         private val translation: String,
         private val review: String = "",
