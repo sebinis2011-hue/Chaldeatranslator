@@ -9,6 +9,7 @@ data class TranslationInput(
     val text: String,
     val profile: ContentProfile = ContentProfile.DIALOGUE,
     val context: String? = null,
+    val eventProfile: FgoStoryProfile? = null,
     val character: String? = null,
     val requestReview: Boolean = false,
     val maxTokens: Int = 1024
@@ -35,7 +36,8 @@ data class TranslationOutput(
  */
 class TranslationPipeline(
     private val engine: InferenceEngine,
-    private val glossary: GlossaryDocument
+    private val glossary: GlossaryDocument,
+    private val model: TranslationModelSpec = TranslationModelCatalog.get(ModelId.INDEX_TRANSLATE_2B)
 ) {
     private val inferenceMutex = Mutex()
 
@@ -44,20 +46,31 @@ class TranslationPipeline(
         require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
 
         return inferenceMutex.withLock {
-            val prompt = TranslationCore.buildPrompt(
-                text = input.text,
-                glossary = glossary,
-                profile = input.profile,
-                context = input.context,
-                character = input.character
+            val effectiveInput = input.copy(
+                context = listOfNotNull(
+                    input.context?.takeIf { it.isNotBlank() },
+                    input.eventProfile?.prompt
+                ).joinToString("\n\n").ifBlank { null }
             )
-            val translated = engine.translate(prompt, input.maxTokens).trim()
-            require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+            val promptRequest = model.adapter.build(effectiveInput, glossary.terms)
+            val rawTranslation = engine.translate(promptRequest.prompt, promptRequest.maxTokens)
+            val translated = TranslationOutputSanitizer.clean(rawTranslation)
+            require(translated.isNotEmpty()) {
+                "El motor no devolvió texto traducible después de eliminar marcadores internos."
+            }
 
             val validation = TranslationCore.validate(input.text, translated, glossary)
-            val review = if (input.requestReview) {
+            val review = if (!input.requestReview) {
+                null
+            } else if (!model.supportsAssistantReview) {
+                AssistantReview(
+                    feedback = "",
+                    completed = false,
+                    error = "Este modelo está especializado en traducción y no admite revisión auxiliar."
+                )
+            } else {
                 try {
-                    val reviewPrompt = buildReviewPrompt(input, translated, validation)
+                    val reviewPrompt = buildReviewPrompt(effectiveInput, translated, validation)
                     val feedback = engine.translate(reviewPrompt, REVIEW_MAX_TOKENS).trim()
                     if (feedback.isBlank()) {
                         AssistantReview(
@@ -77,8 +90,6 @@ class TranslationPipeline(
                         error = "No se pudo completar la revisión auxiliar."
                     )
                 }
-            } else {
-                null
             }
 
             TranslationOutput(
