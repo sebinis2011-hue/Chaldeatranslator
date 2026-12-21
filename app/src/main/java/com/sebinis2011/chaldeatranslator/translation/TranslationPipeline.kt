@@ -45,8 +45,8 @@ class TranslationPipeline(
         require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
 
         return inferenceMutex.withLock {
-            val prompt = model.adapter.build(input, glossary.terms).prompt
-            val translated = engine.translate(prompt, input.maxTokens).trim()
+            val promptRequest = model.adapter.build(input, glossary.terms)
+            val translated = engine.translate(promptRequest.prompt, promptRequest.maxTokens).trim()
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
             val validation = TranslationCore.validate(input.text, translated, glossary)
