@@ -31,6 +31,8 @@ Los prompts separan restricciones obligatorias de indicaciones de estilo y conte
 
 La calidad literaria no se da por demostrada hasta probar el GGUF local con fragmentos representativos y referencias revisadas. Consulta [el protocolo de calidad](docs/TRANSLATION_QUALITY.md).
 
+La elección del modelo y sus cuantizaciones se documenta en [la evaluación de modelos para llama.cpp](docs/MODEL_EVALUATION.md): Index Translate 2B Q4_K_M como equilibrio recomendado entre potencia y capacidad, con alternativas según la RAM disponible.
+
 ## Desarrollo y pruebas
 
 - Python recomendado: 3.12.
