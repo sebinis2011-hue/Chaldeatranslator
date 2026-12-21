@@ -37,6 +37,8 @@ import com.sebinis2011.chaldeatranslator.ocr.GameTextLayout
 import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
 import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
 import dev.chaldea.ocr.paddle.PaddleOcrEngine
+import com.sebinis2011.chaldeatranslator.translation.FgoDialogueContextBuilder
+import com.sebinis2011.chaldeatranslator.translation.FgoTranslationRouter
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
@@ -67,9 +69,9 @@ private data class DetectedTextBlock(
 /**
  * Continuous on-device FGO translator.
  *
- * Each OCR block is translated independently and rendered over its source
- * coordinates. A small touchable bubble is kept separate from the
- * non-touchable translation layer so the game remains fully interactive.
+ * OCR blocks keep their own bounds for accurate overlay placement, while the
+ * translator receives the complete stable-frame dialogue as shared context.
+ * This prevents isolated lines from losing subjects, pronouns and scene tone.
  */
 class FloatingTranslatorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -526,18 +528,37 @@ class FloatingTranslatorService : Service() {
                             cachedTranslationPipeline = it
                         }
                     }
+                    val dialogueContext = FgoDialogueContextBuilder.build(blocks.map { it.text })
+                    val route = FgoTranslationRouter.route(
+                        blocks.joinToString("\n") { it.text },
+                        dialogueContext
+                    )
+                    val sceneCachePrefix = sourceMode.toString() + "|" + dialogueContext.fingerprint + "|"
+
                     blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
                         if (generation != overlayGeneration) return@forEach
                         val uncached = batch.filter { (_, block) ->
-                            translationCache.get(sourceMode.toString() + "|" + block.text) == null
+                            translationCache.get(sceneCachePrefix + block.text) == null
                         }
                         val batchTranslations = if (uncached.size > 1) {
                             val markedSource = uncached.joinToString("\n") { (index, block) ->
                                 "[[OCR_${index.toString().padStart(3, '0')}]] ${block.text}"
                             }
-                            val context = "El texto contiene segmentos OCR. Cada línea comienza con una etiqueta ASCII [[OCR_NNN]]. " +
-                                "Conserva cada etiqueta exactamente, en el mismo orden, y traduce solo el texto que sigue. " +
-                                "Devuelve una línea marcada por segmento; no combines ni elimines segmentos."
+                            val context = buildString {
+                                appendLine(dialogueContext.prompt)
+                                appendLine()
+                                appendLine(
+                                    if (route == com.sebinis2011.chaldeatranslator.translation.TranslationRoute.SCENE_CONTEXT) {
+                                        "MODO CONTEXTUAL: interpreta cada segmento a la luz de los demás fragmentos del mismo diálogo."
+                                    } else {
+                                        "MODO RÁPIDO: prioriza una traducción fiel y directa."
+                                    }
+                                )
+                                appendLine("El texto siguiente contiene segmentos OCR con etiquetas ASCII [[OCR_NNN]].")
+                                appendLine("Conserva cada etiqueta exactamente y en el mismo orden. Traduce cada segmento por separado,")
+                                appendLine("pero usa el contexto compartido para resolver referencias y mantener la continuidad.")
+                                append("No traduzcas ni elimines las etiquetas.")
+                            }
                             val translatedBatch = withContext(Dispatchers.IO) {
                                 pipeline.translate(
                                     TranslationInput(
@@ -554,11 +575,17 @@ class FloatingTranslatorService : Service() {
 
                         batch.forEach { (index, block) ->
                             if (generation != overlayGeneration) return@forEach
-                            val cacheKey = sourceMode.toString() + "|" + block.text
+                            val cacheKey = sceneCachePrefix + block.text
                             val cached = translationCache.get(cacheKey)
                             val translated = cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
                                 ?: withContext(Dispatchers.IO) {
-                                    pipeline.translate(TranslationInput(text = block.text, maxTokens = 256)).translation
+                                    pipeline.translate(
+                                        TranslationInput(
+                                            text = block.text,
+                                            context = dialogueContext.prompt,
+                                            maxTokens = 256
+                                        )
+                                    ).translation
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (generation == overlayGeneration && translated.isNotBlank()) {
