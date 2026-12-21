@@ -42,19 +42,25 @@ class LlamaCppEngine(
     }
 
     override suspend fun translate(prompt: String, maxTokens: Int): String =
-        withContext(Dispatchers.IO) {
-            require(prompt.isNotBlank()) { "El prompt está vacío." }
-            require(maxTokens in 1..2048) { "El límite de generación no es válido." }
-            mutex.withLock {
-                check(loaded) { "Primero debes cargar un modelo GGUF." }
-                nativeGenerate(prompt, maxTokens)
-            }
+        translateDetailed(prompt, maxTokens).text
+
+    override suspend fun translateDetailed(
+        prompt: String,
+        maxTokens: Int
+    ): NativePayloadCodec.GenerationResult = withContext(Dispatchers.IO) {
+        require(prompt.isNotBlank()) { "El prompt está vacío." }
+        require(maxTokens in 1..2048) { "El límite de generación no es válido." }
+        mutex.withLock {
+            check(loaded) { "Primero debes cargar un modelo GGUF." }
+            NativePayloadCodec.decode(nativeGenerate(prompt, maxTokens))
         }
+    }
 
     override suspend fun cancel() = withContext(Dispatchers.IO) {
-        // llama_decode is synchronous in this initial JNI adapter. Cancellation
-        // is observed between requests; native mid-token abort is a later step.
-        Unit
+        // Cooperative cancellation: the native generation loop checks the flag
+        // once per sampled token and returns a CANCELED result. Safe to call
+        // while an inference is active; nativeCancelRequest is lock-free.
+        nativeCancelRequest()
     }
 
     override suspend fun unloadModel() = withContext(Dispatchers.IO) {
@@ -76,5 +82,6 @@ class LlamaCppEngine(
 
     private external fun nativeLoadModel(path: String, contextSize: Int, threads: Int): String
     private external fun nativeGenerate(prompt: String, maxTokens: Int): String
+    private external fun nativeCancelRequest()
     private external fun nativeUnloadModel()
 }
