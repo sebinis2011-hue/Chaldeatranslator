@@ -24,7 +24,7 @@ Add an explicit, persistent model catalog for the Android translator so the user
 3. Model catalog + one active model + model-specific prompt adapters: selected because it preserves choice and benchmarkability while respecting device memory.
 
 ## Architecture
-A ModelCatalog defines stable IDs, display names, roles, model file names, licenses, repository URLs, context limits and prompt adapter IDs. TranslationPromptAdapter builds model-specific requests. Hy-MT3 uses the official English translation instruction and the GGUF's chat template. PLaMo uses PFML3 tags directly and must bypass llama.cpp's automatic chat-template wrapping to avoid double formatting. The native engine gains an explicit chat-template mode per model. The UI imports a selected GGUF into a model-specific private path, stores the selected model ID, unloads the previous model before switching, and restores only the selected model on startup.
+A ModelCatalog defines stable IDs, display names, roles, model file names, licenses, repository URLs, context limits and prompt adapter IDs. TranslationPromptAdapter builds model-specific requests. Hy-MT3 uses the official English translation instruction and the GGUF's chat template. PLaMo uses complete PFML3 tags directly; the official GGUF chat template recognizes the dataset prefix and passes the message through unchanged. The native engine gains an explicit chat-template mode per model. The UI imports a selected GGUF into a model-specific private path, stores the selected model ID, unloads the previous model before switching, and restores only the selected model on startup.
 
 ## Constraints
 - One native model/context loaded at a time.
