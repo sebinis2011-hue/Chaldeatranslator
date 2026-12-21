@@ -386,12 +386,17 @@ private fun TranslationDashboard(
                     Column(Modifier.weight(1f)) {
                         Text("Revisión auxiliar", color = Color.White, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Usa el mismo modelo para revisar coherencia y términos.",
+                            if (selectedModel.supportsAssistantReview) "Usa el mismo modelo para revisar coherencia y términos."
+                            else "No disponible: este modelo solo realiza traducción especializada.",
                             color = ChaldeaMuted,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
-                    Switch(checked = review, onCheckedChange = { review = it }, enabled = !busy)
+                    Switch(
+                        checked = review,
+                        onCheckedChange = { review = it },
+                        enabled = !busy && selectedModel.supportsAssistantReview
+                    )
                 }
                 Button(
                     onClick = {
