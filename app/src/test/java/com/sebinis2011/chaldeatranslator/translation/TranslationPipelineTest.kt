@@ -89,6 +89,20 @@ class TranslationPipelineTest {
         }
     }
 
+
+    @Test
+    fun selectedModelAdapterBuildsTheInferencePrompt() = runBlocking {
+        val engine = FakeInferenceEngine("Hola.")
+        TranslationPipeline(
+            engine,
+            glossary,
+            TranslationModelCatalog.get(ModelId.HY_MT3_1_8B)
+        ).translate(TranslationInput("マーリンだ。", context = "Merlin is speaking."))
+
+        assertTrue(engine.prompts.single().contains("Translate the following text into Spanish"))
+        assertTrue(engine.prompts.single().contains("Merlin is speaking."))
+    }
+
     private class FakeInferenceEngine(
         private val translation: String,
         private val review: String = "",
