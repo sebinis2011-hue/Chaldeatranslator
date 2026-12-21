@@ -92,6 +92,16 @@ private enum class AppSection(val label: String, val glyph: String) {
     SETTINGS("Ajustes", "A")
 }
 
+/**
+ * How much of the screen height is skipped before OCR. Widening the crop lets
+ * the recognizer reach dialogue that sits above the usual lower third.
+ */
+private enum class RoiPreset(val label: String, val ratio: Float) {
+    DIALOGUE("Diálogo inferior", 0.35f),
+    WIDE("Amplio", 0.15f),
+    FULL("Pantalla completa", 0f)
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -550,6 +560,20 @@ private fun LibraryScreen(modifier: Modifier = Modifier) {
 private fun SettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var captureDiagnostic by remember { mutableStateOf("Todavía no hay una sesión OCR registrada.") }
+    val capturePrefs = remember {
+        context.getSharedPreferences(
+            FloatingTranslatorService.DIAGNOSTICS_PREFS,
+            android.content.Context.MODE_PRIVATE
+        )
+    }
+    var roiTopRatio by remember {
+        mutableStateOf(
+            capturePrefs.getFloat(
+                FloatingTranslatorService.PREF_ROI_TOP_RATIO,
+                FloatingTranslatorService.DEFAULT_ROI_TOP_RATIO
+            )
+        )
+    }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
@@ -574,6 +598,38 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         SettingsRow("Conexión", "No se necesita Termux, API local ni clave X-API-Key")
         SettingsRow("Modelo", "Index Translate 2B · GGUF local mediante llama.cpp/JNI")
         SettingsRow("Datos", "No se guardan capturas ni texto OCR en el diagnóstico")
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("ÁREA DE CAPTURA OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Si solo se traduce una parte del diálogo, amplía la zona capturada.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RoiPreset.entries.forEach { preset ->
+                        FilterChip(
+                            selected = roiTopRatio == preset.ratio,
+                            onClick = {
+                                roiTopRatio = preset.ratio
+                                capturePrefs.edit()
+                                    .putFloat(FloatingTranslatorService.PREF_ROI_TOP_RATIO, preset.ratio)
+                                    .apply()
+                            },
+                            label = { Text(preset.label) }
+                        )
+                    }
+                }
+                Text(
+                    "Se aplica la próxima vez que actives el traductor flotante.",
+                    color = ChaldeaMuted,
+                    fontSize = 10.sp
+                )
+            }
+        }
         Card(
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
             shape = RoundedCornerShape(18.dp)
