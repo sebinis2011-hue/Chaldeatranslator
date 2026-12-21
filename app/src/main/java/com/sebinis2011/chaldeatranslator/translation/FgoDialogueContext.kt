@@ -13,6 +13,9 @@ data class FgoDialogueContext(
 )
 
 object FgoDialogueContextBuilder {
+    private const val MAX_CONTEXT_SEGMENTS = 12
+    private const val MAX_CONTEXT_CHARS = 1200
+
     fun build(segments: List<String>): FgoDialogueContext {
         val normalized = segments.map { it.trim() }.filter { it.isNotEmpty() }
         val joined = buildString {
