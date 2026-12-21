@@ -38,6 +38,7 @@ import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
 import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
 import dev.chaldea.ocr.paddle.PaddleOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
+import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import java.util.concurrent.atomic.AtomicBoolean
@@ -543,6 +544,7 @@ class FloatingTranslatorService : Service() {
                                     TranslationInput(
                                         text = markedSource,
                                         context = context,
+                                        eventProfile = FgoStoryProfile.PRISON_TOWER,
                                         maxTokens = minOf(1024, uncached.size * 160)
                                     )
                                 ).translation
@@ -558,7 +560,13 @@ class FloatingTranslatorService : Service() {
                             val cached = translationCache.get(cacheKey)
                             val translated = cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
                                 ?: withContext(Dispatchers.IO) {
-                                    pipeline.translate(TranslationInput(text = block.text, maxTokens = 256)).translation
+                                    pipeline.translate(
+                                        TranslationInput(
+                                            text = block.text,
+                                            eventProfile = FgoStoryProfile.PRISON_TOWER,
+                                            maxTokens = 256
+                                        )
+                                    ).translation
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (generation == overlayGeneration && translated.isNotBlank()) {
