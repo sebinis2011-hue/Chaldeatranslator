@@ -42,6 +42,8 @@ import com.sebinis2011.chaldeatranslator.translation.FgoTranslationRouter
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
+import com.sebinis2011.chaldeatranslator.translation.TranslationModelCatalog
+import com.sebinis2011.chaldeatranslator.inference.ModelSelectionStore
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,6 +84,7 @@ class FloatingTranslatorService : Service() {
     private val frameChangeGate = FrameChangeGate()
     @Volatile private var paddleEngine: PaddleOcrEngine? = null
     @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
+    @Volatile private var cachedTranslationModelId: String? = null
 
     private lateinit var windowManager: WindowManager
     private lateinit var workerThread: HandlerThread
@@ -512,21 +515,23 @@ class FloatingTranslatorService : Service() {
                         continue
                     }
 
-                    val engine = ChaldeaRuntime.engine
-                    val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
-                    if (!engine.runtimeInfo().modelLoaded) {
-                        check(model.isFile && model.length() > 0L) {
-                            "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
-                        }
-                        withContext(Dispatchers.IO) { engine.loadModel(model) }
+                    val selectedId = ModelSelectionStore(this@FloatingTranslatorService).selectedModel()
+                    val selectedSpec = TranslationModelCatalog.get(selectedId)
+                    withContext(Dispatchers.IO) {
+                        ChaldeaRuntime.activateModel(this@FloatingTranslatorService, selectedSpec)
                     }
-                    val pipeline = cachedTranslationPipeline ?: run {
+                    val pipeline = if (
+                        cachedTranslationPipeline == null || cachedTranslationModelId != selectedId.value
+                    ) {
                         val glossary = withContext(Dispatchers.IO) {
                             GlossaryLoader.loadBundled(this@FloatingTranslatorService)
                         }
-                        TranslationPipeline(engine, glossary).also {
+                        TranslationPipeline(ChaldeaRuntime.engine, glossary, selectedSpec).also {
                             cachedTranslationPipeline = it
+                            cachedTranslationModelId = selectedId.value
                         }
+                    } else {
+                        cachedTranslationPipeline!!
                     }
                     val dialogueContext = FgoDialogueContextBuilder.build(blocks.map { it.text })
                     val route = FgoTranslationRouter.route(
@@ -793,13 +798,11 @@ class FloatingTranslatorService : Service() {
                 paddleEngine?.close()
                 paddleEngine = PaddleOcrModelManager.createEngine(this@FloatingTranslatorService)
 
-                val engine = ChaldeaRuntime.engine
-                if (!engine.runtimeInfo().modelLoaded) {
-                    val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
-                    check(model.isFile && model.length() > 0L) {
-                        "Importa primero el GGUF en ChaldeaTranslator."
-                    }
-                    withContext(Dispatchers.IO) { engine.loadModel(model) }
+                val selectedSpec = TranslationModelCatalog.get(
+                    ModelSelectionStore(this@FloatingTranslatorService).selectedModel()
+                )
+                withContext(Dispatchers.IO) {
+                    ChaldeaRuntime.activateModel(this@FloatingTranslatorService, selectedSpec)
                 }
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
