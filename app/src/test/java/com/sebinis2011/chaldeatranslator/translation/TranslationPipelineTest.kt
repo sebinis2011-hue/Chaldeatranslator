@@ -20,6 +20,30 @@ class TranslationPipelineTest {
                 source = listOf("Command Spell"),
                 target = "Command Spell",
                 mode = "fixed"
+            ),
+            GlossaryTerm(
+                id = "edmond_dantes",
+                source = listOf("エドモン・ダンテス", "Edmond Dantès"),
+                target = "Edmond Dantès",
+                mode = "preserve"
+            ),
+            GlossaryTerm(
+                id = "chateau_dif",
+                source = listOf("シャトー・ディフ", "Château d'If"),
+                target = "Château d'If",
+                mode = "preserve"
+            ),
+            GlossaryTerm(
+                id = "prison_tower_event",
+                source = listOf("監獄塔", "Prison Tower"),
+                target = "Prison Tower",
+                mode = "contextual"
+            ),
+            GlossaryTerm(
+                id = "avenger",
+                source = listOf("アヴェンジャー", "Avenger"),
+                target = "Avenger",
+                mode = "preserve"
             )
         )
     )
@@ -106,6 +130,10 @@ class TranslationPipelineTest {
         assertTrue(prompt.contains("Château d'If"))
         assertTrue(prompt.contains("antes de la Singularity Final"))
         assertTrue(prompt.contains("No adelantes spoilers"))
+        assertTrue(prompt.contains("Terminología obligatoria") || prompt.contains("Reference the following translations:"))
+        assertTrue(prompt.contains("Edmond Dantès"))
+        assertTrue(prompt.contains("Château d'If"))
+        assertTrue(prompt.contains("Avenger"))
     }
 
     private class FakeInferenceEngine(
