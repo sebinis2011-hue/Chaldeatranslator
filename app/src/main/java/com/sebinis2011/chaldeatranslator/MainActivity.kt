@@ -309,6 +309,11 @@ private fun TranslationDashboard(
             color = ChaldeaMint,
             style = MaterialTheme.typography.bodySmall
         )
+        Text(
+            "Licencia completa: ${selectedModel.licenseUrl}",
+            color = ChaldeaMint,
+            style = MaterialTheme.typography.bodySmall
+        )
         if (selectedModel.requiresGuardianConsent) {
             Text(
                 "PLaMo Community License: si quien acepta es menor de edad, se requiere consentimiento de su representante legal. Revisa la licencia antes de usarlo.",
