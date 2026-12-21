@@ -292,6 +292,13 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         }
         if (n > 0) output.append(piece.data(), static_cast<size_t>(n));
 
+        // PLaMo PFML3 completions terminate at the next element marker.
+        // Stop as soon as the marker is fully decoded and remove it below.
+        if (output.find("<|plamo:tag|>") != std::string::npos ||
+            output.find("<|plamo:bos|>") != std::string::npos) {
+            break;
+        }
+
         llama_token next = token;
         llama_batch batch = llama_batch_get_one(&next, 1);
         if (llama_decode(g_context, batch) != 0) {
@@ -301,6 +308,10 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         }
     }
     llama_sampler_free(sampler);
+    const size_t plamoTag = output.find("<|plamo:tag|>");
+    const size_t plamoBos = output.find("<|plamo:bos|>");
+    const size_t stopAt = std::min(plamoTag, plamoBos);
+    if (stopAt != std::string::npos) output.resize(stopAt);
     return new_java_string(env, output);
 }
 
