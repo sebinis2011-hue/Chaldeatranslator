@@ -25,6 +25,24 @@ object MeikiMnnRuntime {
     }
 
     private external fun nativeInspectModel(modelPath: String): String
+    private external fun nativeInferModel(modelPath: String, image: FloatArray, targetSizes: IntArray): String
+
+    data class ModelFiles(val detector: File, val horizontalReader: File)
+
+    suspend fun ensureModels(context: Context): ModelFiles = withContext(Dispatchers.IO) {
+        val root = File(context.filesDir, "ocr/meiki-mnn-3.6.2")
+        val detector = File(root, "detector.fp16.mnn")
+        val reader = File(root, "reader.fp16.mnn")
+        downloadVerified(detector.name, detector, DETECTOR_SHA)
+        downloadVerified(reader.name, reader, READER_SHA)
+        ModelFiles(detector, reader)
+    }
+
+    internal fun infer(model: File, image: FloatArray, targetSizes: IntArray): JSONObject {
+        val result = JSONObject(nativeInferModel(model.absolutePath, image, targetSizes))
+        check(result.optBoolean("ok")) { result.optString("error", "MNN inference failed") }
+        return result.getJSONObject("outputs")
+    }
 
     suspend fun inspectPinnedModels(context: Context): String = withContext(Dispatchers.IO) {
         val root = File(context.filesDir, "ocr/meiki-mnn-3.6.2")
