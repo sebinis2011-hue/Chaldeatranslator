@@ -6,7 +6,7 @@ package com.sebinis2011.chaldeatranslator.translation
  */
 internal object TranslationOutputSanitizer {
     private val completeReasoningBlock = Regex(
-        """<(think|analysis|reasoning)>.*?</\\1>""",
+        """<(think|analysis|reasoning)>.*?</\1>""",
         setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
     )
     private val unclosedReasoningBlock = Regex(
@@ -17,7 +17,7 @@ internal object TranslationOutputSanitizer {
         """</(think|analysis|reasoning)>""",
         RegexOption.IGNORE_CASE
     )
-    private val controlToken = Regex("""<\\|[a-zA-Z0-9_:.-]+\\|>""")
+    private val controlToken = Regex("""<\|[a-zA-Z0-9_:.-]+\|>""")
 
     fun clean(raw: String): String {
         var text = raw
@@ -26,8 +26,8 @@ internal object TranslationOutputSanitizer {
         text = orphanClosingTag.replace(text, " ")
         text = controlToken.replace(text, " ")
         return text
-            .replace(Regex("""[ \\t]+"""), " ")
-            .replace(Regex(""" *\\n *"""), "\\n")
+            .replace(Regex("""[ \t]+"""), " ")
+            .replace(Regex(""" *\n *"""), "\n")
             .trim()
     }
 }
