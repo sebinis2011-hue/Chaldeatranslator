@@ -85,6 +85,11 @@ object BatchMarkerParser {
             }
         }
         flush()
-        return Result(translations, malformed, duplicates, outOfBatch)
+        // A malformed marker means the model's output structure is broken:
+        // keeping the segments parsed so far could still mis-map text that
+        // belongs to an unrecognized segment, so drop the whole batch and
+        // let the caller fall back to per-block translation.
+        val finalTranslations = if (malformed) emptyMap() else translations
+        return Result(finalTranslations, malformed, duplicates, outOfBatch)
     }
 }
