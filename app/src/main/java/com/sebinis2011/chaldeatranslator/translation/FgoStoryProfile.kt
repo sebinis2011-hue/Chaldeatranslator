@@ -5,7 +5,10 @@ package com.sebinis2011.chaldeatranslator.translation
  * Keep chronology boundaries strict: this profile is scoped to the Prison Tower
  * event and must not import later Singularity Final revelations.
  */
-enum class FgoStoryProfile(val prompt: String) {
+enum class FgoStoryProfile(
+    val prompt: String,
+    val glossaryTermIds: Set<String>
+) {
     PRISON_TOWER(
         """
         CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER
@@ -22,6 +25,13 @@ enum class FgoStoryProfile(val prompt: String) {
         LÍMITE DE CRONOLOGÍA: no uses ni insinúes revelaciones, relaciones o acontecimientos
         posteriores de la Singularity Final. No adelantes spoilers.
         No inventes detalles de escena que no estén en el texto OCR o el contexto inmediato.
-        """.trimIndent()
+        """.trimIndent(),
+        glossaryTermIds = setOf(
+            "edmond_dantes",
+            "dantes_epithet",
+            "chateau_dif",
+            "prison_tower_event",
+            "avenger"
+        )
     )
 }
