@@ -145,7 +145,7 @@ std::string inferModel(const char* path, const std::vector<float>& image, const 
             for (size_t i = 0; i < count; ++i) { if (i) out << ","; out << values[i]; }
         } else {
             interpreter->releaseSession(session);
-            return "{\\\"ok\\\":false,\\\"error\\\":\\\"unsupported_output_tensor_type\\\"}";
+            return "{\"ok\":false,\"error\":\"unsupported_output_tensor_type\"}";
         }
         out << "]";
     }
