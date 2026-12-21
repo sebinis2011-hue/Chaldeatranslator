@@ -10,7 +10,7 @@ data class GameTextGroup(val kind: GameTextKind, val regions: List<TextRegion>)
 
 object GameTextLayout {
     private val uiPattern = Regex(
-        pattern = """(?i)^(?:MENU|AP|BP|EXP|Lv\.?\s*\d*|HP|ATK|NP|CE|QP|\d{1,4}(?:/\d{1,4})?|残り\s*\d+日?|期間限定|ウィークリー|ミッション|フレンド|召喚|強化|編成|閉じる|ヘルプ)$"""
+        pattern = """(?i)^(?:MENU|AP|BP|EXP|Lv\.?\s*\d*|HP|ATK|NP|CE|QP|AUTO|SKIP|SKIPH|LOG|\d{1,4}(?:/\d{1,4})?|残り\s*\d+日?|期間限定|ウィークリー|ミッション|フレンド|召喚|強化|編成|閉じる|ヘルプ)$"""
     )
     private val menuLabels = listOf(
         "サーヴァント強化", "サーヴァントスキル強化", "概念礼装強化",
@@ -24,7 +24,13 @@ object GameTextLayout {
     fun classify(region: TextRegion, imageWidth: Int, imageHeight: Int): GameTextKind {
         val text = region.text.trim()
         if (text.isEmpty()) return GameTextKind.OTHER
-        if (uiPattern.matches(text) || menuLabels.any(text::contains) || isTinyNoise(text)) {
+        if (
+            uiPattern.matches(text) ||
+            menuLabels.any(text::contains) ||
+            isTinyNoise(text) ||
+            isRightRailUi(region, imageWidth) ||
+            isSmallJapaneseNoise(region, imageWidth, imageHeight)
+        ) {
             return GameTextKind.UI
         }
         if (locationTokens.any(text::contains)) return GameTextKind.LOCATION
@@ -48,6 +54,25 @@ object GameTextLayout {
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { GameTextGroup(kind, it) }
         }
+    }
+
+    private fun isRightRailUi(region: TextRegion, imageWidth: Int): Boolean {
+        val text = region.text.trim()
+        val centerX = (region.bounds.left + region.bounds.right) / 2f
+        val codePoints = text.codePointCount(0, text.length)
+        return centerX >= imageWidth * 0.91f &&
+            codePoints <= 6 &&
+            region.bounds.width <= imageWidth * 0.12f
+    }
+
+    /** Tiny one-glyph Japanese boxes are usually furigana/noise, not dialogue. */
+    private fun isSmallJapaneseNoise(region: TextRegion, imageWidth: Int, imageHeight: Int): Boolean {
+        val text = region.text.trim()
+        val hasJapanese = text.any { it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff' }
+        return hasJapanese &&
+            text.codePointCount(0, text.length) == 1 &&
+            region.bounds.height <= imageHeight * 0.045f &&
+            region.bounds.width <= imageWidth * 0.05f
     }
 
     private fun isTinyNoise(text: String): Boolean {
