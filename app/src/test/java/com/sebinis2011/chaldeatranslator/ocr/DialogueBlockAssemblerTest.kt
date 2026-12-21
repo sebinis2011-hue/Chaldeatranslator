@@ -20,6 +20,18 @@ class DialogueBlockAssemblerTest {
         assertEquals(TextBounds(20, 20, 130, 84), blocks.single().region.bounds)
     }
 
+    @Test fun joinsDetachedJapaneseLeadGlyphAndDashIntoFullDialogueBounds() {
+        val regions = listOf(
+            TextRegion("――", TextBounds(10, 20, 60, 50)),
+            TextRegion("人", TextBounds(65, 23, 90, 49)),
+            TextRegion("を羨んだコトはあるか？", TextBounds(95, 30, 360, 65)),
+        )
+        val block = DialogueBlockAssembler.assemble(regions, 640, 360).single()
+        assertEquals("――人を羨んだコトはあるか？", block.region.text)
+        assertEquals(TextBounds(10, 20, 360, 65), block.region.bounds)
+        assertEquals(3, block.sourceRegions)
+    }
+
     @Test fun leavesDistantTextAsSeparateBlocks() {
         val regions = listOf(
             TextRegion("ウルク", TextBounds(10, 10, 80, 38)),
