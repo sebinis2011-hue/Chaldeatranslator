@@ -414,7 +414,7 @@ class FloatingTranslatorService : Service() {
                 null
             } else {
                 // Include the antialiased outline and a narrow context ring.
-                val padding = (minOf(bounds.width(), bounds.height()) / 10).coerceIn(2, 6)
+                val padding = (minOf(bounds.width(), bounds.height()) / 8).coerceIn(3, 8)
                 bounds.inset(-padding, -padding)
                 bounds.intersect(Rect(0, 0, frame.screenWidth, frame.screenHeight))
                 val roiBounds = Rect(
@@ -533,7 +533,9 @@ class FloatingTranslatorService : Service() {
                     backgroundColor = block.backgroundColor,
                     roiBounds = Rect(block.roiBounds),
                     // Reconstruct only after the same OCR layout is stable.
-                    backgroundPatch = TextBackgroundRestorer.restore(sourceBitmap, block.roiBounds),
+                    backgroundPatch = TextBackgroundRestorer.restore(
+                        sourceBitmap, block.roiBounds, block.backgroundColor
+                    ),
                 )
             }
             startPendingTranslation()
