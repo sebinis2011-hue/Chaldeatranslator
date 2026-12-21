@@ -101,6 +101,7 @@ class TranslationPipelineTest {
 
         assertTrue(engine.prompts.single().contains("Translate the following text into Spanish"))
         assertTrue(engine.prompts.single().contains("Merlin is speaking."))
+        assertEquals(768, engine.tokenLimits.single())
     }
 
     private class FakeInferenceEngine(
@@ -109,11 +110,13 @@ class TranslationPipelineTest {
         private val failureOnCall: Int? = null
     ) : InferenceEngine {
         val prompts = mutableListOf<String>()
+        val tokenLimits = mutableListOf<Int>()
 
         override suspend fun loadModel(modelFile: File) = Unit
 
         override suspend fun translate(prompt: String, maxTokens: Int): String {
             prompts += prompt
+            tokenLimits += maxTokens
             if (prompts.size == failureOnCall) error("simulated inference failure")
             return if (prompts.size == 1) translation else review
         }
