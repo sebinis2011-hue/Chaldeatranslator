@@ -43,6 +43,15 @@ Integrate the community-converted MeikiOCR MNN 3.6.2 detector and horizontal rea
 4. A/B benchmark uses identical local captures and reference transcriptions; report CER, exact-line rate, false positives, missed lines, per-stage latency and peak memory where measurable.
 5. Run Android CI and verify the APK installs and executes on the Vivo V2436 before considering any production switch.
 
+## First real FGO reference set
+
+The three user-supplied screenshots now have a provisional manual reference set and machine-readable manifest:
+
+- `docs/benchmarks/FGO_OCR_BENCHMARK_V1.md`
+- `docs/benchmarks/fgo_ocr_benchmark_v1.jsonl`
+
+The manifest pins the original image filenames, dimensions and SHA-256 hashes. The screenshot binaries are not redistributed in the repository; import the exact originals from the user's local benchmark files and verify their hashes. The reference includes speaker nameplates and dialogue, excludes furigana and non-dialogue controls, and keeps raw OCR observations separate from ground truth. The three references are provisional until reviewed. The previously recorded PaddleOCR strings are retained as observations, not used as labels.
+
 ## Current implementation boundary
 
-The current PR adds complete Meiki diagnostic copy/export and independent, sequential detector/reader inspection. It does not yet run Meiki image inference. Accuracy and latency improvements remain unproven until the adapter and A/B validation gates are complete.
+The current PR adds complete Meiki diagnostic copy/export and independent, sequential detector/reader inspection. It does not yet run Meiki image inference. Accuracy and latency improvements remain unproven until the adapter and A/B validation gates are complete. The new FGO reference set makes the benchmark ready for repeatable PaddleOCR evaluation, but Meiki cannot be compared until image inference is implemented.
