@@ -108,9 +108,12 @@ private fun ChaldeaApp() {
     var modelFile by remember { mutableStateOf<File?>(null) }
     var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
     var modelLoaded by remember { mutableStateOf(false) }
+    var selectedOcrEngine by remember { mutableStateOf("paddle") }
 
     // The imported GGUF lives in app-private storage. Restore it after process death.
     LaunchedEffect(Unit) {
+        selectedOcrEngine = context.getSharedPreferences("chaldea_ocr", android.content.Context.MODE_PRIVATE)
+            .getString("engine", "paddle") ?: "paddle"
         val savedModel = File(context.filesDir, "models/index-translate-2b.gguf")
         if (savedModel.isFile && savedModel.length() > 0L) {
             modelStatus = "Modelo guardado encontrado · cargando…"
@@ -191,6 +194,7 @@ private fun ChaldeaApp() {
             val serviceIntent = Intent(context, FloatingTranslatorService::class.java).apply {
                 putExtra(FloatingTranslatorService.EXTRA_RESULT_CODE, result.resultCode)
                 putExtra(FloatingTranslatorService.EXTRA_RESULT_DATA, data)
+                putExtra(FloatingTranslatorService.EXTRA_OCR_ENGINE, selectedOcrEngine)
             }
             context.startForegroundService(serviceIntent)
         }
@@ -231,6 +235,12 @@ private fun ChaldeaApp() {
                     engine = engine,
                     modelLoaded = modelLoaded,
                     modelStatus = modelStatus,
+                    ocrEngine = selectedOcrEngine,
+                    onSelectOcrEngine = { selected ->
+                        selectedOcrEngine = selected
+                        context.getSharedPreferences("chaldea_ocr", android.content.Context.MODE_PRIVATE)
+                            .edit().putString("engine", selected).apply()
+                    },
                     onChooseModel = {
                         modelPicker.launch(arrayOf("*/*"))
                     },
@@ -254,6 +264,8 @@ private fun TranslationDashboard(
     engine: LlamaCppEngine,
     modelLoaded: Boolean,
     modelStatus: String,
+    ocrEngine: String,
+    onSelectOcrEngine: (String) -> Unit,
     onChooseModel: () -> Unit,
     onStartFloatingTranslator: () -> Unit,
     onOpenBenchmark: () -> Unit
@@ -291,6 +303,31 @@ private fun TranslationDashboard(
         ) {
             Text("Activar traductor flotante de pantalla", fontWeight = FontWeight.Bold)
         }
+        SectionHeading("Motor OCR de pantalla", "Elige el reconocedor usado por el traductor flotante")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = ocrEngine != "meiki",
+                onClick = { onSelectOcrEngine("paddle") },
+                label = { Text("PaddleOCR") }
+            )
+            FilterChip(
+                selected = ocrEngine == "meiki",
+                onClick = { onSelectOcrEngine("meiki") },
+                label = { Text("Meiki MNN · experimental") }
+            )
+        }
+        Text(
+            if (ocrEngine == "meiki") {
+                "Meiki se usará en la captura continua. Solo procesa texto horizontal; PaddleOCR sigue disponible como respaldo manual."
+            } else {
+                "PaddleOCR es el motor estable actual. Meiki puede probarse sin cambiar el motor de producción."
+            },
+            color = ChaldeaMuted,
+            style = MaterialTheme.typography.bodySmall
+        )
         Button(
             onClick = onOpenBenchmark,
             modifier = Modifier.fillMaxWidth(),
