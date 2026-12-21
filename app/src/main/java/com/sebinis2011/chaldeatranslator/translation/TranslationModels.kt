@@ -49,7 +49,8 @@ object TranslationModelCatalog {
                         glossary = GlossaryDocument(terms = glossary),
                         profile = input.profile,
                         context = input.context,
-                        character = input.character
+                        character = input.character,
+                        forcedGlossaryTermIds = input.eventProfile?.glossaryTermIds.orEmpty()
                     ),
                     input.maxTokens.coerceIn(128, 768)
                 )
