@@ -91,7 +91,7 @@ object GameTextLayout {
     }
 
     private fun isJapanese(char: Char): Boolean =
-        char in '\\u3040'..'\\u30ff' || char in '\\u3400'..'\\u9fff'
+        char.code in 0x3040..0x30FF || char.code in 0x3400..0x9FFF
 
     fun group(result: OcrResult): List<GameTextGroup> {
         val grouped = result.regions.groupBy { classify(it, result.imageWidth, result.imageHeight) }
