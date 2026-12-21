@@ -41,7 +41,7 @@ object TranslationModelCatalog {
             licenseName = "Apache-2.0",
             licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             quantization = "Q4_K_M",
-            adapter = TranslationPromptAdapter { input, _ ->
+            adapter = TranslationPromptAdapter { input, glossary ->
                 PromptRequest(
                     TranslationCore.buildPrompt(
                         text = input.text,
@@ -100,9 +100,9 @@ object TranslationModelCatalog {
 
 private object HyMt3PromptAdapter : TranslationPromptAdapter {
     override fun build(input: TranslationInput, glossary: List<GlossaryTerm>): PromptRequest {
-        val relevantTerms = glossary.filter { term -> term.source.any(input.text::contains) }
+        val relevantTerms = glossary.filter { term -> term.source.any { source -> input.text.contains(source) } }
         val prompt = buildString {
-            if (input.context.isNullOrBlank().not()) {
+            if (!input.context.isNullOrBlank()) {
                 appendLine("Background Information:")
                 appendLine(input.context)
                 appendLine()
@@ -134,7 +134,7 @@ private object Plamo3PromptAdapter : TranslationPromptAdapter {
             if (relevantTerms.isNotEmpty()) {
                 append("<|plamo:tag|>glossary")
                 relevantTerms.forEach { term ->
-                    term.source.filter(input.text::contains).forEach { source ->
+                    term.source.filter { source -> input.text.contains(source) }.forEach { source ->
                         append("<|plamo:index|>")
                         append(source)
                         append("<|plamo:item|>")
