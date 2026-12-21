@@ -9,6 +9,7 @@ data class TranslationInput(
     val text: String,
     val profile: ContentProfile = ContentProfile.DIALOGUE,
     val context: String? = null,
+    val eventProfile: FgoStoryProfile? = null,
     val character: String? = null,
     val requestReview: Boolean = false,
     val maxTokens: Int = 1024
@@ -45,7 +46,13 @@ class TranslationPipeline(
         require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
 
         return inferenceMutex.withLock {
-            val promptRequest = model.adapter.build(input, glossary.terms)
+            val effectiveInput = input.copy(
+                context = listOfNotNull(
+                    input.context?.takeIf { it.isNotBlank() },
+                    input.eventProfile?.prompt
+                ).joinToString("\n\n").ifBlank { null }
+            )
+            val promptRequest = model.adapter.build(effectiveInput, glossary.terms)
             val rawTranslation = engine.translate(promptRequest.prompt, promptRequest.maxTokens)
             val translated = TranslationOutputSanitizer.clean(rawTranslation)
             require(translated.isNotEmpty()) {
@@ -63,7 +70,7 @@ class TranslationPipeline(
                 )
             } else {
                 try {
-                    val reviewPrompt = buildReviewPrompt(input, translated, validation)
+                    val reviewPrompt = buildReviewPrompt(effectiveInput, translated, validation)
                     val feedback = engine.translate(reviewPrompt, REVIEW_MAX_TOKENS).trim()
                     if (feedback.isBlank()) {
                         AssistantReview(
