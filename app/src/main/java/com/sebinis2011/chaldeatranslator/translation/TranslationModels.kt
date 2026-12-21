@@ -38,7 +38,7 @@ object TranslationModelCatalog {
             displayName = "Index-Translate 2B",
             fileName = "index-translate-2b.gguf",
             role = TranslationModelRole.EXISTING,
-            repositoryUrl = "https://huggingface.co/second-state/Index-1.9B-Translate",
+            repositoryUrl = "https://huggingface.co/IndexTeam/Index-Translate-2B-GGUF",
             licenseName = "Apache-2.0",
             licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             quantization = "Q4_K_M",
