@@ -538,7 +538,7 @@ class FloatingTranslatorService : Service() {
                         blocks.joinToString("\n") { it.text },
                         dialogueContext
                     )
-                    val sceneCachePrefix = sourceMode.toString() + "|" + dialogueContext.fingerprint + "|"
+                    val sceneCachePrefix = selectedId.value + "|" + sourceMode.toString() + "|" + dialogueContext.fingerprint + "|"
                     val translationContextPrompt = buildString {
                         appendLine(dialogueContext.prompt)
                         appendLine()
