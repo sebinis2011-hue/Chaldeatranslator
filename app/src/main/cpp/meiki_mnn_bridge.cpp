@@ -36,13 +36,16 @@ std::string describeTensors(const std::map<std::string, MNN::Tensor*>& tensors) 
     for (const auto& entry : tensors) {
         if (!first) out << ",";
         first = false;
+        const auto type = entry.second->getType();
         out << "{\"name\":\"" << escapeJson(entry.first) << "\",\"shape\":[";
         const auto shape = entry.second->shape();
         for (size_t i = 0; i < shape.size(); ++i) {
             if (i) out << ",";
             out << shape[i];
         }
-        out << "]}";
+        out << "],\"type_code\":" << static_cast<int>(type.code)
+            << ",\"type_bits\":" << static_cast<int>(type.bits) << "}";
+
     }
     out << "]";
     return out.str();
@@ -130,19 +133,19 @@ std::string inferModel(const char* path, const std::vector<float>& image, const 
         MNN::Tensor host(entry.second, MNN::Tensor::CAFFE);
         entry.second->copyToHostTensor(&host);
         const auto count = host.elementSize();
-        const bool integerOutput = entry.first == "labels" || entry.first == "char_codes";
-        if (integerOutput) {
+        const auto type = host.getType();
+        if (type.code == 0 && type.bits == 64) {
+            const auto* values = host.host<int64_t>();
+            for (size_t i = 0; i < count; ++i) { if (i) out << ","; out << values[i]; }
+        } else if ((type.code == 0 || type.code == 1) && type.bits == 32) {
             const auto* values = host.host<int32_t>();
-            for (size_t i = 0; i < count; ++i) {
-                if (i) out << ",";
-                out << values[i];
-            }
-        } else {
+            for (size_t i = 0; i < count; ++i) { if (i) out << ","; out << values[i]; }
+        } else if (type.code == 2 && type.bits == 32) {
             const auto* values = host.host<float>();
-            for (size_t i = 0; i < count; ++i) {
-                if (i) out << ",";
-                out << values[i];
-            }
+            for (size_t i = 0; i < count; ++i) { if (i) out << ","; out << values[i]; }
+        } else {
+            interpreter->releaseSession(session);
+            return "{\\\"ok\\\":false,\\\"error\\\":\\\"unsupported_output_tensor_type\\\"}";
         }
         out << "]";
     }
