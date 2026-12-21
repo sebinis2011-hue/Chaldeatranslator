@@ -79,6 +79,8 @@ class FloatingTranslatorService : Service() {
     private val captureEnabled = AtomicBoolean(false)
     private val frameChangeGate = FrameChangeGate()
     @Volatile private var paddleEngine: PaddleOcrEngine? = null
+    @Volatile private var meikiModels: MeikiMnnRuntime.ModelFiles? = null
+    @Volatile private var useMeikiOcr = false
     @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
 
     private lateinit var windowManager: WindowManager
@@ -125,6 +127,7 @@ class FloatingTranslatorService : Service() {
             return START_NOT_STICKY
         }
         startAsForeground()
+        useMeikiOcr = intent.getStringExtra(EXTRA_OCR_ENGINE) == OCR_ENGINE_MEIKI
         try {
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, data)
@@ -333,27 +336,44 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun runOcr(frame: CaptureFrame) {
-        val engine = paddleEngine
-        if (engine == null) {
+        val paddle = paddleEngine
+        if (!useMeikiOcr && paddle == null) {
             frame.bitmap.recycle()
             ocrBusy.set(false)
             return
         }
         scope.launch(Dispatchers.Default) {
             try {
-                val result = engine.recognize(
-                    OcrInput(frame.bitmap),
-                    OcrOptions(
-                        languageTags = listOf("ja"),
-                        maxRegions = MAX_BLOCKS_PER_FRAME,
-                        writingDirection = dev.chaldea.ocr.OcrWritingDirection.AUTO,
+                val blocks: List<DetectedTextBlock>
+                val elapsedMs: Long
+                if (useMeikiOcr) {
+                    val result = MeikiMnnOcrEngine.recognize(
+                        this@FloatingTranslatorService,
+                        frame.bitmap,
+                        meikiModels,
                     )
-                )
-                val blocks = extractScreenBlocks(result, frame)
-                recordDiagnostic(
-                    "OCR: ${result.regions.size} regiones · ${blocks.size} bloques · " +
-                        "${result.processingTimeMillis ?: -1} ms"
-                )
+                    elapsedMs = result.latencyMs
+                    blocks = extractMeikiScreenBlocks(result, frame)
+                    recordDiagnostic(
+                        "Meiki MNN: ${result.detectedLines} regiones · ${blocks.size} bloques · " +
+                            "${result.verticalUnsupported} verticales omitidas · ${elapsedMs} ms"
+                    )
+                } else {
+                    val result = checkNotNull(paddle).recognize(
+                        OcrInput(frame.bitmap),
+                        OcrOptions(
+                            languageTags = listOf("ja"),
+                            maxRegions = MAX_BLOCKS_PER_FRAME,
+                            writingDirection = dev.chaldea.ocr.OcrWritingDirection.AUTO,
+                        )
+                    )
+                    elapsedMs = result.processingTimeMillis ?: -1L
+                    blocks = extractScreenBlocks(result, frame)
+                    recordDiagnostic(
+                        "PaddleOCR: ${result.regions.size} regiones · ${blocks.size} bloques · " +
+                            "${elapsedMs} ms"
+                    )
+                }
                 withContext(Dispatchers.Main.immediate) {
                     // Empty OCR results are meaningful: after two stable frames they
                     // retire stale translations from the previous dialogue.
@@ -371,6 +391,41 @@ class FloatingTranslatorService : Service() {
                 ocrBusy.set(false)
             }
         }
+    }
+
+    /** Converts Meiki's ROI-relative line boxes into the same screen overlay model as PaddleOCR. */
+    private fun extractMeikiScreenBlocks(
+        result: MeikiMnnOcrEngine.Result,
+        frame: CaptureFrame,
+    ): List<DetectedTextBlock> {
+        val overlayRects = overlayBoundsSnapshot
+        return result.lines.mapNotNull { line ->
+            val text = line.text.trim()
+            if (text.isEmpty() || isMeikiUiText(text)) return@mapNotNull null
+            val roiBounds = Rect(line.bounds).apply {
+                val padding = (minOf(width(), height()) / 10).coerceIn(2, 6)
+                inset(-padding, -padding)
+                intersect(Rect(0, 0, frame.bitmap.width, frame.bitmap.height))
+            }
+            if (roiBounds.isEmpty) return@mapNotNull null
+            val screenBounds = Rect(roiBounds).apply { offset(frame.roiLeft, frame.roiTop) }
+            screenBounds.intersect(Rect(0, 0, frame.screenWidth, frame.screenHeight))
+            if (screenBounds.isEmpty || overlayRects.any { Rect.intersects(it, screenBounds) }) {
+                return@mapNotNull null
+            }
+            DetectedTextBlock(
+                text = text,
+                bounds = screenBounds,
+                backgroundColor = sampleOverlayBackground(frame.bitmap, roiBounds),
+                roiBounds = roiBounds,
+            )
+        }.sortedWith(compareBy<DetectedTextBlock> { it.bounds.top }.thenBy { it.bounds.left })
+    }
+
+    private fun isMeikiUiText(text: String): Boolean {
+        val normalized = text.trim().uppercase()
+        return normalized.matches(Regex("""(?:AUTO|SKIP|SKIPH|LOG|MENU|OPTION|SAVE|LOAD|>>|▶)+""")) ||
+            text.trim() in setOf("オート", "スキップ", "ログ", "メニュー", "日")
     }
 
     private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): List<DetectedTextBlock> {
@@ -760,8 +815,12 @@ class FloatingTranslatorService : Service() {
     private fun ensureModelReady() {
         scope.launch {
             try {
-                paddleEngine?.close()
-                paddleEngine = PaddleOcrModelManager.createEngine(this@FloatingTranslatorService)
+                if (useMeikiOcr) {
+                    meikiModels = MeikiMnnRuntime.ensureModels(this@FloatingTranslatorService)
+                } else {
+                    paddleEngine?.close()
+                    paddleEngine = PaddleOcrModelManager.createEngine(this@FloatingTranslatorService)
+                }
 
                 val engine = ChaldeaRuntime.engine
                 if (!engine.runtimeInfo().modelLoaded) {
@@ -773,7 +832,9 @@ class FloatingTranslatorService : Service() {
                 }
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
-                recordDiagnostic("OCR y motor local listos. Captura activa.")
+                recordDiagnostic(
+                    "${if (useMeikiOcr) "Meiki MNN experimental" else "PaddleOCR"} y motor local listos. Captura activa."
+                )
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
                 recordDiagnostic("Error al preparar modelos: $detail")
@@ -843,6 +904,8 @@ class FloatingTranslatorService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.sebinis2011.chaldeatranslator.STOP_FLOATING_TRANSLATOR"
+        const val EXTRA_OCR_ENGINE = "ocr_engine"
+        const val OCR_ENGINE_MEIKI = "meiki"
         const val EXTRA_RESULT_CODE = "projection_result_code"
         const val EXTRA_RESULT_DATA = "projection_result_data"
         private const val CHANNEL_ID = "chaldea_floating_translator"
