@@ -127,7 +127,7 @@ class FloatingTranslatorService : Service() {
             return START_NOT_STICKY
         }
         startAsForeground()
-        useMeikiOcr = intent.getStringExtra(EXTRA_OCR_ENGINE) == OCR_ENGINE_MEIKI
+        useMeikiOcr = intent?.getStringExtra(EXTRA_OCR_ENGINE) == OCR_ENGINE_MEIKI
         try {
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, data)
@@ -425,7 +425,7 @@ class FloatingTranslatorService : Service() {
     private fun isMeikiUiText(text: String): Boolean {
         val normalized = text.trim().uppercase()
         return normalized.matches(Regex("""(?:AUTO|SKIP|SKIPH|LOG|MENU|OPTION|SAVE|LOAD|>>|▶)+""")) ||
-            text.trim() in setOf("オート", "スキップ", "ログ", "メニュー", "日")
+            text.trim() in setOf("オート", "スキップ", "ログ", "メニュー")
     }
 
     private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): List<DetectedTextBlock> {
