@@ -21,7 +21,7 @@ A future multi-model registry can route the same task to separate installed GGUF
 ## Current limitations
 
 - Speaker-name extraction is not yet a dedicated structured field. The full frame text is shared as context, but explicit speaker attribution still needs its own OCR/layout tests.
-- The active model remains the existing imported Index-Translate 2B GGUF. Hy-MT3 and PLaMo are not automatically downloaded or loaded.
+- The active model is selected from the persistent local model catalog (Index-Translate 2B, Hy-MT3 1.8B, PLaMo 3 Translate 0.8B or 2B). Models are imported manually and only one is loaded at a time.
 - OCR remains PaddleOCR in this branch. Meiki PRs #25 and #26 remain isolated and untouched.
 - The change has not yet been validated against live FGO on the Vivo V2436.
 
