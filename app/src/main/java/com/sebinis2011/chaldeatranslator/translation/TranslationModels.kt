@@ -143,7 +143,9 @@ private object Plamo3PromptAdapter : TranslationPromptAdapter {
             if (relevantTerms.isNotEmpty()) {
                 append("<|plamo:tag|>glossary")
                 relevantTerms.forEach { term ->
-                    term.source.filter { source -> input.text.contains(source) }.forEach { source ->
+                    term.source.filter { source ->
+                        input.text.contains(source) || term.id in input.eventProfile?.glossaryTermIds.orEmpty()
+                    }.forEach { source ->
                         append("<|plamo:index|>")
                         append(source)
                         append("<|plamo:item|>")
