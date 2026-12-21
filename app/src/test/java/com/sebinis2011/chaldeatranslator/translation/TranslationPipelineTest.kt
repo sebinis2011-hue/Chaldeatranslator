@@ -89,6 +89,25 @@ class TranslationPipelineTest {
         }
     }
 
+
+    @Test
+    fun prisonTowerProfileAddsDantesChronologyAndGlossaryContext() = runBlocking {
+        val engine = FakeInferenceEngine("¿Alguna vez has muerto?")
+        TranslationPipeline(engine, glossary).translate(
+            TranslationInput(
+                text = "死んだコトはあるか？",
+                eventProfile = FgoStoryProfile.PRISON_TOWER
+            )
+        )
+
+        val prompt = engine.prompts.single()
+        assertTrue(prompt.contains("PRISON TOWER"))
+        assertTrue(prompt.contains("Edmond Dantès"))
+        assertTrue(prompt.contains("Château d'If"))
+        assertTrue(prompt.contains("antes de la Singularity Final"))
+        assertTrue(prompt.contains("No adelantes spoilers"))
+    }
+
     private class FakeInferenceEngine(
         private val translation: String,
         private val review: String = "",
