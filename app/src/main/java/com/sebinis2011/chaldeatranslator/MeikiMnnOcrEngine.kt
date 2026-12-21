@@ -162,9 +162,9 @@ internal object MeikiMnnOcrEngine {
                     val top = v00 + (v01 - v00) * wx
                     val bottom = v10 + (v11 - v10) * wx
                     val value = (top + (bottom - top) * wy) / 255.0
-                    // Android pixels are ARGB. The requested tensor order is B, G, R.
-                    val targetPlane = when (channel) { 0 -> 2; 1 -> 1; else -> 0 }
-                    tensor[targetPlane * planeSize + index] = value.toFloat()
+                    // Android pixels are ARGB; shifts 0, 8, 16 extract B, G, R.
+                    // Keep the model's required BGR channel order in NCHW.
+                    tensor[channel * planeSize + index] = value.toFloat()
                 }
             }
         }
