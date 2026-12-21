@@ -12,7 +12,7 @@
 
 ## Global Constraints
 - Never load two model weights/contexts simultaneously.
-- PLaMo prompt requests use PFML3 tags and bypass automatic llama.cpp chat-template wrapping.
+- PLaMo prompt requests use complete PFML3 tags; the official GGUF chat template passes a PFML3-prefixed user message through unchanged.
 - Hy-MT3 uses the official English translation instruction and the GGUF chat template.
 - Model weights are imported by the user and never bundled in the APK.
 - Keep existing OCR and unrelated PRs untouched.
@@ -54,9 +54,9 @@
 - Create: app/src/test/java/com/sebinis2011/chaldeatranslator/inference/ModelSwitchingTest.kt
 
 **Interfaces:**
-- InferenceEngine.loadModel(modelFile: File, useChatTemplate: Boolean)
-- LlamaCppEngine serializes unload then load; native load receives the template flag.
-- PLaMo uses useChatTemplate=false; Index/Hy-MT3 use true.
+- InferenceEngine.loadModel(modelFile: File)
+- LlamaCppEngine serializes unload then load; JNI stops PLaMo output at the next PFML3 element marker.
+- All models use their GGUF chat template; PLaMo supplies a complete PFML3 user message.
 
 - [ ] Write tests proving a model switch unloads the current model before loading the next and a failed load does not mark a model active.
 - [ ] Run tests and verify expected failures.
