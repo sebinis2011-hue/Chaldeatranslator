@@ -27,8 +27,7 @@ data class TranslationModelSpec(
     val licenseUrl: String,
     val quantization: String,
     val adapter: TranslationPromptAdapter,
-    val requiresGuardianConsent: Boolean = false,
-    val useChatTemplate: Boolean = true
+    val requiresGuardianConsent: Boolean = false
 )
 
 object TranslationModelCatalog {
