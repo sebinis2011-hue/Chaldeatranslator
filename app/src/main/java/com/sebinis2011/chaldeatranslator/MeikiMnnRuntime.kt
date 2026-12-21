@@ -11,9 +11,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * First-stage Meiki MNN integration: fetch pinned community-converted weights,
- * verify their digests, then ask the native MNN runtime to load each graph and
- * report its tensor contract. This is a model/runtime smoke test, not OCR yet.
+ * Experimental Meiki MNN runtime: fetch pinned community-converted weights,
+ * verify their digests, inspect tensor contracts, and expose one-session-at-a-time
+ * CPU inference. The OCR adapter remains experimental pending device validation.
  */
 object MeikiMnnRuntime {
     private const val REPOSITORY = "https://huggingface.co/JEMUAI/meikiocr-mnn/resolve/main/"
