@@ -1,6 +1,6 @@
 # FGO OCR benchmark dataset v1
 
-This is the first manually transcribed, image-backed benchmark set for ChaldeaTranslator. It is deliberately small (3 screenshots) and is a smoke/iteration set, not a statistically representative accuracy claim.
+This is the first manually transcribed benchmark set for ChaldeaTranslator, based on three real FGO screenshots supplied for the December 20, 2026 benchmark. It is a small regression/smoke set, not a statistically representative accuracy claim.
 
 ## Reference policy
 
@@ -10,15 +10,17 @@ This is the first manually transcribed, image-backed benchmark set for ChaldeaTr
 - Preserve Japanese punctuation and visible line boundaries.
 - Evaluate raw OCR before glossary correction or translation.
 - Report text-region extraction separately from character recognition. UI detections must not silently disappear from raw output.
-- These references are manually transcribed and should be reviewed before being treated as a release-grade gold set.
+- References are provisional manual transcriptions and should be reviewed before release-grade use.
 
-## Cases
+## Input images
 
-| ID | Image | Size | Speaker |
-|---|---|---:|---|
-| FGO-JP-001 | `images/fgo-jp-001-merlin.jpg` | 640x359 | マーリン |
-| FGO-JP-002 | `images/fgo-jp-002-altera.jpg` | 690x388 | アルテラ |
-| FGO-JP-003 | `images/fgo-jp-003-olga-marie.jpg` | 640x359 | オルガマリー |
+The source screenshots are user-provided benchmark inputs and are not redistributed in this repository. Import the exact files locally and verify their SHA-256 values before comparing engines.
+
+| ID | Original input filename | Size | SHA-256 | Speaker |
+|---|---|---:|---|---|
+| FGO-JP-001 | `773552.jpg` | 640x359 | `60dc446cd7762ac608df33fce33a231f5b166c2142ae06e9ab7bdeabb99d47ee` | マーリン |
+| FGO-JP-002 | `story_02.jpg` | 690x388 | `aa9361189d037e793d83c20e7612f665d541c24e4d773b2cb438b92befdf3dd3` | アルテラ |
+| FGO-JP-003 | `772277.jpg` | 640x359 | `eb18014806cbd6c25daf7d34efb53c12c27b820155b7dbb1a9a6ba1edad3a558` | オルガマリー |
 
 ## Reference text
 
@@ -55,12 +57,10 @@ The extra detections above are candidates for false-positive/UI-region analysis.
 
 ## Reproduction
 
-Run the same three image files through each OCR engine with identical preprocessing conditions where possible. Save:
-- raw recognized strings and boxes;
-- normalized dialogue-only strings;
-- CER and exact-line rate against the references;
-- missed reference lines and extra detections;
-- detector/reader/total latency;
-- engine/runtime/model versions and device/backend settings.
+1. Import the three original files into the local benchmark activity.
+2. Verify dimensions and SHA-256 against the table above.
+3. Run each OCR engine on the same images and record raw outputs and boxes.
+4. Compare normalized dialogue-only output against the references.
+5. Report CER, exact-line rate, missed lines, extra detections, detector/reader/total latency, engine/runtime/model versions, device and backend settings.
 
-Do not compare latency from different runs as if they were one controlled experiment. This v1 set has no Meiki inference results yet.
+Do not compare latency from different runs as if they were one controlled experiment. This v1 set has no Meiki inference results yet; the existing Meiki report confirms model loading/tensor inspection only.
