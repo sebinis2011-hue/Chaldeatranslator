@@ -2,9 +2,12 @@
 #include <MNN/Interpreter.hpp>
 #include <MNN/Tensor.hpp>
 
+#include <cstdint>
+#include <cstring>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -46,17 +49,9 @@ std::string describeTensors(const std::map<std::string, MNN::Tensor*>& tensors) 
 }
 
 std::string inspectModel(const char* path) {
-    if (path == nullptr || path[0] == '\0') {
-        return "{\"ok\":false,\"error\":\"empty_model_path\"}";
-    }
-
-    std::shared_ptr<MNN::Interpreter> interpreter(
-        MNN::Interpreter::createFromFile(path),
-        MNN::Interpreter::destroy
-    );
-    if (!interpreter) {
-        return "{\"ok\":false,\"error\":\"mnn_model_load_failed\"}";
-    }
+    if (path == nullptr || path[0] == '\0') return "{\"ok\":false,\"error\":\"empty_model_path\"}";
+    std::shared_ptr<MNN::Interpreter> interpreter(MNN::Interpreter::createFromFile(path), MNN::Interpreter::destroy);
+    if (!interpreter) return "{\"ok\":false,\"error\":\"mnn_model_load_failed\"}";
 
     MNN::BackendConfig backend;
     backend.precision = MNN::BackendConfig::Precision_High;
@@ -65,11 +60,8 @@ std::string inspectModel(const char* path) {
     schedule.backupType = MNN_FORWARD_CPU;
     schedule.numThread = 2;
     schedule.backendConfig = &backend;
-
     MNN::Session* session = interpreter->createSession(schedule);
-    if (session == nullptr) {
-        return "{\"ok\":false,\"error\":\"mnn_session_create_failed\"}";
-    }
+    if (session == nullptr) return "{\"ok\":false,\"error\":\"mnn_session_create_failed\"}";
 
     const auto& inputs = interpreter->getSessionInputAll(session);
     const auto& outputs = interpreter->getSessionOutputAll(session);
@@ -81,20 +73,115 @@ std::string inspectModel(const char* path) {
     return out.str();
 }
 
+std::string inferModel(const char* path, const std::vector<float>& image, const jint* sizes) {
+    if (path == nullptr || path[0] == '\0') return "{\"ok\":false,\"error\":\"empty_model_path\"}";
+    std::shared_ptr<MNN::Interpreter> interpreter(MNN::Interpreter::createFromFile(path), MNN::Interpreter::destroy);
+    if (!interpreter) return "{\"ok\":false,\"error\":\"mnn_model_load_failed\"}";
+
+    MNN::BackendConfig backend;
+    backend.precision = MNN::BackendConfig::Precision_High;
+    MNN::ScheduleConfig schedule;
+    schedule.type = MNN_FORWARD_CPU;
+    schedule.backupType = MNN_FORWARD_CPU;
+    schedule.numThread = 2;
+    schedule.backendConfig = &backend;
+    MNN::Session* session = interpreter->createSession(schedule);
+    if (session == nullptr) return "{\"ok\":false,\"error\":\"mnn_session_create_failed\"}";
+
+    auto* imageInput = interpreter->getSessionInput(session, "images");
+    auto* sizeInput = interpreter->getSessionInput(session, "orig_target_sizes");
+    if (imageInput == nullptr || sizeInput == nullptr) {
+        interpreter->releaseSession(session);
+        return "{\"ok\":false,\"error\":\"required_input_tensor_missing\"}";
+    }
+
+    MNN::Tensor imageHost(imageInput, MNN::Tensor::CAFFE);
+    if (imageHost.elementSize() != image.size()) {
+        interpreter->releaseSession(session);
+        return "{\"ok\":false,\"error\":\"image_tensor_element_count_mismatch\"}";
+    }
+    std::memcpy(imageHost.host<float>(), image.data(), image.size() * sizeof(float));
+    imageInput->copyFromHostTensor(&imageHost);
+
+    MNN::Tensor sizeHost(sizeInput, MNN::Tensor::CAFFE);
+    if (sizeHost.elementSize() != 2) {
+        interpreter->releaseSession(session);
+        return "{\"ok\":false,\"error\":\"orig_target_sizes_element_count_mismatch\"}";
+    }
+    auto* sizeData = sizeHost.host<int32_t>();
+    sizeData[0] = static_cast<int32_t>(sizes[0]);
+    sizeData[1] = static_cast<int32_t>(sizes[1]);
+    sizeInput->copyFromHostTensor(&sizeHost);
+
+    const auto status = interpreter->runSession(session);
+    if (status != MNN::NO_ERROR) {
+        interpreter->releaseSession(session);
+        return "{\"ok\":false,\"error\":\"mnn_run_session_failed\"}";
+    }
+
+    const auto& outputs = interpreter->getSessionOutputAll(session);
+    std::ostringstream out;
+    out << "{\"ok\":true,\"runtime\":\"MNN " << MNN::getVersion() << "\",\"outputs\":{";
+    bool firstOutput = true;
+    for (const auto& entry : outputs) {
+        if (!firstOutput) out << ",";
+        firstOutput = false;
+        out << "\"" << escapeJson(entry.first) << "\":[";
+        MNN::Tensor host(entry.second, MNN::Tensor::CAFFE);
+        entry.second->copyToHostTensor(&host);
+        const auto count = host.elementSize();
+        const bool integerOutput = entry.first == "labels" || entry.first == "char_codes";
+        if (integerOutput) {
+            const auto* values = host.host<int32_t>();
+            for (size_t i = 0; i < count; ++i) {
+                if (i) out << ",";
+                out << values[i];
+            }
+        } else {
+            const auto* values = host.host<float>();
+            for (size_t i = 0; i < count; ++i) {
+                if (i) out << ",";
+                out << values[i];
+            }
+        }
+        out << "]";
+    }
+    out << "}}";
+    interpreter->releaseSession(session);
+    return out.str();
+}
+
 } // namespace
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_sebinis2011_chaldeatranslator_MeikiMnnRuntime_nativeInspectModel(
     JNIEnv* env, jobject /* thiz */, jstring modelPath
 ) {
-    if (modelPath == nullptr) {
-        return env->NewStringUTF("{\"ok\":false,\"error\":\"null_model_path\"}");
-    }
+    if (modelPath == nullptr) return env->NewStringUTF("{\"ok\":false,\"error\":\"null_model_path\"}");
     const char* path = env->GetStringUTFChars(modelPath, nullptr);
-    if (path == nullptr) {
-        return env->NewStringUTF("{\"ok\":false,\"error\":\"jni_path_conversion_failed\"}");
-    }
+    if (path == nullptr) return env->NewStringUTF("{\"ok\":false,\"error\":\"jni_path_conversion_failed\"}");
     const std::string result = inspectModel(path);
+    env->ReleaseStringUTFChars(modelPath, path);
+    return env->NewStringUTF(result.c_str());
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_sebinis2011_chaldeatranslator_MeikiMnnRuntime_nativeInferModel(
+    JNIEnv* env, jobject /* thiz */, jstring modelPath, jfloatArray imageArray, jintArray sizesArray
+) {
+    if (modelPath == nullptr || imageArray == nullptr || sizesArray == nullptr) {
+        return env->NewStringUTF("{\"ok\":false,\"error\":\"null_inference_argument\"}");
+    }
+    const jsize sizeCount = env->GetArrayLength(sizesArray);
+    if (sizeCount != 2) return env->NewStringUTF("{\"ok\":false,\"error\":\"orig_target_sizes_must_have_two_values\"}");
+    const jsize imageCount = env->GetArrayLength(imageArray);
+    std::vector<float> image(static_cast<size_t>(imageCount));
+    jint sizes[2] = {0, 0};
+    env->GetFloatArrayRegion(imageArray, 0, imageCount, image.data());
+    env->GetIntArrayRegion(sizesArray, 0, 2, sizes);
+    const char* path = env->GetStringUTFChars(modelPath, nullptr);
+    if (path == nullptr) return env->NewStringUTF("{\"ok\":false,\"error\":\"jni_path_conversion_failed\"}");
+    const std::string result = inferModel(path, image, sizes);
     env->ReleaseStringUTFChars(modelPath, path);
     return env->NewStringUTF(result.c_str());
 }
