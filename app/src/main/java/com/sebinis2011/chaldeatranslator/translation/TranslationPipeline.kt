@@ -35,7 +35,8 @@ data class TranslationOutput(
  */
 class TranslationPipeline(
     private val engine: InferenceEngine,
-    private val glossary: GlossaryDocument
+    private val glossary: GlossaryDocument,
+    private val model: TranslationModelSpec = TranslationModelCatalog.get(ModelId.INDEX_TRANSLATE_2B)
 ) {
     private val inferenceMutex = Mutex()
 
@@ -44,13 +45,7 @@ class TranslationPipeline(
         require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
 
         return inferenceMutex.withLock {
-            val prompt = TranslationCore.buildPrompt(
-                text = input.text,
-                glossary = glossary,
-                profile = input.profile,
-                context = input.context,
-                character = input.character
-            )
+            val prompt = model.adapter.build(input, glossary.terms).prompt
             val translated = engine.translate(prompt, input.maxTokens).trim()
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
