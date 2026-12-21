@@ -64,7 +64,7 @@ internal object MeikiMnnOcrEngine {
         val detectorOutputs = MeikiMnnRuntime.infer(models.detector, detectorInput, targetSizes)
         val boxes = parseDetections(detectorOutputs, sourceWidth, sourceHeight)
 
-        val lines = ArrayList<String>()
+        val lines = ArrayList<RecognizedLine>()
         var verticalUnsupported = 0
         for (box in boxes) {
             val width = box.x2 - box.x1
