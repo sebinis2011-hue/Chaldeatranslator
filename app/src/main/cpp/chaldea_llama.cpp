@@ -2,6 +2,7 @@
 #include <android/log.h>
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
 #include <fstream>
 #include <mutex>
 #include <string>
@@ -132,6 +133,29 @@ int decode_tokens(const std::vector<llama_token> & tokens) {
     return 0;
 }
 
+// Mixed big.LITTLE CPUs (e.g. 2x Cortex-A78 + 6x Cortex-A55) run at the pace of the
+// slowest thread, so using the little cores usually makes decoding slower. Count the
+// cores whose max frequency is close to the fastest one and cap threads to that.
+int32_t performance_core_count() {
+    std::vector<long> freqs;
+    for (int cpu = 0; cpu < 16; ++cpu) {
+        char path[96];
+        std::snprintf(path, sizeof(path),
+                      "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", cpu);
+        std::ifstream file(path);
+        long value = 0;
+        if (!(file >> value) || value <= 0) continue;
+        freqs.push_back(value);
+    }
+    if (freqs.empty()) return 0;
+    const long best = *std::max_element(freqs.begin(), freqs.end());
+    int32_t count = 0;
+    for (long value : freqs) {
+        if (value >= best * 8 / 10) ++count;
+    }
+    return count;
+}
+
 std::string apply_chat_template(const std::string & prompt) {
     const char * tmpl = llama_model_chat_template(g_model, nullptr);
     if (!tmpl) {
@@ -185,6 +209,11 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeLoadModel(
     }
     g_context_size = std::clamp(static_cast<int32_t>(context_size), 512, 8192);
     g_threads = std::clamp(static_cast<int32_t>(threads), 1, 8);
+    const int32_t performance_cores = performance_core_count();
+    if (performance_cores >= 2 && performance_cores < g_threads) {
+        LOGI("Capping threads %d -> %d performance cores", g_threads, performance_cores);
+        g_threads = performance_cores;
+    }
 
     llama_model_params model_params = llama_model_default_params();
     model_params.n_gpu_layers = 0; // Portable CPU baseline; backend acceleration is a separate tested step.
@@ -270,9 +299,9 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         throw_java(env, "No se pudo crear la cadena de muestreo de llama.cpp.");
         return nullptr;
     }
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_k(20));
-    llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.0f));
-    llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+    // Hy-MT recommends repetition_penalty 1.05; decoding stays deterministic (greedy).
+    llama_sampler_chain_add(sampler, llama_sampler_init_penalties(64, 1.05f, 0.0f, 0.0f));
+    llama_sampler_chain_add(sampler, llama_sampler_init_greedy());
 
     std::string output;
     const int32_t requested_limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);

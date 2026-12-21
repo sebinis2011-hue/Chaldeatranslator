@@ -12,7 +12,8 @@ data class TranslationInput(
     val eventProfile: FgoStoryProfile? = null,
     val character: String? = null,
     val requestReview: Boolean = false,
-    val maxTokens: Int = 1024
+    val maxTokens: Int = 1024,
+    val compactPrompt: Boolean = false
 )
 
 data class AssistantReview(
@@ -51,13 +52,17 @@ class TranslationPipeline(
                     input.eventProfile?.prompt
                 ).joinToString("\n\n").ifBlank { null }
             )
-            val prompt = TranslationCore.buildPrompt(
-                text = effectiveInput.text,
-                glossary = glossary,
-                profile = effectiveInput.profile,
-                context = effectiveInput.context,
-                character = effectiveInput.character
-            )
+            val prompt = if (input.compactPrompt) {
+                TranslationCore.buildCompactPrompt(effectiveInput.text, glossary)
+            } else {
+                TranslationCore.buildPrompt(
+                    text = effectiveInput.text,
+                    glossary = glossary,
+                    profile = effectiveInput.profile,
+                    context = effectiveInput.context,
+                    character = effectiveInput.character
+                )
+            }
             val translated = engine.translate(prompt, input.maxTokens).trim()
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 

@@ -48,4 +48,23 @@ class FrameChangeGateTest {
         gate.reset()
         assertTrue(gate.shouldProcess(100, 80, frame))
     }
+
+    @Test fun settleRecheckCapturesFinalTypewriterCharacters() {
+        val gate = FrameChangeGate(settleMillis = 900)
+        val base = IntArray(96) { 80 }
+        assertTrue(gate.shouldProcess(100, 80, base, nowMillis = 1000))
+        // Last glyphs change fewer samples than the threshold: not a "change".
+        val almost = base.copyOf().also { it[10] = 200 }
+        assertFalse(gate.shouldProcess(100, 80, almost, nowMillis = 1400))
+        assertTrue(gate.shouldProcess(100, 80, almost, nowMillis = 2000))
+        // Only one settle pass per change.
+        assertFalse(gate.shouldProcess(100, 80, almost, nowMillis = 3000))
+    }
+
+    @Test fun settleRecheckDisabledWithoutClock() {
+        val gate = FrameChangeGate(settleMillis = 0)
+        val frame = IntArray(96) { 80 }
+        assertTrue(gate.shouldProcess(100, 80, frame))
+        assertFalse(gate.shouldProcess(100, 80, frame))
+    }
 }

@@ -28,6 +28,9 @@ android {
                     "-DLLAMA_BUILD_EXAMPLES=OFF",
                     "-DLLAMA_BUILD_SERVER=OFF",
                     "-DGGML_NATIVE=OFF",
+                    // Baseline for every Android 16 phone (Cortex-A78 and newer):
+                    // enables dot-product and fp16 NEON kernels used by quantized models.
+                    "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16",
                     "-DGGML_OPENMP=OFF",
                     "-DGGML_LLAMAFILE=OFF",
                     "-DLLAMA_OPENSSL=OFF"

@@ -213,7 +213,7 @@ class FloatingTranslatorService : Service() {
             val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
             val roiHeight = (image.height - roiTop).coerceAtLeast(1)
             val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
-            if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
+            if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples, now)) {
                 ocrBusy.set(false)
                 claimedOcrSlot = false
                 return
@@ -532,7 +532,7 @@ class FloatingTranslatorService : Service() {
                         val uncached = batch.filter { (_, block) ->
                             translationCache.get(sourceMode.toString() + "|" + block.text) == null
                         }
-                        val batchTranslations = if (uncached.size > 1) {
+                        val batchTranslations = if (!COMPACT_PROMPTS && uncached.size > 1) {
                             val markedSource = uncached.joinToString("\n") { (index, block) ->
                                 "[[OCR_${index.toString().padStart(3, '0')}]] ${block.text}"
                             }
@@ -564,7 +564,9 @@ class FloatingTranslatorService : Service() {
                                         TranslationInput(
                                             text = block.text,
                                             eventProfile = FgoStoryProfile.PRISON_TOWER,
-                                            maxTokens = 256
+                                            // Scale with the source: a fixed 256 cut long dialogue short.
+                                            maxTokens = translationTokenBudget(block.text),
+                                            compactPrompt = COMPACT_PROMPTS
                                         )
                                     ).translation
                                 }
@@ -594,6 +596,9 @@ class FloatingTranslatorService : Service() {
             }
         }
     }
+
+    private fun translationTokenBudget(source: String): Int =
+        (source.codePointCount(0, source.length) * 2 + 48).coerceIn(96, 1024)
 
     private fun parseMarkedTranslations(output: String): Map<Int, String> {
         val marker = Regex("""^\s*\[\[OCR_(\d{3})]]\s*(.*)$""")
@@ -866,6 +871,8 @@ class FloatingTranslatorService : Service() {
         private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
         private const val TRANSLATION_BATCH_SIZE = 6
+        // Dedicated MT models (Hy-MT) work best with a short prompt, one block per call.
+        private const val COMPACT_PROMPTS = true
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"

@@ -18,6 +18,19 @@ class TranslationCoreTest {
         assertFalse(prompt.contains("Grail"))
     }
 
+    @Test fun compactPromptIsShortAndUsesTerminology() {
+        val prompt = TranslationCore.buildCompactPrompt("The Master used a Noble Phantasm.", glossary)
+        assertTrue(prompt.contains("Noble Phantasm -> Noble Phantasm"))
+        assertTrue(prompt.contains("Translate the following segment into Spanish"))
+        assertTrue(prompt.endsWith("The Master used a Noble Phantasm."))
+        assertTrue(prompt.length < 400)
+    }
+
+    @Test fun compactPromptWithoutTermsHasNoReferenceBlock() {
+        val prompt = TranslationCore.buildCompactPrompt("Hello there.", glossary)
+        assertFalse(prompt.contains("Refer to"))
+    }
+
     @Test fun validatorDetectsMissingFixedTerm() {
         val result = TranslationCore.validate(
             "The Master used a Noble Phantasm.",
