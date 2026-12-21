@@ -58,9 +58,8 @@ object GameTextLayout {
 
     private fun isRightRailUi(region: TextRegion, imageWidth: Int): Boolean {
         val text = region.text.trim()
-        val centerX = (region.bounds.left + region.bounds.right) / 2f
         val codePoints = text.codePointCount(0, text.length)
-        return centerX >= imageWidth * 0.91f &&
+        return region.bounds.left >= imageWidth * 0.90f &&
             codePoints <= 6 &&
             region.bounds.width <= imageWidth * 0.12f
     }
