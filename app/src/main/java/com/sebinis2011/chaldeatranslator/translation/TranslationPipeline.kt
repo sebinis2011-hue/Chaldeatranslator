@@ -46,8 +46,11 @@ class TranslationPipeline(
 
         return inferenceMutex.withLock {
             val promptRequest = model.adapter.build(input, glossary.terms)
-            val translated = engine.translate(promptRequest.prompt, promptRequest.maxTokens).trim()
-            require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+            val rawTranslation = engine.translate(promptRequest.prompt, promptRequest.maxTokens)
+            val translated = TranslationOutputSanitizer.clean(rawTranslation)
+            require(translated.isNotEmpty()) {
+                "El motor no devolvió texto traducible después de eliminar marcadores internos."
+            }
 
             val validation = TranslationCore.validate(input.text, translated, glossary)
             val review = if (!input.requestReview) {
