@@ -173,7 +173,7 @@ object DialogueBlockAssembler {
         val overlap = max(0, min(a.bottom, b.bottom) - max(a.top, b.top))
         val overlapRatio = overlap.toFloat() / min(a.height, b.height).coerceAtLeast(1)
         val centerDistance = kotlin.math.abs(centerY(a) - centerY(b))
-        return overlapRatio >= 0.35f || centerDistance <= max(a.height, b.height) * 0.42f
+        return overlapRatio >= 0.35f || centerDistance <= max(a.height, b.height) * 0.62f
     }
 
     private fun sameVisualColumn(a: TextBounds, b: TextBounds): Boolean {
