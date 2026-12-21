@@ -102,7 +102,10 @@ object TranslationModelCatalog {
 
 private object HyMt3PromptAdapter : TranslationPromptAdapter {
     override fun build(input: TranslationInput, glossary: List<GlossaryTerm>): PromptRequest {
-        val relevantTerms = glossary.filter { term -> term.source.any { source -> input.text.contains(source) } }
+        val relevantTerms = glossary.filter { term ->
+            term.source.any { source -> input.text.contains(source) } ||
+                term.id in input.eventProfile?.glossaryTermIds.orEmpty()
+        }
         val prompt = buildString {
             if (!input.context.isNullOrBlank()) {
                 appendLine("Background Information:")
@@ -126,7 +129,10 @@ private object HyMt3PromptAdapter : TranslationPromptAdapter {
 
 private object Plamo3PromptAdapter : TranslationPromptAdapter {
     override fun build(input: TranslationInput, glossary: List<GlossaryTerm>): PromptRequest {
-        val relevantTerms = glossary.filter { term -> term.source.any(input.text::contains) }
+        val relevantTerms = glossary.filter { term ->
+            term.source.any { source -> input.text.contains(source) } ||
+                term.id in input.eventProfile?.glossaryTermIds.orEmpty()
+        }
         val prompt = buildString {
             append("<|plamo:tag|>dataset<|plamo:msg|>translation")
             input.context?.takeIf { it.isNotBlank() }?.let {
