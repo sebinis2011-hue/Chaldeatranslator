@@ -65,7 +65,8 @@ object TranslationCore {
         glossary: GlossaryDocument,
         profile: ContentProfile = ContentProfile.DIALOGUE,
         context: String? = null,
-        character: String? = null
+        character: String? = null,
+        forcedGlossaryTermIds: Set<String> = emptySet()
     ): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
         val instructions = baseRules.toMutableList().apply {
