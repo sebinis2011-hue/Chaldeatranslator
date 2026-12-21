@@ -1,5 +1,7 @@
 import re
 
+from core.batch import format_batch_source
+
 
 CONTENT_PROFILES = {
     "dialogue": {
@@ -199,17 +201,15 @@ def build_glossary_rules(glossary, source_text=None):
     return hard + notes
 
 
-def build_translation_prompt(
+def _build_constraint_sections(
     text,
     glossary=None,
     content_type="dialogue",
     context=None,
     character=None,
+    extra_hard_constraints=(),
 ):
-    """Build an Index-Translate instTrans-style constrained translation prompt."""
-    if not isinstance(text, str) or not text.strip():
-        raise ValueError("El texto que se va a traducir esta vacio.")
-
+    """Build the numbered [Hard Constraint]/[Note] lines for one prompt."""
     if content_type not in CONTENT_PROFILES:
         raise ValueError(f"Perfil desconocido: {content_type}")
 
@@ -225,6 +225,8 @@ def build_translation_prompt(
         )
         hard_constraints.extend(glossary_hard)
         soft_notes.extend(glossary_notes)
+
+    hard_constraints.extend(extra_hard_constraints)
 
     if character:
         speaker = _single_line(character)
@@ -249,6 +251,27 @@ def build_translation_prompt(
               start=len(hard_constraints) + 1,
           )),
     ]
+    return profile, constraints
+
+
+def build_translation_prompt(
+    text,
+    glossary=None,
+    content_type="dialogue",
+    context=None,
+    character=None,
+):
+    """Build an Index-Translate instTrans-style constrained translation prompt."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("El texto que se va a traducir esta vacio.")
+
+    profile, constraints = _build_constraint_sections(
+        text,
+        glossary=glossary,
+        content_type=content_type,
+        context=context,
+        character=character,
+    )
 
     return (
         f"Please translate the following {profile['genre']} into Spanish "
@@ -259,3 +282,54 @@ def build_translation_prompt(
         + "\n".join(constraints)
         + "\n\nOutput only the translation without any explanation."
     )
+
+
+BATCH_BLOCK_CONSTRAINT = (
+    "The source is divided into numbered blocks, each starting with a "
+    "marker such as [[OCR_001]]. Return exactly one translated block for "
+    "every marker: repeat the same marker immediately before each "
+    "translation, keep the original block order, translate each block "
+    "independently, and never merge, split, reorder, or omit blocks."
+)
+
+
+def build_batch_translation_prompt(
+    blocks,
+    glossary=None,
+    content_type="dialogue",
+    context=None,
+    character=None,
+):
+    """Build one instTrans-style prompt for several OCR blocks.
+
+    ``blocks`` is a sequence of ``(index, text)`` tuples whose indices
+    are consecutive starting at 1. The glossary is selected from the
+    union of all block texts so terminology rules cover every block.
+
+    Returns ``(prompt, source_text)`` where ``source_text`` is the
+    concatenated block text used for glossary selection (useful for
+    tests and diagnostics).
+    """
+    source = format_batch_source(blocks)
+    union_text = "\n\n".join(text.strip() for _, text in blocks)
+
+    profile, constraints = _build_constraint_sections(
+        union_text,
+        glossary=glossary,
+        content_type=content_type,
+        context=context,
+        character=character,
+        extra_hard_constraints=(BATCH_BLOCK_CONSTRAINT,),
+    )
+
+    prompt = (
+        f"Please translate the following {profile['genre']} into Spanish "
+        "and strictly follow all constraints.\n\n"
+        "[Source]\n"
+        f"{source}\n\n"
+        "[Constraints]\n"
+        + "\n".join(constraints)
+        + "\n\nOutput every translation prefixed by its own marker "
+          "([[OCR_001]], [[OCR_002]], ...) without any explanation."
+    )
+    return prompt, union_text

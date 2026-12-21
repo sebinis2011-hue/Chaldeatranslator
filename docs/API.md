@@ -77,3 +77,11 @@ curl -X POST "http://127.0.0.1:8000/v1/translate/ocr" \
 ```
 
 La respuesta devuelve `regions` con `id`, `original_text`, `translation`, `bounds`, `valid` y `errors`. Los identificadores y coordenadas se conservan para que la aplicación Android pueda relacionar cada traducción con su bloque original. Se admiten hasta 32 regiones por solicitud. Las capturas no se envían al traductor, únicamente el texto OCR y sus coordenadas.
+
+Campos adicionales de la respuesta:
+
+- `batch_mode`: `true` cuando todas las regiones se tradujeron en una sola inferencia mediante marcadores `[[OCR_NNN]]`; es el camino rápido del OCR en tiempo real.
+- `engine_calls`: número total de llamadas al motor (`1` en lote puro; incluye los intentos de lote descartados y las traducciones individuales si hubo fallback).
+- `batch_issues`: incidencias del parseo del lote (marcadores ausentes, duplicados o fuera de rango). Si el lote no es inequívoco se descarta por completo y cada región se traduce por separado, de modo que una traducción nunca se asigna al bloque equivocado.
+
+Parámetro opcional de la solicitud: `max_tokens` (1–16384, por defecto `2048`) acota la longitud total de la respuesta en modo lote; súbelo si envías muchas regiones con texto largo.

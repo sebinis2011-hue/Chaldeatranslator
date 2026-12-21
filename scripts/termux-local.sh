@@ -7,8 +7,13 @@ MODEL_ID="${CHALDEA_MODEL_ID:-index_translate_2b}"
 MODEL_PATH_OVERRIDE="${CHALDEA_MODEL_PATH:-}"
 ENGINE_PORT="${CHALDEA_ENGINE_PORT:-8080}"
 API_PORT="${CHALDEA_API_PORT:-8000}"
-CTX_SIZE="${CHALDEA_CTX_SIZE:-2048}"
+CTX_SIZE="${CHALDEA_CTX_SIZE:-4096}"
 THREADS="${CHALDEA_THREADS:-4}"
+# Cuantizar la caché KV reduce memoria y mejora el ancho de banda de
+# memoria, el principal cuello de botella de la inferencia en CPU móvil.
+# Requiere flash attention; se activa solo de forma explícita porque
+# depende de que la compilación de llama.cpp lo soporte.
+KV_CACHE_QUANT="${CHALDEA_KV_CACHE_QUANT:-0}"
 STATE_DIR="$HOME/.local/state/chaldeatranslator"
 CONFIG_DIR="$HOME/.config/chaldeatranslator"
 LOG_DIR="$HOME/.local/share/chaldeatranslator/logs"
@@ -76,9 +81,15 @@ case "${1:-}" in
     else
       rm -f "$ENGINE_PID"
       echo "Iniciando Index Translate 2B (contexto=$CTX_SIZE, hilos=$THREADS)..."
-      nohup "$LLAMA_SERVER" -m "$MODEL" \
-        --host 127.0.0.1 --port "$ENGINE_PORT" \
-        --ctx-size "$CTX_SIZE" --threads "$THREADS" --parallel 1 \
+      SERVER_ARGS=(
+        -m "$MODEL"
+        --host 127.0.0.1 --port "$ENGINE_PORT"
+        --ctx-size "$CTX_SIZE" --threads "$THREADS" --parallel 1
+      )
+      if [ "$KV_CACHE_QUANT" = "1" ]; then
+        SERVER_ARGS+=(--flash-attn --cache-type-k q8_0 --cache-type-v q8_0)
+      fi
+      nohup "$LLAMA_SERVER" "${SERVER_ARGS[@]}" \
         >"$LOG_DIR/llama-server.log" 2>&1 &
       echo $! > "$ENGINE_PID"
     fi
