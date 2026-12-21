@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <android/log.h>
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <mutex>
 #include <string>
@@ -19,6 +20,12 @@ int32_t g_context_size = 2048;
 int32_t g_threads = 4;
 bool g_backend_initialized = false;
 
+// Cooperative cancellation (issue #13, finding 3). Checked once per sampled
+// token in the generation loop; llama_decode itself stays synchronous. The
+// mutex already guarantees the native model/context outlive any generation,
+// so setting the flag never races with unloadModel.
+std::atomic<bool> g_cancel_requested{false};
+
 void throw_java(JNIEnv * env, const char * message) {
     jclass cls = env->FindClass("java/lang/IllegalStateException");
     if (cls) env->ThrowNew(cls, message);
@@ -31,6 +38,71 @@ std::string jstring_to_string(JNIEnv * env, jstring value) {
     std::string result(chars);
     env->ReleaseStringUTFChars(value, chars);
     return result;
+}
+
+// JNI NewStringUTF expects Modified UTF-8, while llama.cpp emits standard
+// UTF-8. Convert complete code points to UTF-16 so Japanese and supplementary
+// Unicode characters never cross the JNI boundary as malformed Modified UTF-8.
+// (Carried over from main, where this was fixed for the same native code.)
+std::u16string utf8_to_utf16(const std::string & input) {
+    std::u16string output;
+    output.reserve(input.size());
+    size_t i = 0;
+    while (i < input.size()) {
+        const auto first = static_cast<uint8_t>(input[i]);
+        uint32_t codepoint = 0xfffd;
+        size_t length = 1;
+        if (first <= 0x7f) {
+            codepoint = first;
+        } else if (first >= 0xc2 && first <= 0xdf && i + 1 < input.size()) {
+            const auto b1 = static_cast<uint8_t>(input[i + 1]);
+            if ((b1 & 0xc0) == 0x80) {
+                codepoint = ((first & 0x1f) << 6) | (b1 & 0x3f);
+                length = 2;
+            }
+        } else if (first >= 0xe0 && first <= 0xef && i + 2 < input.size()) {
+            const auto b1 = static_cast<uint8_t>(input[i + 1]);
+            const auto b2 = static_cast<uint8_t>(input[i + 2]);
+            const bool validContinuation = (b1 & 0xc0) == 0x80 && (b2 & 0xc0) == 0x80;
+            const bool validScalar = !(first == 0xe0 && b1 < 0xa0) &&
+                                     !(first == 0xed && b1 >= 0xa0);
+            if (validContinuation && validScalar) {
+                codepoint = ((first & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f);
+                length = 3;
+            }
+        } else if (first >= 0xf0 && first <= 0xf4 && i + 3 < input.size()) {
+            const auto b1 = static_cast<uint8_t>(input[i + 1]);
+            const auto b2 = static_cast<uint8_t>(input[i + 2]);
+            const auto b3 = static_cast<uint8_t>(input[i + 3]);
+            const bool validContinuation = (b1 & 0xc0) == 0x80 &&
+                                           (b2 & 0xc0) == 0x80 &&
+                                           (b3 & 0xc0) == 0x80;
+            const bool validScalar = !(first == 0xf0 && b1 < 0x90) &&
+                                     !(first == 0xf4 && b1 > 0x8f);
+            if (validContinuation && validScalar) {
+                codepoint = ((first & 0x07) << 18) | ((b1 & 0x3f) << 12) |
+                            ((b2 & 0x3f) << 6) | (b3 & 0x3f);
+                length = 4;
+            }
+        }
+        i += length;
+        if (codepoint <= 0xffff) {
+            output.push_back(static_cast<char16_t>(codepoint));
+        } else {
+            codepoint -= 0x10000;
+            output.push_back(static_cast<char16_t>(0xd800 + (codepoint >> 10)));
+            output.push_back(static_cast<char16_t>(0xdc00 + (codepoint & 0x3ff)));
+        }
+    }
+    return output;
+}
+
+jstring new_java_string(JNIEnv * env, const std::string & utf8) {
+    const std::u16string utf16 = utf8_to_utf16(utf8);
+    return env->NewString(
+        reinterpret_cast<const jchar *>(utf16.data()),
+        static_cast<jsize>(utf16.size())
+    );
 }
 
 int decode_tokens(const std::vector<llama_token> & tokens) {
@@ -136,7 +208,7 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeLoadModel(
 
     const std::string info = std::string("llama.cpp · CPU · ") + llama_print_system_info();
     LOGI("Loaded GGUF: %s", path.c_str());
-    return env->NewStringUTF(info.c_str());
+    return new_java_string(env, info);
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -173,6 +245,7 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         return nullptr;
     }
     tokens.resize(static_cast<size_t>(token_count));
+    g_cancel_requested.store(false, std::memory_order_relaxed);
     llama_memory_clear(llama_get_memory(g_context), true);
     const int decode_result = decode_tokens(tokens);
     if (decode_result != 0) {
@@ -204,10 +277,21 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
     const int32_t requested_limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);
     const int32_t limit = std::min(requested_limit, context_remaining);
     std::vector<char> piece(8192);
+    int32_t tokens_generated = 0;
+    bool canceled = false;
+    bool ended_by_eog = false;
     for (int32_t i = 0; i < limit; ++i) {
+        if (g_cancel_requested.load(std::memory_order_relaxed)) {
+            canceled = true;
+            break;
+        }
         const llama_token token = llama_sampler_sample(sampler, g_context, -1);
         llama_sampler_accept(sampler, token);
-        if (llama_vocab_is_eog(vocab, token)) break;
+        ++tokens_generated;
+        if (llama_vocab_is_eog(vocab, token)) {
+            ended_by_eog = true;
+            break;
+        }
 
         int32_t n = llama_token_to_piece(vocab, token, piece.data(),
                                          static_cast<int32_t>(piece.size()), 0, true);
@@ -216,7 +300,10 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
             n = llama_token_to_piece(vocab, token, piece.data(),
                                      static_cast<int32_t>(piece.size()), 0, true);
         }
-        if (n > 0) output.append(piece.data(), static_cast<size_t>(n));
+        for (int32_t k = 0; k < n; ++k) {
+            // NUL is the payload metadata separator and cannot occur in text.
+            if (piece[static_cast<size_t>(k)] != '\0') output.push_back(piece[static_cast<size_t>(k)]);
+        }
 
         llama_token next = token;
         llama_batch batch = llama_batch_get_one(&next, 1);
@@ -227,7 +314,29 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         }
     }
     llama_sampler_free(sampler);
-    return env->NewStringUTF(output.c_str());
+
+    // Result status metadata (issue #13, finding 4): Kotlin must be able to
+    // tell a complete generation apart from a truncated or canceled one
+    // instead of mistaking truncation for valid output. See NativePayloadCodec.
+    const char * status = canceled ? "CANCELED"
+                        : ended_by_eog ? "COMPLETE"
+                        : "TRUNCATED";
+    std::string payload = output;
+    payload += '\0';
+    payload += "CHALDEA_META|";
+    payload += status;
+    payload += '|';
+    payload += std::to_string(tokens_generated);
+    return new_java_string(env, payload);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeCancelRequest(
+    JNIEnv *, jobject
+) {
+    // Lock-free on purpose: cancel() must be callable while nativeGenerate
+    // holds g_mutex. The flag is consumed (and cleared) by the generation loop.
+    g_cancel_requested.store(true, std::memory_order_relaxed);
 }
 
 extern "C" JNIEXPORT void JNICALL

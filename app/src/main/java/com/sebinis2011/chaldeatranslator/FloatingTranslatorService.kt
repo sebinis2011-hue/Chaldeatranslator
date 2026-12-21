@@ -30,6 +30,7 @@ import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
 import dev.chaldea.ocr.paddle.PaddleOcrEngine
+import com.sebinis2011.chaldeatranslator.translation.BatchMarkerParser
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
@@ -313,7 +314,16 @@ class FloatingTranslatorService : Service() {
                                     )
                                 ).translation
                             }
-                            parseMarkedTranslations(translatedBatch)
+                            // Hardened batch parsing (issue #13, finding 6):
+                            // out-of-batch and duplicate ids are dropped and any
+                            // malformed marker invalidates the whole batch, so a
+                            // segment can never be mapped onto the wrong block.
+                            // Missing or dropped ids fall back to per-block
+                            // translation in the loop below.
+                            BatchMarkerParser.parse(
+                                translatedBatch,
+                                uncached.map { (index, _) -> index }.toSet(),
+                            ).translations
                         } else {
                             emptyMap()
                         }
@@ -344,36 +354,6 @@ class FloatingTranslatorService : Service() {
                 if (pendingTranslation != null) startPendingTranslation()
             }
         }
-    }
-
-    private fun parseMarkedTranslations(output: String): Map<Int, String> {
-        val marker = Regex("""^\s*\[\[OCR_(\d{3})]]\s*(.*)$""")
-        val parsed = linkedMapOf<Int, String>()
-        var currentId: Int? = null
-        val currentText = StringBuilder()
-
-        fun flush() {
-            val id = currentId ?: return
-            val value = currentText.toString().trim()
-            if (value.isNotBlank()) parsed[id] = value
-            currentId = null
-            currentText.setLength(0)
-        }
-
-        output.lineSequence().forEach { rawLine ->
-            val line = rawLine.trim().removePrefix("```").removeSuffix("```").trim()
-            val match = marker.matchEntire(line)
-            if (match != null) {
-                flush()
-                currentId = match.groupValues[1].toIntOrNull()
-                currentText.append(match.groupValues[2])
-            } else if (currentId != null && line.isNotBlank()) {
-                if (currentText.isNotEmpty()) currentText.append(' ')
-                currentText.append(line)
-            }
-        }
-        flush()
-        return parsed
     }
 
     private fun showTranslatedBlock(index: Int, sourceBounds: Rect, translated: String) {
