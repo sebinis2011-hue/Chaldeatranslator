@@ -15,19 +15,22 @@ data class FgoDialogueContext(
 object FgoDialogueContextBuilder {
     fun build(segments: List<String>): FgoDialogueContext {
         val normalized = segments.map { it.trim() }.filter { it.isNotEmpty() }
-        val joined = normalized.mapIndexed { index, text ->
-            "[${index + 1}] $text"
-        }.joinToString("\n")
+        val joined = buildString {
+            normalized.take(MAX_CONTEXT_SEGMENTS).forEachIndexed { index, text ->
+                if (length >= MAX_CONTEXT_CHARS) return@forEachIndexed
+                val remaining = MAX_CONTEXT_CHARS - length
+                append("[${index + 1}] ")
+                append(text.take(remaining.coerceAtLeast(0)))
+                appendLine()
+            }
+        }.trim()
         val canonical = normalized.joinToString("\u001f")
         val fingerprint = canonical.hashCode().toUInt().toString(16)
         val prompt = buildString {
             appendLine("CONTEXTO DE ESCENA FATE/GRAND ORDER")
-            appendLine("Los siguientes fragmentos proceden del mismo fotograma estable y están en orden de lectura.")
-            appendLine("Úsalos como contexto mutuo para resolver sujetos omitidos, pronombres, continuidad y tono.")
-            appendLine("No inventes información que no esté respaldada por los fragmentos.")
-            appendLine("Conserva nombres propios y términos Fate según el glosario.")
-            appendLine("No mezcles el contenido de los fragmentos ni cambies su orden.")
-            appendLine("Fragmentos visibles:")
+            appendLine("Contexto del mismo diálogo FGO, en orden de lectura. Úsalo para resolver sujetos omitidos, pronombres y tono.")
+            appendLine("No inventes datos. Conserva nombres Fate y el orden de los segmentos.")
+            appendLine("Fragmentos:")
             append(joined)
         }
         return FgoDialogueContext(
