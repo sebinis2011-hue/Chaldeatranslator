@@ -20,6 +20,11 @@ int32_t g_context_size = 2048;
 int32_t g_threads = 4;
 bool g_backend_initialized = false;
 
+// Tokens of the prompt whose key/value pairs are currently resident in the
+// context. Consecutive translations share a long instruction/glossary preamble,
+// so this lets us reuse that prefix instead of re-running its prefill.
+std::vector<llama_token> g_cached_prompt_tokens;
+
 void throw_java(JNIEnv * env, const char * message) {
     jclass cls = env->FindClass("java/lang/IllegalStateException");
     if (cls) env->ThrowNew(cls, message);
@@ -98,14 +103,17 @@ jstring new_java_string(JNIEnv * env, const std::string & utf8) {
     );
 }
 
-int decode_tokens(const std::vector<llama_token> & tokens) {
-    if (tokens.empty() || !g_context) return -1;
+// Decodes tokens[start..end) into the context. Tokens before `start` are assumed
+// to be already present in the key/value cache with their original positions.
+int decode_tokens(const std::vector<llama_token> & tokens, int32_t start) {
+    if (!g_context) return -1;
 
     // llama_decode cannot accept more than ctx_params.n_batch tokens per call.
     // Long translation prompts must be prefilled in bounded chunks.
-    constexpr int32_t kDecodeBatch = 256;
+    constexpr int32_t kDecodeBatch = 512;
     const int32_t total = static_cast<int32_t>(tokens.size());
-    for (int32_t offset = 0; offset < total; offset += kDecodeBatch) {
+    if (start >= total) return 0;
+    for (int32_t offset = start; offset < total; offset += kDecodeBatch) {
         const int32_t count = std::min(kDecodeBatch, total - offset);
         llama_batch batch = llama_batch_init(count, 0, 1);
         if (!batch.token || !batch.pos || !batch.n_seq_id || !batch.seq_id || !batch.logits) {
@@ -196,8 +204,10 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeLoadModel(
 
     llama_context_params ctx_params = llama_context_default_params();
     ctx_params.n_ctx = static_cast<uint32_t>(g_context_size);
-    ctx_params.n_batch = 256;
-    ctx_params.n_ubatch = 128;
+    // Larger physical batches shorten prompt prefill, which dominates latency
+    // on CPU-only devices.
+    ctx_params.n_batch = 512;
+    ctx_params.n_ubatch = 512;
     ctx_params.n_threads = g_threads;
     ctx_params.n_threads_batch = g_threads;
     g_context = llama_init_from_model(g_model, ctx_params);
@@ -208,6 +218,7 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeLoadModel(
         return nullptr;
     }
 
+    g_cached_prompt_tokens.clear();
     const std::string info = std::string("llama.cpp · CPU · ") + llama_print_system_info();
     LOGI("Loaded GGUF: %s", path.c_str());
     return new_java_string(env, info);
@@ -247,14 +258,31 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         return nullptr;
     }
     tokens.resize(static_cast<size_t>(token_count));
-    llama_memory_clear(llama_get_memory(g_context), true);
-    const int decode_result = decode_tokens(tokens);
+
+    // Reuse the key/value cache for the longest common prefix shared with the
+    // previous prompt. The instruction/glossary/context preamble repeats across
+    // consecutive translations, so only the changed suffix is decoded again.
+    llama_memory_t memory = llama_get_memory(g_context);
+    int32_t common = 0;
+    const int32_t cached = static_cast<int32_t>(g_cached_prompt_tokens.size());
+    while (common < cached && common < token_count &&
+           g_cached_prompt_tokens[static_cast<size_t>(common)] ==
+               tokens[static_cast<size_t>(common)]) {
+        ++common;
+    }
+    // Always re-decode at least the last token so sampling sees fresh logits.
+    if (common >= token_count) common = token_count - 1;
+    if (common < 0) common = 0;
+    llama_memory_seq_rm(memory, 0, common, -1);
+
+    const int decode_result = decode_tokens(tokens, common);
     if (decode_result != 0) {
         const std::string error = "llama.cpp falló al procesar el prompt (llama_decode=" +
                                   std::to_string(decode_result) + ").";
         throw_java(env, error.c_str());
         return nullptr;
     }
+    g_cached_prompt_tokens = tokens;
 
     // Keep generation inside the configured context window. The old code
     // bounded the prompt but could still request more output tokens than fit.
@@ -317,4 +345,5 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeUnloadMode
         llama_model_free(g_model);
         g_model = nullptr;
     }
+    g_cached_prompt_tokens.clear();
 }
