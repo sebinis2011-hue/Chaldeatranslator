@@ -147,7 +147,7 @@ private fun LocalOcrBenchmarkScreen() {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("Benchmark local de FGO", style = MaterialTheme.typography.headlineSmall)
-                Text("Primera fase: recopilar capturas y medir PaddleOCR en el dispositivo. Meiki MNN se añadirá como segundo motor separado cuando su runtime y modelos estén integrados.")
+                Text("Compara PaddleOCR y Meiki MNN experimental sobre las mismas capturas locales. Meiki usa CPU y solo reconoce líneas horizontales; todavía necesita validación en este dispositivo.")
                 Text(status, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { imagePicker.launch(arrayOf("image/png", "image/jpeg", "image/webp")) }, enabled = !busy) {
