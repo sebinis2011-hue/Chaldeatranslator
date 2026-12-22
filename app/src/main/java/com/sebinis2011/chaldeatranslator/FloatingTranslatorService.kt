@@ -27,6 +27,7 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import dev.chaldea.ocr.OcrEngine
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
@@ -36,7 +37,7 @@ import com.sebinis2011.chaldeatranslator.ocr.GameTextKind
 import com.sebinis2011.chaldeatranslator.ocr.GameTextLayout
 import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
 import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
-import dev.chaldea.ocr.paddle.PaddleOcrEngine
+import dev.chaldea.ocr.fusion.FusionOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
@@ -86,7 +87,7 @@ class FloatingTranslatorService : Service() {
     private val translationCache = object : LruCache<String, String>(128) {}
     private val captureEnabled = AtomicBoolean(false)
     private val frameChangeGate = FrameChangeGate()
-    @Volatile private var paddleEngine: PaddleOcrEngine? = null
+    @Volatile private var ocrEngine: OcrEngine? = null
     @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
 
     private lateinit var windowManager: WindowManager
@@ -346,7 +347,7 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun runOcr(frame: CaptureFrame) {
-        val engine = paddleEngine
+        val engine = ocrEngine
         if (engine == null) {
             frame.bitmap.recycle()
             ocrBusy.set(false)
@@ -822,8 +823,8 @@ class FloatingTranslatorService : Service() {
     private fun ensureModelReady() {
         scope.launch {
             try {
-                paddleEngine?.close()
-                paddleEngine = PaddleOcrModelManager.createEngine(this@FloatingTranslatorService)
+                ocrEngine?.close()
+                ocrEngine = createOcrEngine(selectedOcrEngine())
 
                 val engine = ChaldeaRuntime.engine
                 if (!engine.runtimeInfo().modelLoaded) {
@@ -835,13 +836,42 @@ class FloatingTranslatorService : Service() {
                 }
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
-                recordDiagnostic("OCR y motor local listos. Captura activa.")
+                recordDiagnostic("OCR (${ocrEngine?.engineId}) y motor local listos. Captura activa.")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
                 recordDiagnostic("Error al preparar modelos: $detail")
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = detail
             }
+        }
+    }
+
+    private fun selectedOcrEngine(): String =
+        getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
+            .getString(PREF_OCR_ENGINE, OCR_ENGINE_FUSION)
+            ?: OCR_ENGINE_FUSION
+
+    /**
+     * Builds the OCR engine from the persisted selection. The fused engine runs
+     * MeikiOCR first with PaddleOCR as a secondary opinion; if MeikiOCR cannot be
+     * prepared (for example, a failed model download), it degrades to PaddleOCR-only
+     * so translation keeps working.
+     */
+    private suspend fun createOcrEngine(selection: String): OcrEngine {
+        if (selection == OCR_ENGINE_PADDLE) return PaddleOcrModelManager.createEngine(this)
+        return try {
+            val meiki = MeikiOcrModelManager.createEngine(this)
+            try {
+                FusionOcrEngine(meiki, PaddleOcrModelManager.createEngine(this))
+            } catch (error: Throwable) {
+                meiki.close()
+                throw error
+            }
+        } catch (error: Exception) {
+            recordDiagnostic(
+                "MeikiOCR no disponible; usando PaddleOCR: ${error.message ?: error.javaClass.simpleName}"
+            )
+            PaddleOcrModelManager.createEngine(this)
         }
     }
 
@@ -895,8 +925,8 @@ class FloatingTranslatorService : Service() {
         frameChangeGate.reset()
         // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
-        val engineToClose = paddleEngine
-        paddleEngine = null
+        val engineToClose = ocrEngine
+        ocrEngine = null
         if (engineToClose != null) {
             worker.post { runCatching { engineToClose.close() } }
         }
@@ -943,5 +973,10 @@ class FloatingTranslatorService : Service() {
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
         const val DIAGNOSTICS_LAST_STATUS = "last_status"
         const val DIAGNOSTICS_UPDATED_AT = "updated_at"
+        // OCR engine selection (see SettingsScreen). Default is the fused engine.
+        const val OCR_ENGINE_PREFS = "chaldea_ocr"
+        const val PREF_OCR_ENGINE = "ocr_engine"
+        const val OCR_ENGINE_FUSION = "fusion"
+        const val OCR_ENGINE_PADDLE = "paddle"
     }
 }

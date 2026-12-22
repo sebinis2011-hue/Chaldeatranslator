@@ -108,6 +108,16 @@ private enum class RoiPreset(val label: String, val ratio: Float) {
     FULL("Pantalla completa", 0f)
 }
 
+/**
+ * Which OCR engine the floating service prepares. [FUSION] runs the project's
+ * own MeikiOCR-first pipeline and falls back to PaddleOCR; [PADDLE] keeps the
+ * previous PaddleOCR-only behaviour.
+ */
+private enum class OcrEngineOption(val label: String, val value: String) {
+    FUSION("Meiki + Paddle", FloatingTranslatorService.OCR_ENGINE_FUSION),
+    PADDLE("Solo PaddleOCR", FloatingTranslatorService.OCR_ENGINE_PADDLE)
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -677,6 +687,20 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             )
         )
     }
+    val ocrEnginePrefs = remember {
+        context.getSharedPreferences(
+            FloatingTranslatorService.OCR_ENGINE_PREFS,
+            android.content.Context.MODE_PRIVATE
+        )
+    }
+    var ocrEngine by remember {
+        mutableStateOf(
+            ocrEnginePrefs.getString(
+                FloatingTranslatorService.PREF_OCR_ENGINE,
+                FloatingTranslatorService.OCR_ENGINE_FUSION
+            ) ?: FloatingTranslatorService.OCR_ENGINE_FUSION
+        )
+    }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
@@ -728,6 +752,38 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
                 Text(
                     "Se aplica la próxima vez que actives el traductor flotante.",
+                    color = ChaldeaMuted,
+                    fontSize = 10.sp
+                )
+            }
+        }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("MOTOR OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Fusión propia (MeikiOCR + PaddleOCR) o solo PaddleOCR.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OcrEngineOption.entries.forEach { option ->
+                        FilterChip(
+                            selected = ocrEngine == option.value,
+                            onClick = {
+                                ocrEngine = option.value
+                                ocrEnginePrefs.edit()
+                                    .putString(FloatingTranslatorService.PREF_OCR_ENGINE, option.value)
+                                    .apply()
+                            },
+                            label = { Text(option.label) }
+                        )
+                    }
+                }
+                Text(
+                    "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante.",
                     color = ChaldeaMuted,
                     fontSize = 10.sp
                 )
