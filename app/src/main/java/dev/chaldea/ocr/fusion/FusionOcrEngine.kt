@@ -46,22 +46,10 @@ class FusionOcrEngine(
         if (closed) throw OcrException(OcrErrorCode.ENGINE_CLOSED, "OCR engine is closed.")
 
         val primaryResult = runCatching { primary.recognize(input, options, cancellationSignal) }
-        val primaryValue = primaryResult.getOrNull()
-        if (primaryValue != null && primaryValue.regions.any { it.text.isNotBlank() }) {
-            return primaryValue.fused()
+        val secondaryProvider: (() -> Result<OcrResult>)? = fallback?.let { engine ->
+            { runCatching { engine.recognize(input, options, cancellationSignal) } }
         }
-
-        val secondary = fallback ?: return primaryResult.getOrThrow().fused()
-
-        val secondaryResult = runCatching { secondary.recognize(input, options, cancellationSignal) }
-        val secondaryValue = secondaryResult.getOrNull()
-        if (secondaryValue != null && secondaryValue.regions.any { it.text.isNotBlank() }) {
-            return secondaryValue.fused()
-        }
-
-        primaryValue?.let { return it.fused() }
-        secondaryValue?.let { return it.fused() }
-        return primaryResult.getOrElse { secondaryResult.getOrThrow() }.fused()
+        return selectFusedResult(primaryResult, secondaryProvider).fused()
     }
 
     private fun OcrResult.fused(): OcrResult =
@@ -75,3 +63,30 @@ class FusionOcrEngine(
         runCatching { fallback?.close() }
     }
 }
+
+/**
+ * Fusion policy, extracted so it can be unit-tested without Android plumbing.
+ *
+ * The primary engine wins whenever it produced any non-blank text. Otherwise the
+ * secondary engine is consulted lazily (via [recognizeSecondary], only when needed)
+ * and used when it found text. If neither found text, whatever succeeded is kept; if
+ * both failed, the secondary failure is propagated.
+ */
+internal fun selectFusedResult(
+    primary: Result<OcrResult>,
+    recognizeSecondary: (() -> Result<OcrResult>)?,
+): OcrResult {
+    val primaryValue = primary.getOrNull()
+    if (primaryValue != null && primaryValue.hasRecognizedText()) return primaryValue
+    if (recognizeSecondary == null) return primary.getOrThrow()
+
+    val secondary = recognizeSecondary()
+    val secondaryValue = secondary.getOrNull()
+    if (secondaryValue != null && secondaryValue.hasRecognizedText()) return secondaryValue
+
+    primaryValue?.let { return it }
+    secondaryValue?.let { return it }
+    return primary.getOrElse { secondary.getOrThrow() }
+}
+
+private fun OcrResult.hasRecognizedText(): Boolean = regions.any { it.text.isNotBlank() }
