@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Chaldea Translator</string>
+    <string name="pick_button">Elegir captura</string>
+    <string name="translate_button">Traducir</string>
+    <string name="ocr_label">Texto reconocido</string>
+    <string name="translated_label">Traduccion</string>
+    <string name="preview_description">Vista previa de la captura</string>
+    <string name="status_reading">Leyendo la captura\u2026</string>
+    <string name="status_empty">No se reconocio texto en la imagen.</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="status_preparing">Preparando el traductor (descargando modelos)\u2026</string>
+</resources>

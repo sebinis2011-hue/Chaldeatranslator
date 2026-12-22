@@ -87,6 +87,28 @@ python -m core.ocr samples/dialogo.png --lang jpn --crop dialogue --scale 4
 
 Recortar la región correcta es lo que marca la diferencia: sin recorte se cuela el arte y la interfaz y la salida sale con ruido; con el preset adecuado el texto del juego se reconoce limpio.
 
+## App Android (APK)
+
+La carpeta [android/](android/) contiene una app Android nativa (Kotlin) que hace el OCR y la traducción **en el propio teléfono**:
+
+- OCR con ML Kit (modelo japonés incluido), sin subir las capturas a ningún sitio.
+- Traducción con la interfaz `TranslationEngine`; la implementación por defecto usa ML Kit en el dispositivo (japonés → inglés → español) y descarga los modelos la primera vez.
+- No necesita Termux ni PC: es un APK normal que se instala y se abre.
+
+### Compilarlo
+
+Requiere JDK 17 y el Android SDK. Desde `android/`:
+
+```bash
+./gradlew assembleDebug
+```
+
+El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+También se compila solo con GitHub Actions: cada push que toque `android/` genera el APK como artifact descargable (**Actions → Android APK**).
+
+Nota: esta primera versión pesa bastante porque incluye los modelos de ML Kit dentro del propio APK.
+
 ## Privacidad
 
 No subas `config/settings.json`, modelos GGUF, tokens, claves API, historiales privados ni archivos de usuario al repositorio.
