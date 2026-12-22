@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <android/log.h>
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <fstream>
 #include <mutex>
@@ -28,13 +29,21 @@ std::vector<llama_token> g_cached_prompt_tokens;
 // A model that ignores the end-of-generation token can keep writing the prompt
 // template back. These markers halt generation instead of burning the whole
 // token budget, which used to take minutes on-device.
+//
+// The list intentionally does NOT contain the OCR segment marker "[[OCR_":
+// consecutive dialogs render their own "[["-tagged lines, so stopping on that
+// marker truncated every line after the first one.
 constexpr const char * kStopMarkers[] = {
     "</source_text>",
     "<source_text>",
     "\nINSTRUCCIONES DE TRADUCCIÓN",
     "\nTEXTO ORIGINAL",
-    "\n[[OCR_",
 };
+
+// Hard wall-clock ceiling for one generation call. A translation is always a
+// short answer; if the model enters a repetition loop the call aborts here
+// instead of running for minutes. The partially generated answer is returned.
+constexpr int64_t kMaxGenerationMillis = 15000;
 
 void throw_java(JNIEnv * env, const char * message) {
     jclass cls = env->FindClass("java/lang/IllegalStateException");
@@ -317,7 +326,18 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
     const int32_t requested_limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);
     const int32_t limit = std::min(requested_limit, context_remaining);
     std::vector<char> piece(8192);
+    const auto generation_started_at = std::chrono::steady_clock::now();
     for (int32_t i = 0; i < limit; ++i) {
+        // Abort a runaway/repeating generation so a single call can never hold
+        // the translator for minutes.
+        const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - generation_started_at
+        ).count();
+        if (elapsed_ms >= kMaxGenerationMillis) {
+            LOGI("Generación cortada por límite de tiempo: %lld ms, %d tokens.",
+                 static_cast<long long>(elapsed_ms), i);
+            break;
+        }
         const llama_token token = llama_sampler_sample(sampler, g_context, -1);
         llama_sampler_accept(sampler, token);
         if (llama_vocab_is_eog(vocab, token)) break;

@@ -8,6 +8,10 @@ import com.sebinis2011.chaldeatranslator.inference.LlamaCppEngine
  */
 object ChaldeaRuntime {
     val engine: LlamaCppEngine by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        LlamaCppEngine()
+        // Prompt prefill and token generation are CPU-bound: use every core the
+        // device exposes (llama.cpp caps this at 8) instead of a fixed 4.
+        LlamaCppEngine(
+            threads = Runtime.getRuntime().availableProcessors().coerceIn(4, 8)
+        )
     }
 }

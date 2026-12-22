@@ -415,8 +415,10 @@ class FloatingTranslatorService : Service() {
                 discardedAsCovered++
                 null
             } else {
-                // Include the antialiased outline and a narrow context ring.
-                val padding = (minOf(bounds.width(), bounds.height()) / 8).coerceIn(3, 8)
+                // Include the antialiased outline and a context ring wide enough
+                // to erase furigana and thin strokes around every glyph, so the
+                // Spanish overlay fully replaces the Japanese/English text.
+                val padding = (minOf(bounds.width(), bounds.height()) / 7).coerceIn(5, 12)
                 bounds.inset(-padding, -padding)
                 bounds.intersect(Rect(0, 0, frame.screenWidth, frame.screenHeight))
                 val roiBounds = Rect(
@@ -575,64 +577,47 @@ class FloatingTranslatorService : Service() {
                             cachedTranslationPipeline = it
                         }
                     }
-                    blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
-                        val uncached = batch.filter { (_, block) ->
-                            translationCache.get(sourceMode.toString() + "|" + block.text) == null
-                        }
-                        val batchTranslations = if (uncached.size > 1) {
-                            val markedSource = uncached.joinToString("\n") { (index, block) ->
-                                "[[OCR_${index.toString().padStart(3, '0')}]] ${block.text}"
-                            }
-                            val context = "El texto contiene segmentos OCR. Cada línea comienza con una etiqueta ASCII [[OCR_NNN]]. " +
-                                "Conserva cada etiqueta exactamente, en el mismo orden, y traduce solo el texto que sigue. " +
-                                "Devuelve una línea marcada por segmento; no combines ni elimines segmentos."
-                            val batchBudget = TranslationCore.outputTokenBudget(markedSource)
-                            val batchStartedAt = SystemClock.elapsedRealtime()
-                            val translatedBatch = withContext(Dispatchers.IO) {
+                    // Translate one block at a time. Each native call is short,
+                    // every line is drawn the moment it is ready, and a single
+                    // failed block can no longer abort the rest of the dialogue
+                    // (which left the original Japanese/English on screen).
+                    blocks.withIndex().toList().forEach { (index, block) ->
+                        val cacheKey = sourceMode.toString() + "|" + block.text
+                        val cached = translationCache.get(cacheKey)
+                        val translated = cached ?: try {
+                            withContext(Dispatchers.IO) {
+                                val budget = TranslationCore.outputTokenBudget(block.text)
+                                val startedAt = SystemClock.elapsedRealtime()
                                 pipeline.translate(
                                     TranslationInput(
-                                        text = markedSource,
-                                        context = context,
+                                        text = block.text,
                                         eventProfile = FgoStoryProfile.PRISON_TOWER,
-                                        maxTokens = batchBudget
+                                        maxTokens = budget
                                     )
-                                ).translation
-                            }
-                            recordTranslationTiming("bloque de ${uncached.size} segmentos", batchStartedAt, batchBudget)
-                            parseMarkedTranslations(translatedBatch)
-                        } else {
-                            emptyMap()
+                                ).translation.also {
+                                    recordTranslationTiming("línea", startedAt, budget)
+                                }
+                            }.trim()
+                        } catch (error: Exception) {
+                            recordDiagnostic(
+                                "Traducción fallida de un segmento: " +
+                                    (error.message ?: error.javaClass.simpleName)
+                            )
+                            ""
                         }
-
-                        batch.forEach { (index, block) ->
-                            val cacheKey = sourceMode.toString() + "|" + block.text
-                            val cached = translationCache.get(cacheKey)
-                            val translated = cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
-                                ?: withContext(Dispatchers.IO) {
-                                    val budget = TranslationCore.outputTokenBudget(block.text)
-                                    val startedAt = SystemClock.elapsedRealtime()
-                                    pipeline.translate(
-                                        TranslationInput(
-                                            text = block.text,
-                                            eventProfile = FgoStoryProfile.PRISON_TOWER,
-                                            maxTokens = budget
-                                        )
-                                    ).translation.also {
-                                        recordTranslationTiming("línea", startedAt, budget)
-                                    }
-                                }
-                            if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
-                            if (translated.isNotBlank()) {
-                                block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
-                                }
+                        if (cached == null && translated.isNotBlank()) {
+                            translationCache.put(cacheKey, translated)
+                        }
+                        if (translated.isNotBlank()) {
+                            block.backgroundPatch?.let { patch ->
+                                showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
                             }
                         }
                     }
 
-                    // The newest stable frame always wins: a later batch overwrites
+                    // The newest stable frame always wins: a later pass overwrites
                     // these views, so it is safe to finish the whole dialogue here
-                    // instead of aborting mid-batch when the scene keeps animating.
+                    // instead of aborting halfway when the scene keeps animating.
                     lastTranslatedFingerprint = fingerprint
                     removeStaleTranslatedViews(blocks.indices.toSet())
                     releaseUnrenderedPatches(blocks)
@@ -647,36 +632,6 @@ class FloatingTranslatorService : Service() {
                 if (pendingTranslation != null) startPendingTranslation()
             }
         }
-    }
-
-    private fun parseMarkedTranslations(output: String): Map<Int, String> {
-        val marker = Regex("""^\s*\[\[OCR_(\d{3})]]\s*(.*)$""")
-        val parsed = linkedMapOf<Int, String>()
-        var currentId: Int? = null
-        val currentText = StringBuilder()
-
-        fun flush() {
-            val id = currentId ?: return
-            val value = currentText.toString().trim()
-            if (value.isNotBlank()) parsed[id] = value
-            currentId = null
-            currentText.setLength(0)
-        }
-
-        output.lineSequence().forEach { rawLine ->
-            val line = rawLine.trim().removePrefix("```").removeSuffix("```").trim()
-            val match = marker.matchEntire(line)
-            if (match != null) {
-                flush()
-                currentId = match.groupValues[1].toIntOrNull()
-                currentText.append(match.groupValues[2])
-            } else if (currentId != null && line.isNotBlank()) {
-                if (currentText.isNotEmpty()) currentText.append(' ')
-                currentText.append(line)
-            }
-        }
-        flush()
-        return parsed
     }
 
     private fun releaseUnrenderedPatches(blocks: List<DetectedTextBlock>) {
@@ -937,7 +892,6 @@ class FloatingTranslatorService : Service() {
         private const val SOURCE_JP = 2
         private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
-        private const val TRANSLATION_BATCH_SIZE = 6
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
