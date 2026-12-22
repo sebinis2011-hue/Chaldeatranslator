@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T21:44:05.918Z" hostname="all-in-one-17-vci-nhh7r" time="0.018">
+  <properties/>
+  <testcase name="everyProfileDeclaresAFileAndNote" classname="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" time="0.003"/>
+  <testcase name="defaultIsRecommendedProfile" classname="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" time="0.0"/>
+  <testcase name="knownIdIsResolvedExactly" classname="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" time="0.0"/>
+  <testcase name="profileIdsAndFileNamesAreUnique" classname="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" time="0.0"/>
+  <testcase name="onlyHealthyModelIsRecommended" classname="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" time="0.0"/>
+  <testcase name="exposesAtLeastOneProfile" classname="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" time="0.002"/>
+  <testcase name="unknownIdFallsBackToDefault" classname="com.sebinis2011.chaldeatranslator.translation.ModelCatalogTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
