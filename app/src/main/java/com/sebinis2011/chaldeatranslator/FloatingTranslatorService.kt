@@ -39,6 +39,7 @@ import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
 import dev.chaldea.ocr.paddle.PaddleOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
+import com.sebinis2011.chaldeatranslator.translation.ModelSelection
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import java.util.concurrent.atomic.AtomicBoolean
@@ -558,7 +559,7 @@ class FloatingTranslatorService : Service() {
                     }
 
                     val engine = ChaldeaRuntime.engine
-                    val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
+                    val model = resolveModelFile()
                     if (!engine.runtimeInfo().modelLoaded) {
                         check(model.isFile && model.length() > 0L) {
                             "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
@@ -818,7 +819,7 @@ class FloatingTranslatorService : Service() {
 
                 val engine = ChaldeaRuntime.engine
                 if (!engine.runtimeInfo().modelLoaded) {
-                    val model = java.io.File(filesDir, "models/index-translate-2b.gguf")
+                    val model = resolveModelFile()
                     check(model.isFile && model.length() > 0L) {
                         "Importa primero el GGUF en ChaldeaTranslator."
                     }
@@ -834,6 +835,16 @@ class FloatingTranslatorService : Service() {
                 controlBubble?.contentDescription = detail
             }
         }
+    }
+
+    /** Resolves the active model file from the persisted catalog selection. */
+    private fun resolveModelFile(): java.io.File {
+        val prefs = getSharedPreferences(ModelSelection.PREFS, MODE_PRIVATE)
+        return ModelSelection.resolveModelFile(
+            modelsDir = java.io.File(filesDir, "models"),
+            selectedId = prefs.getString(ModelSelection.KEY_MODEL_ID, null),
+            savedPath = prefs.getString(ModelSelection.KEY_MODEL_PATH, null),
+        )
     }
 
     private fun recordDiagnostic(message: String) {
