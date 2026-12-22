@@ -76,6 +76,36 @@ object DialogueBlockAssembler {
         it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff'
     }
 
+    /**
+     * Concatenates OCR fragments that belong to the same line or column.
+     *
+     * Japanese does not separate words with spaces, so adjacent kana/kanji
+     * fragments are glued together. Latin fragments, however, are split at
+     * spaces by the recognizer: gluing them without a separator corrupts the
+     * source ("Use your" + "Command Spell." must keep the space) and hurts the
+     * English-to-Spanish translation. A space is therefore inserted only
+     * between two fragments when both sides are Latin word characters.
+     */
+    private fun joinFragments(regions: List<TextRegion>): String {
+        val builder = StringBuilder()
+        regions.forEachIndexed { index, region ->
+            val text = region.text.trim()
+            if (text.isEmpty()) return@forEachIndexed
+            if (index > 0 && needsSpaceBetween(regions[index - 1].text, text)) builder.append(' ')
+            builder.append(text)
+        }
+        return builder.toString()
+    }
+
+    private fun needsSpaceBetween(previous: String, next: String): Boolean {
+        val left = previous.trimEnd().lastOrNull() ?: return false
+        val right = next.trimStart().firstOrNull() ?: return false
+        // Japanese (and any CJK) text is written without inter-word spaces.
+        if (containsJapanese(previous) || containsJapanese(next)) return false
+        val leftIsWordish = left.isLetterOrDigit() || left in ",.;:!?%"
+        return leftIsWordish && right.isLetterOrDigit()
+    }
+
     private fun assembleVertical(regions: List<TextRegion>): List<Block> {
         val columns = mutableListOf<Column>()
         // Japanese vertical writing advances from the rightmost column to the left.
@@ -109,7 +139,7 @@ object DialogueBlockAssembler {
                 column.regions.sortedWith(compareBy<TextRegion>({ it.bounds.top }, { it.bounds.left }))
             }
             val text = ordered.joinToString("") { column ->
-                column.regions.sortedBy { it.bounds.top }.joinToString("") { it.text.trim() }
+                joinFragments(column.regions.sortedBy { it.bounds.top })
             }.trim()
             val confidence = fragments.mapNotNull { it.confidence }
             Block(
@@ -154,7 +184,7 @@ object DialogueBlockAssembler {
         return paragraphs.map { paragraph ->
             val fragments = paragraph.flatMap { it.regions }
             val text = paragraph.joinToString("\n") { line ->
-                line.regions.sortedBy { it.bounds.left }.joinToString("") { it.text.trim() }
+                joinFragments(line.regions.sortedBy { it.bounds.left })
             }.trim()
             val confidenceValues = fragments.mapNotNull { it.confidence }
             Block(
