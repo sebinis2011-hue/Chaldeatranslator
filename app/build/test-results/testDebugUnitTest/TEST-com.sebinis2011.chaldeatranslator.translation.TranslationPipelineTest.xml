@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sebinis2011.chaldeatranslator.translation.TranslationPipelineTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-22T20:58:19.811Z" hostname="all-in-one-17-vci-nhh7r" time="0.096">
+  <properties/>
+  <testcase name="reviewerFailureDoesNotDiscardSuccessfulTranslation" classname="com.sebinis2011.chaldeatranslator.translation.TranslationPipelineTest" time="0.071"/>
+  <testcase name="runsAdvisoryReviewSequentiallyOnTheSameEngine" classname="com.sebinis2011.chaldeatranslator.translation.TranslationPipelineTest" time="0.006"/>
+  <testcase name="prisonTowerProfileAddsDantesChronologyAndGlossaryContext" classname="com.sebinis2011.chaldeatranslator.translation.TranslationPipelineTest" time="0.015"/>
+  <testcase name="translatesWithoutCallingOptionalReviewerByDefault" classname="com.sebinis2011.chaldeatranslator.translation.TranslationPipelineTest" time="0.003"/>
+  <testcase name="rejectsBlankInputBeforeInference" classname="com.sebinis2011.chaldeatranslator.translation.TranslationPipelineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

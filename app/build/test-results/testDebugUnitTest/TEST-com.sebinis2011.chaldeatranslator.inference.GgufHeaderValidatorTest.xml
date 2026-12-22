@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sebinis2011.chaldeatranslator.inference.GgufHeaderValidatorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-22T20:58:19.289Z" hostname="all-in-one-17-vci-nhh7r" time="0.022">
+  <properties/>
+  <testcase name="rejectsUnsupportedContainerVersion" classname="com.sebinis2011.chaldeatranslator.inference.GgufHeaderValidatorTest" time="0.011"/>
+  <testcase name="rejectsNonGgufFile" classname="com.sebinis2011.chaldeatranslator.inference.GgufHeaderValidatorTest" time="0.008"/>
+  <testcase name="acceptsKnownGgufHeader" classname="com.sebinis2011.chaldeatranslator.inference.GgufHeaderValidatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
