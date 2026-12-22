@@ -32,6 +32,61 @@ GitHub Actions también ejecuta las pruebas automáticamente. Consulta la pesta�
 
 El script `chaldea-translator.sh` está orientado al entorno Termux y espera una instalación local de `llama.cpp` y el modelo GGUF Index-Translate-2B. El entorno cloud de desarrollo no incluye ni ejecuta ese modelo automáticamente.
 
+```bash
+./chaldea-translator.sh serve    # carga el modelo una sola vez (llama-server)
+./chaldea-translator.sh          # lee texto por stdin y traduce
+./chaldea-translator.sh stop     # detiene el servidor
+```
+
+El modo `serve` evita recargar el modelo en cada ejecución, que es la causa principal de la lentitud. Si el servidor no está activo, la traducción recurre al modo de una sola ejecución (`llama-cli`). Los hilos se ajustan automáticamente al número de núcleos (`CHALDEA_THREADS` para fijarlos).
+
+## OCR
+
+El módulo [core/ocr.py](core/ocr.py) extrae texto de capturas (por ejemplo, cajas de diálogo de Fate/Grand Order) y lo conecta con el pipeline de traducción:
+
+```python
+from core.ocr import build_translation_prompt_from_image
+
+texto, prompt = build_translation_prompt_from_image("captura.png")
+```
+
+Requiere dependencias opcionales: `Pillow` y `pytesseract`, más el motor `tesseract` con los idiomas necesarios (el japonés es `jpn`). Si alguna falta, el resto del proyecto (prompts y validación) sigue funcionando.
+
+### Probar con capturas locales
+
+Guarda tus capturas en `samples/` (esa carpeta está en `.gitignore`, así que no se suben al repositorio) y pruébalas desde la terminal:
+
+```bash
+python -m core.ocr samples/dialogo.png --lang jpn
+python -m core.ocr samples/dialogo.png --glossary glossary/fate.json --prompt
+```
+
+Sin `--prompt` solo imprime el texto reconocido. Con `--lang jpn` fuerzas el idioma del motor.
+
+### Recortar la zona de texto
+
+Con capturas **completas** (personaje + interfaz), usa `--crop` para que el OCR lea solo la zona del texto y no el arte del personaje. Hay presets por tipo de pantalla:
+
+```bash
+python -m core.ocr samples/dialogo.png --lang jpn --crop dialogue   # caja de dialogo (franja inferior)
+python -m core.ocr samples/perfil.png  --lang jpn --crop profile    # ficha/perfil del servant (panel derecho)
+python -m core.ocr samples/skills.png  --lang jpn --crop skills     # habilidades del servant (panel derecho)
+```
+
+`--crop` sin valor usa el preset `dialogue` (la caja inferior). El alias `bottom` equivale a `dialogue`. También acepta una tupla de proporciones `izq,arriba,der,abajo`:
+
+```bash
+python -m core.ocr samples/dialogo.png --crop 0,0.68,1,1
+```
+
+En capturas de baja resolución (como las del móvil) sube el reescalado con `--scale`:
+
+```bash
+python -m core.ocr samples/dialogo.png --lang jpn --crop dialogue --scale 4
+```
+
+Recortar la región correcta es lo que marca la diferencia: sin recorte se cuela el arte y la interfaz y la salida sale con ruido; con el preset adecuado el texto del juego se reconoce limpio.
+
 ## Privacidad
 
 No subas `config/settings.json`, modelos GGUF, tokens, claves API, historiales privados ni archivos de usuario al repositorio.

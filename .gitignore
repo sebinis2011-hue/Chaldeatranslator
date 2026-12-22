@@ -20,6 +20,7 @@ models/
 database/
 history/
 logs/
+samples/
 
 # Copias de seguridad
 backups/
