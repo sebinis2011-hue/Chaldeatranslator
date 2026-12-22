@@ -110,6 +110,10 @@ class FloatingTranslatorService : Service() {
     private var candidateCount = 0
     private var candidateBlocks: List<DetectedTextBlock> = emptyList()
     @Volatile private var lastTranslatedFingerprint = ""
+    // Set when a fresh OCR reading is waiting for its stability confirmation.
+    // Read on the capture (worker) thread and written on the main thread.
+    @Volatile private var stabilityConfirmationNeeded = false
+    private var lastStabilityConfirmAt = 0L
     @Volatile private var pendingTranslation: List<DetectedTextBlock>? = null
     @Volatile private var sourceMode = SOURCE_AUTO
     // Fraction of the screen height skipped before the OCR crop. Loaded from
@@ -226,7 +230,8 @@ class FloatingTranslatorService : Service() {
             val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
             val roiHeight = (image.height - roiTop).coerceAtLeast(1)
             val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
-            if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
+            val changed = frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)
+            if (!changed && !claimStabilityConfirmation()) {
                 ocrBusy.set(false)
                 claimedOcrSlot = false
                 return
@@ -339,6 +344,7 @@ class FloatingTranslatorService : Service() {
                     frameChangeGate.reset()
                     candidateFingerprint = ""
                     candidateCount = 0
+                    stabilityConfirmationNeeded = false
                 } catch (_: Exception) {
                     stopSelf()
                 }
@@ -509,6 +515,7 @@ class FloatingTranslatorService : Service() {
             candidateFingerprint = ""
             candidateCount = 0
             candidateBlocks = emptyList()
+            stabilityConfirmationNeeded = false
             return
         }
         val fingerprint = blocks.joinToString("\n") {
@@ -524,6 +531,7 @@ class FloatingTranslatorService : Service() {
         }
 
         if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
+            stabilityConfirmationNeeded = false
             // Keep the previous overlay until replacement translations arrive.
             // This avoids blanking the whole dialogue on every small scene update.
             pendingTranslation?.forEach { block ->
@@ -542,7 +550,31 @@ class FloatingTranslatorService : Service() {
                 )
             }
             startPendingTranslation()
+        } else if (blocks.isNotEmpty() && fingerprint != lastTranslatedFingerprint) {
+            // One reading is not enough yet: ask the capture loop for a second,
+            // identical pass even though the screen may be static.
+            stabilityConfirmationNeeded = true
         }
+    }
+
+    /**
+     * A single OCR reading is never translated on its own: two identical
+     * readings confirm the line is not mid-animation. The frame gate, however,
+     * skips OCR entirely while the screen is unchanged, so a *static* FGO
+     * dialogue would only ever be read once and stay untranslated (the
+     * diagnostics stall at "OCR: N regiones · M bloques").
+     *
+     * When a fresh reading is waiting, allow exactly one extra OCR pass of the
+     * same frame to reach the second reading. It is throttled so a static screen
+     * is confirmed at most every [STABILITY_CONFIRM_INTERVAL_MS].
+     */
+    private fun claimStabilityConfirmation(): Boolean {
+        if (!stabilityConfirmationNeeded) return false
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastStabilityConfirmAt < STABILITY_CONFIRM_INTERVAL_MS) return false
+        lastStabilityConfirmAt = now
+        stabilityConfirmationNeeded = false
+        return true
     }
 
     private fun startPendingTranslation() {
@@ -962,6 +994,10 @@ class FloatingTranslatorService : Service() {
         private const val SAMPLE_COLUMNS = 32
         private const val SAMPLE_ROWS = 24
         private const val STABLE_FRAMES = 2
+        // Minimum gap between two stability-confirmation OCR passes on a static
+        // screen, so a still dialogue is confirmed promptly without re-scanning
+        // the frame on every captured image.
+        private const val STABILITY_CONFIRM_INTERVAL_MS = 250L
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
