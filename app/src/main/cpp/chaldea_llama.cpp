@@ -25,6 +25,17 @@ bool g_backend_initialized = false;
 // so this lets us reuse that prefix instead of re-running its prefill.
 std::vector<llama_token> g_cached_prompt_tokens;
 
+// A model that ignores the end-of-generation token can keep writing the prompt
+// template back. These markers halt generation instead of burning the whole
+// token budget, which used to take minutes on-device.
+constexpr const char * kStopMarkers[] = {
+    "</source_text>",
+    "<source_text>",
+    "\nINSTRUCCIONES DE TRADUCCIÓN",
+    "\nTEXTO ORIGINAL",
+    "\n[[OCR_",
+};
+
 void throw_java(JNIEnv * env, const char * message) {
     jclass cls = env->FindClass("java/lang/IllegalStateException");
     if (cls) env->ThrowNew(cls, message);
@@ -319,6 +330,18 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
                                      static_cast<int32_t>(piece.size()), 0, true);
         }
         if (n > 0) output.append(piece.data(), static_cast<size_t>(n));
+
+        // Halt as soon as the model starts echoing the prompt template back.
+        bool hit_stop = false;
+        for (const char * marker : kStopMarkers) {
+            const size_t at = output.find(marker);
+            if (at != std::string::npos) {
+                output.resize(at);
+                hit_stop = true;
+                break;
+            }
+        }
+        if (hit_stop) break;
 
         llama_token next = token;
         llama_batch batch = llama_batch_get_one(&next, 1);

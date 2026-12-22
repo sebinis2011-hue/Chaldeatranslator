@@ -74,6 +74,16 @@ object TranslationCore {
             if (glossary.rules.preserve_fixed_terms && glossary.rules.do_not_replace_with_synonyms) {
                 add("No sustituyas los términos establecidos por sinónimos.")
             }
+            // Stable, long blocks go first and the volatile per-line glossary
+            // terms go last. Consecutive prompts then share a longer prefix, so
+            // the native KV-cache reuse skips the prefill of the instructions
+            // and the story context instead of only the base rules.
+            context?.takeIf { it.isNotBlank() }?.let {
+                add("Contexto narrativo de referencia: $it")
+            }
+            character?.takeIf { it.isNotBlank() }?.let {
+                add("Personaje o voz principal: $it. Respeta su caracterización sin inventar rasgos.")
+            }
             glossary.terms.filter { term ->
                 term.source.any { containsTerm(text, it) } ||
                     (context?.contains("CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER") == true &&
@@ -88,12 +98,6 @@ object TranslationCore {
                     }
                 }
                 term.notes?.let { add("Nota terminológica: $it") }
-            }
-            character?.takeIf { it.isNotBlank() }?.let {
-                add("Personaje o voz principal: $it. Respeta su caracterización sin inventar rasgos.")
-            }
-            context?.takeIf { it.isNotBlank() }?.let {
-                add("Contexto narrativo de referencia: $it")
             }
         }
         return buildString {
@@ -133,6 +137,19 @@ object TranslationCore {
             if (!seen.add(key)) warnings += "Posible línea repetida: ${line.trim()}"
         }
         return ValidationResult(errors.isEmpty(), errors, warnings)
+    }
+
+    /**
+     * Upper bound for the tokens a single source segment may generate.
+     *
+     * A translation is never drastically longer than its source, so a bound
+     * proportional to the input keeps a model that ignores the end-of-generation
+     * token from writing until the fixed token limit (minutes on-device), while
+     * still leaving a wide margin so real output is never truncated.
+     */
+    fun outputTokenBudget(source: String): Int {
+        val characters = source.count { !it.isWhitespace() }
+        return (characters / 2 + 48).coerceIn(64, 640)
     }
 
     private fun containsTerm(text: String, term: String): Boolean {
