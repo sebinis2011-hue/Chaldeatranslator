@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-22T21:44:05.966Z" hostname="all-in-one-17-vci-nhh7r" time="0.015">
+<testsuite name="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:30:23.667Z" hostname="all-in-one-17-vci-nhh7r" time="0.008">
   <properties/>
   <testcase name="promptIncludesOnlyRelevantGlossaryTerms" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.001"/>
-  <testcase name="outputBudgetNeverDropsBelowTheFloor" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.0"/>
-  <testcase name="validatorAcceptsProtectedTerms" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.002"/>
-  <testcase name="rejectsBlankSource" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.001"/>
+  <testcase name="outputBudgetNeverDropsBelowTheFloor" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.001"/>
+  <testcase name="validatorAcceptsProtectedTerms" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.001"/>
+  <testcase name="rejectsBlankSource" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.0"/>
   <testcase name="promptsForDifferentDialoguesShareTheStablePreamble" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.001"/>
-  <testcase name="validatorDetectsMissingFixedTerm" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.0"/>
-  <testcase name="outputBudgetGrowsWithSourceButStaysBounded" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.002"/>
-  <testcase name="stableStoryContextPrecedesVolatileGlossaryTerms" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.002"/>
+  <testcase name="validatorDetectsMissingFixedTerm" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.003"/>
+  <testcase name="outputBudgetGrowsWithSourceButStaysBounded" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.001"/>
+  <testcase name="stableStoryContextPrecedesVolatileGlossaryTerms" classname="com.sebinis2011.chaldeatranslator.translation.TranslationCoreTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

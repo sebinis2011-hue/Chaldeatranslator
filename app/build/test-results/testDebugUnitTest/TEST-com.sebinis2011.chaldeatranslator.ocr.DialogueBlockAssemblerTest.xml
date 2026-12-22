@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-22T21:44:05.479Z" hostname="all-in-one-17-vci-nhh7r" time="0.052">
+<testsuite name="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:30:23.247Z" hostname="all-in-one-17-vci-nhh7r" time="0.029">
   <properties/>
-  <testcase name="joinsFragmentsAndAdjacentDialogueLines" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.041"/>
+  <testcase name="joinsFragmentsAndAdjacentDialogueLines" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.022"/>
   <testcase name="leavesDistantTextAsSeparateBlocks" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.0"/>
-  <testcase name="keepsSeparateVerticalBlocksInRightToLeftOrder" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.006"/>
-  <testcase name="readsVerticalJapaneseColumnsTopToBottomAndRightToLeft" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.0"/>
+  <testcase name="keepsSeparateVerticalBlocksInRightToLeftOrder" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.003"/>
+  <testcase name="readsVerticalJapaneseColumnsTopToBottomAndRightToLeft" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.001"/>
   <testcase name="ignoresBlankRegions" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.001"/>
   <testcase name="ordersFragmentsWithinVerticalColumnsFromTopToBottom" classname="com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssemblerTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

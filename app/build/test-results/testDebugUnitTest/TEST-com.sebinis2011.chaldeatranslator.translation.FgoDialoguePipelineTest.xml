@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-22T21:44:05.583Z" hostname="all-in-one-17-vci-nhh7r" time="0.328">
+<testsuite name="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:30:23.308Z" hostname="all-in-one-17-vci-nhh7r" time="0.307">
   <properties/>
-  <testcase name="rebuildsAnEnglishDialogueLineFromFragments" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.084"/>
-  <testcase name="rebuildsTheWholeJapaneseDialogueBoxFromFragments" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.019"/>
-  <testcase name="japaneseLineForcesTheCanonGlossaryTermsInThePrompt" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.082"/>
-  <testcase name="bundledGlossaryIsTheShippingFateGlossary" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.005"/>
-  <testcase name="promptTargetsLatinAmericanSpanishForAnAssembledJapaneseBlock" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.02"/>
-  <testcase name="englishLineForcesTheSameCanonGlossaryTermsInThePrompt" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.05"/>
-  <testcase name="japaneseAndEnglishLinesAgreeOnTheMandatoryTerminology" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.02"/>
-  <testcase name="validatorRejectsSpanishThatDropsTheGlossaryAndAcceptsTheTranslation" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.019"/>
+  <testcase name="rebuildsAnEnglishDialogueLineFromFragments" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.059"/>
+  <testcase name="rebuildsTheWholeJapaneseDialogueBoxFromFragments" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.012"/>
+  <testcase name="japaneseLineForcesTheCanonGlossaryTermsInThePrompt" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.105"/>
+  <testcase name="bundledGlossaryIsTheShippingFateGlossary" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.015"/>
+  <testcase name="promptTargetsLatinAmericanSpanishForAnAssembledJapaneseBlock" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.027"/>
+  <testcase name="englishLineForcesTheSameCanonGlossaryTermsInThePrompt" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.034"/>
+  <testcase name="japaneseAndEnglishLinesAgreeOnTheMandatoryTerminology" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.024"/>
+  <testcase name="validatorRejectsSpanishThatDropsTheGlossaryAndAcceptsTheTranslation" classname="com.sebinis2011.chaldeatranslator.translation.FgoDialoguePipelineTest" time="0.021"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
