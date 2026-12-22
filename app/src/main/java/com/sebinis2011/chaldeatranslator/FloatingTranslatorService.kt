@@ -40,6 +40,7 @@ import dev.chaldea.ocr.paddle.PaddleOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
+import com.sebinis2011.chaldeatranslator.translation.TranslationCore
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import java.util.concurrent.atomic.AtomicBoolean
@@ -585,16 +586,19 @@ class FloatingTranslatorService : Service() {
                             val context = "El texto contiene segmentos OCR. Cada línea comienza con una etiqueta ASCII [[OCR_NNN]]. " +
                                 "Conserva cada etiqueta exactamente, en el mismo orden, y traduce solo el texto que sigue. " +
                                 "Devuelve una línea marcada por segmento; no combines ni elimines segmentos."
+                            val batchBudget = TranslationCore.outputTokenBudget(markedSource)
+                            val batchStartedAt = SystemClock.elapsedRealtime()
                             val translatedBatch = withContext(Dispatchers.IO) {
                                 pipeline.translate(
                                     TranslationInput(
                                         text = markedSource,
                                         context = context,
                                         eventProfile = FgoStoryProfile.PRISON_TOWER,
-                                        maxTokens = minOf(1024, uncached.size * 160)
+                                        maxTokens = batchBudget
                                     )
                                 ).translation
                             }
+                            recordTranslationTiming("bloque de ${uncached.size} segmentos", batchStartedAt, batchBudget)
                             parseMarkedTranslations(translatedBatch)
                         } else {
                             emptyMap()
@@ -605,13 +609,17 @@ class FloatingTranslatorService : Service() {
                             val cached = translationCache.get(cacheKey)
                             val translated = cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
                                 ?: withContext(Dispatchers.IO) {
+                                    val budget = TranslationCore.outputTokenBudget(block.text)
+                                    val startedAt = SystemClock.elapsedRealtime()
                                     pipeline.translate(
                                         TranslationInput(
                                             text = block.text,
                                             eventProfile = FgoStoryProfile.PRISON_TOWER,
-                                            maxTokens = 256
+                                            maxTokens = budget
                                         )
-                                    ).translation
+                                    ).translation.also {
+                                        recordTranslationTiming("línea", startedAt, budget)
+                                    }
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (translated.isNotBlank()) {
@@ -852,6 +860,11 @@ class FloatingTranslatorService : Service() {
             .putString(DIAGNOSTICS_LAST_STATUS, message)
             .putLong(DIAGNOSTICS_UPDATED_AT, System.currentTimeMillis())
             .apply()
+    }
+
+    private fun recordTranslationTiming(label: String, startedAt: Long, tokenBudget: Int) {
+        val elapsed = SystemClock.elapsedRealtime() - startedAt
+        recordDiagnostic("Traducción $label: ${elapsed} ms (presupuesto ${tokenBudget} tokens).")
     }
 
     private fun dp(value: Int): Int =

@@ -54,4 +54,42 @@ class TranslationCoreTest {
         assertTrue(sourceHeader > 0)
         assertTrue("El preámbulo estable debe cubrir las instrucciones", shared.length >= sourceHeader)
     }
+
+    @Test fun stableStoryContextPrecedesVolatileGlossaryTerms() {
+        // Ordering matters for KV reuse: the story context and speaker are stable
+        // across a whole scene, so they must come before the per-line glossary
+        // terms, otherwise every line invalidates the cached prefix.
+        val prisonTowerGlossary = GlossaryDocument(
+            terms = listOf(
+                GlossaryTerm("edmond_dantes", listOf("Edmond Dantès"), "Edmond Dantès", "fixed")
+            )
+        )
+        val prompt = TranslationCore.buildPrompt(
+            "令呪を使い、宝具を解放する。",
+            prisonTowerGlossary,
+            context = "CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER",
+            character = "Edmond Dantès"
+        )
+        val contextAt = prompt.indexOf("Contexto narrativo de referencia")
+        val glossaryAt = prompt.indexOf("Terminología obligatoria")
+        assertTrue(contextAt > 0)
+        assertTrue(glossaryAt > 0)
+        assertTrue("El contexto estable debe preceder al glosario variable", contextAt < glossaryAt)
+    }
+
+    @Test fun outputBudgetGrowsWithSourceButStaysBounded() {
+        // A short line that used to run for minutes now gets a small, bounded
+        // budget; a long paragraph gets proportionally more room, but never an
+        // unbounded one.
+        val short = TranslationCore.outputTokenBudget("¿Has envidiado a alguien alguna vez?")
+        assertTrue(short in 64..640)
+        val long = TranslationCore.outputTokenBudget("a".repeat(2000))
+        assertTrue(long >= short)
+        assertEquals(640, long)
+    }
+
+    @Test fun outputBudgetNeverDropsBelowTheFloor() {
+        assertEquals(64, TranslationCore.outputTokenBudget(""))
+        assertEquals(64, TranslationCore.outputTokenBudget("はい"))
+    }
 }
