@@ -214,7 +214,7 @@ object BatchBenchmark {
             BitmapFactory.decodeStream(it, null, options)
         }
     }
-
-    private fun formatMillis(millis: Long): String =
-        if (millis >= 60_000L) "${millis / 60_000L} min ${(millis % 60_000L) / 1000}s" else "${millis} ms"
 }
+
+private fun formatMillis(millis: Long): String =
+    if (millis >= 60_000L) "${millis / 60_000L} min ${(millis % 60_000L) / 1000}s" else "${millis} ms"
