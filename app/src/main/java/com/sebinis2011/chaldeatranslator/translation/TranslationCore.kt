@@ -36,7 +36,12 @@ data class GlossaryTerm(
     val source: List<String>,
     val target: String,
     val mode: String,
-    val notes: String? = null
+    val notes: String? = null,
+    // Campos opcionales que comparte el glosario canónico (fate.json). Se
+    // conservan para poder exportar/importar términos sin perder información.
+    val category: String? = null,
+    val confidence: String? = null,
+    val scope: String? = null
 )
 
 data class ValidationResult(
@@ -150,6 +155,101 @@ object TranslationCore {
     fun outputTokenBudget(source: String): Int {
         val characters = source.count { !it.isWhitespace() }
         return (characters / 2 + 48).coerceIn(64, 640)
+    }
+
+    private val ocrCorrectionRules = listOf(
+        "Recibes texto extraído por OCR de Fate/Grand Order; puede tener errores de lectura.",
+        "Corrige solo errores evidentes de OCR: letras o kanjis mal reconocidos, espacios perdidos o signos cambiados.",
+        "No traduzcas el texto. Conserva el idioma original de cada línea.",
+        "No inventes, no resumas, no amplíes ni completes información que no esté presente.",
+        "Conserva nombres propios y terminología de Fate exactamente como aparezcan.",
+        "Conserva los saltos de línea y la estructura del texto.",
+        "Si el texto ya es correcto, devuélvelo sin cambios.",
+        "Si dudas de una corrección, conserva el texto original tal cual.",
+        "Devuelve solamente el texto corregido, sin comentarios ni explicaciones."
+    )
+
+    /**
+     * Prompt del corrector OCR, previo a la traducción. Espeja la versión de la
+     * API (core/prompts.py) para que ambos motores limpien los mismos artefactos.
+     */
+    fun buildOcrCorrectionPrompt(text: String, glossary: GlossaryDocument): String {
+        require(text.isNotBlank()) { "El texto que se va a corregir está vacío." }
+        val instructions = ocrCorrectionRules.toMutableList()
+        val protected = glossary.terms
+            .filter { (it.mode == "fixed" || it.mode == "preserve") && it.target.isNotBlank() }
+            .filter { term -> term.source.any { containsTerm(text, it) } }
+            .map { it.target }
+            .distinct()
+            .sorted()
+        if (protected.isNotEmpty()) {
+            instructions += "Terminología que debes escribir exactamente así: ${protected.joinToString(", ")}."
+        }
+        return buildString {
+            appendLine("INSTRUCCIONES DE CORRECCIÓN OCR")
+            instructions.forEach { appendLine("- $it") }
+            appendLine()
+            appendLine("TEXTO OCR")
+            appendLine(text)
+            appendLine()
+            append("TEXTO CORREGIDO:")
+        }
+    }
+
+    private fun countScripts(text: String): Pair<Int, Int> {
+        var latin = 0
+        var cjk = 0
+        for (char in text) {
+            val code = char.code
+            val isCjk = code in 0x3040..0x30FF || code in 0x3400..0x4DBF ||
+                code in 0x4E00..0x9FFF || code in 0xF900..0xFAFF
+            if (isCjk) cjk++ else if (char.isLetter() && code < 0x2E80) latin++
+        }
+        return latin to cjk
+    }
+
+    /**
+     * Valida la salida del corrector frente al texto OCR original. Detecta las
+     * alucinaciones típicas: borrar un sistema de escritura completo o cambiar
+     * la longitud de forma desproporcionada. Espeja core/validator.py.
+     */
+    fun validateCorrection(original: String, corrected: String): ValidationResult {
+        val errors = mutableListOf<String>()
+        val warnings = mutableListOf<String>()
+        if (original.isBlank()) errors += "El texto OCR original está vacío o no es válido."
+        if (corrected.isBlank()) errors += "El texto corregido está vacío o no es válido."
+        if (errors.isNotEmpty()) return ValidationResult(false, errors, warnings)
+
+        val strippedOriginal = original.trim()
+        val strippedCorrected = corrected.trim()
+        val ratio = strippedCorrected.length.toDouble() / strippedOriginal.length.toDouble()
+        if (ratio < 0.5 || ratio > 2.0) {
+            warnings += "La corrección cambia mucho la longitud del texto; posible alucinación."
+        }
+        val (originalLatin, originalCjk) = countScripts(original)
+        val (correctedLatin, correctedCjk) = countScripts(corrected)
+        if (originalCjk > 0 && correctedCjk == 0) {
+            errors += "La corrección eliminó los caracteres CJK del original."
+        }
+        if (originalLatin > 0 && correctedLatin == 0) {
+            errors += "La corrección eliminó los caracteres latinos del original."
+        }
+        val originalLines = original.lines().count { it.isNotBlank() }
+        val correctedLines = corrected.lines().count { it.isNotBlank() }
+        if (correctedLines < originalLines) {
+            warnings += "La corrección eliminó líneas no vacías del original."
+        }
+        return ValidationResult(errors.isEmpty(), errors, warnings)
+    }
+
+    /**
+     * Barrera de seguridad: devuelve la corrección solo si es válida y sin
+     * advertencias; en cualquier otro caso conserva el texto OCR original, de
+     * modo que el corrector nunca introduzca texto inventado en el pipeline.
+     */
+    fun sanitizeCorrection(original: String, corrected: String): String {
+        val report = validateCorrection(original, corrected)
+        return if (report.valid && report.warnings.isEmpty()) corrected else original
     }
 
     private fun containsTerm(text: String, term: String): Boolean {

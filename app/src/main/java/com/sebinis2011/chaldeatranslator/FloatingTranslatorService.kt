@@ -38,7 +38,8 @@ import com.sebinis2011.chaldeatranslator.ocr.GameTextLayout
 import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
 import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
 import dev.chaldea.ocr.fusion.FusionOcrEngine
-import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
+import com.sebinis2011.chaldeatranslator.translation.UserGlossary
+import com.sebinis2011.chaldeatranslator.translation.TermCandidateExtractor
 import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
 import com.sebinis2011.chaldeatranslator.translation.TranslationCore
@@ -89,6 +90,9 @@ class FloatingTranslatorService : Service() {
     private val frameChangeGate = FrameChangeGate()
     @Volatile private var ocrEngine: OcrEngine? = null
     @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
+    // Fuentes de término ya conocidas (glosario integrado + usuario). Se usan
+    // para no volver a proponer lo que ya está registrado al aprender.
+    @Volatile private var knownTermSources: Set<String> = emptySet()
 
     private lateinit var windowManager: WindowManager
     private lateinit var workerThread: HandlerThread
@@ -380,6 +384,7 @@ class FloatingTranslatorService : Service() {
                     "OCR: ${result.regions.size} regiones · ${extraction.blocks.size} bloques · " +
                         "${result.processingTimeMillis ?: -1} ms"
                 )
+                learnTermsFromScreen(result.regions.map { it.text })
                 withContext(Dispatchers.Main.immediate) {
                     // Empty OCR results are meaningful: after two stable frames they
                     // retire stale translations from the previous dialogue.
@@ -397,6 +402,20 @@ class FloatingTranslatorService : Service() {
                 ocrBusy.set(false)
             }
         }
+    }
+
+    /**
+     * Aprende términos desde el texto OCR de la pantalla. Solo propone
+     * candidatos de forma local (sin inferencia) y los guarda como pendientes;
+     * el usuario los confirma o los descarta en la pantalla Glosario.
+     */
+    private suspend fun learnTermsFromScreen(texts: List<String>) {
+        if (!ChaldeaPrefs.learnTerms(this)) return
+        val candidates = runCatching {
+            TermCandidateExtractor.extract(texts, knownTermSources)
+        }.getOrDefault(emptyList())
+        if (candidates.isEmpty()) return
+        withContext(Dispatchers.IO) { UserGlossary.recordCandidates(this@FloatingTranslatorService, candidates) }
     }
 
     private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): ScreenBlockExtraction {
@@ -608,13 +627,27 @@ class FloatingTranslatorService : Service() {
                     }
                     val pipeline = cachedTranslationPipeline ?: run {
                         val glossary = withContext(Dispatchers.IO) {
-                            GlossaryLoader.loadBundled(this@FloatingTranslatorService)
+                            UserGlossary.loadMerged(this@FloatingTranslatorService)
                         }
                         TranslationPipeline(engine, glossary).also {
                             cachedTranslationPipeline = it
                         }
                     }
-                    blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
+                    // Corrección OCR previa opcional (desactivada por defecto por
+                    // coste de inferencia). Si está activa, se limpia cada bloque
+                    // antes de traducir; la barrera del corrector conserva el texto
+                    // original cuando la corrección no es fiable.
+                    val translationBlocks = if (ChaldeaPrefs.correctOcr(this@FloatingTranslatorService)) {
+                        blocks.map { block ->
+                            val cleaned = runCatching {
+                                withContext(Dispatchers.Default) { pipeline.correctOcr(block.text) }
+                            }.getOrDefault(block.text)
+                            block.copy(text = cleaned)
+                        }
+                    } else {
+                        blocks
+                    }
+                    translationBlocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
                         val uncached = batch.filter { (_, block) ->
                             translationCache.get(sourceMode.toString() + "|" + block.text) == null
                         }
@@ -886,6 +919,11 @@ class FloatingTranslatorService : Service() {
                 }
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
+                // Instantánea de las fuentes conocidas para filtrar lo que ya
+                // está en el glosario al proponer términos nuevos.
+                knownTermSources = withContext(Dispatchers.IO) {
+                    UserGlossary.knownSources(this@FloatingTranslatorService)
+                }
                 recordDiagnostic("OCR (${ocrEngine?.engineId}) y motor local listos. Captura activa.")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName

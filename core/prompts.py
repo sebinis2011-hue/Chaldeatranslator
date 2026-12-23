@@ -259,3 +259,66 @@ def build_translation_prompt(
         + "\n".join(constraints)
         + "\n\nOutput only the translation without any explanation."
     )
+
+
+OCR_CORRECTION_RULES = [
+    (
+        "Recibes texto extraido por OCR de Fate/Grand Order; puede tener "
+        "errores de lectura."
+    ),
+    (
+        "Corrige solo errores evidentes de OCR: letras o kanjis mal "
+        "reconocidos, espacios perdidos o signos cambiados."
+    ),
+    "No traduzcas el texto. Conserva el idioma original de cada linea.",
+    (
+        "No inventes, no resumas, no amplíes ni completes informacion que "
+        "no este presente."
+    ),
+    (
+        "Conserva nombres propios y terminologia de Fate exactamente como "
+        "aparezcan."
+    ),
+    "Conserva los saltos de linea y la estructura del texto.",
+    "Si el texto ya es correcto, devuelvelo sin cambios.",
+    "Si dudas de una correccion, conserva el texto original tal cual.",
+    "Devuelve solamente el texto corregido, sin comentarios ni explicaciones.",
+]
+
+
+def build_ocr_correction_prompt(text, glossary=None):
+    """Construye el prompt de correccion OCR previa a la traduccion.
+
+    Devuelve un prompt que pide limpiar errores evidentes de OCR sin
+    traducir ni inventar, y opcionalmente ancla la terminologia de Fate
+    que aparece en el texto. La salida pasa despues por la barrera de
+    seguridad de core.validator (sanitize_correction).
+    """
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("El texto que se va a corregir esta vacio.")
+
+    instructions = list(OCR_CORRECTION_RULES)
+
+    if glossary is not None:
+        relevant = select_relevant_terms(glossary, source_text=text)
+        protected = sorted({
+            str(term.get("target"))
+            for term in relevant
+            if term.get("target")
+        })
+        if protected:
+            instructions.append(
+                "Terminologia que debes escribir exactamente asi: "
+                + ", ".join(protected)
+                + "."
+            )
+
+    rules_text = "\n".join(f"- {instruction}" for instruction in instructions)
+
+    return (
+        "INSTRUCCIONES DE CORRECCION OCR\n"
+        + rules_text
+        + "\n\nTEXTO OCR\n"
+        + text
+        + "\n\nTEXTO CORREGIDO:"
+    )
