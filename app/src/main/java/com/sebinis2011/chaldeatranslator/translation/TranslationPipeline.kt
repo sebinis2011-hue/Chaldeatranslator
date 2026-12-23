@@ -12,7 +12,14 @@ data class TranslationInput(
     val eventProfile: FgoStoryProfile? = null,
     val character: String? = null,
     val requestReview: Boolean = false,
-    val maxTokens: Int = 1024
+    /**
+     * Upper bound for the tokens this segment may generate. When null the
+     * pipeline derives a budget from the source length
+     * ([TranslationCore.outputTokenBudget]) so a short dialogue line can never
+     * inherit a minute-long 1024-token generation. Callers may still override it
+     * for a known-to-be-large block.
+     */
+    val maxTokens: Int? = null
 )
 
 data class AssistantReview(
@@ -57,7 +64,8 @@ class TranslationPipeline(
 
     suspend fun translate(input: TranslationInput): TranslationOutput {
         require(input.text.isNotBlank()) { "El texto original está vacío." }
-        require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
+        val maxTokens = input.maxTokens ?: TranslationCore.outputTokenBudget(input.text)
+        require(maxTokens in 1..2048) { "El límite de tokens no es válido." }
 
         return inferenceMutex.withLock {
             val effectiveInput = input.copy(
@@ -73,7 +81,7 @@ class TranslationPipeline(
                 context = effectiveInput.context,
                 character = effectiveInput.character
             )
-            val translated = engine.translate(prompt, input.maxTokens).trim()
+            val translated = engine.translate(prompt, maxTokens).trim()
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
             val validation = TranslationCore.validate(input.text, translated, glossary)

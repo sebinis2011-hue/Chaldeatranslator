@@ -13,6 +13,19 @@ The upstream implementation is distributed under Apache License 2.0. A copy is i
 The Chaldea OCR API and adapter files under `app/src/main/java/dev/chaldea/ocr/` are from the same Chaldea-OCR snapshot. Changes in this vendored copy should be reconciled with the upstream Chaldea-OCR project when updating the pinned revision.
 
 
+## MeikiOCR Japanese OCR pipeline
+
+The files under `app/src/main/java/dev/chaldea/ocr/meiki/` are an independent Android/ONNX Runtime re-implementation of the MeikiOCR pipeline algorithm (horizontal and vertical Japanese text detection plus recognition). Reference project:
+
+- Source project: https://github.com/rtr46/meikiocr
+- Reference code license: Apache License 2.0
+- Detection model: https://huggingface.co/rtr46/meiki.text.detect.v0
+- Recognition models: https://huggingface.co/rtr46/meiki.txt.recognition.v0
+
+Unlike the vendored PaddleOCR code, no MeikiOCR source files are copied into this repository; only the published ONNX model weights are used. Those weights are licensed under GNU **LGPL** version 3 (not Apache-2.0) by their author, and they are **not** bundled in the APK. Instead they are downloaded on demand at first run to app-private storage by `MeikiOcrModelManager` after SHA-256 verification. Distributors who pre-bundle the weights into a build must comply with the LGPL-3.0 terms for the model files.
+
+The fusion engine under `app/src/main/java/dev/chaldea/ocr/fusion/` and the wiring in `MeikiOcrModelManager.kt` are original to this project.
+
 ## Chaldea-OCR API and FGO OCR integration code
 
 The following files are adapted from the Chaldea-OCR project:
