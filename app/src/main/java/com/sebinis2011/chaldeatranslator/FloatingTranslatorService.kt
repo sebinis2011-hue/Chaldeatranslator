@@ -98,9 +98,15 @@ class FloatingTranslatorService : Service() {
     private var imageReader: ImageReader? = null
     private var translationLayer: FrameLayout? = null
     private var controlBubble: TextView? = null
-    private val translatedViews = mutableMapOf<Int, TextView>()
-    private val translatedViewBounds = mutableMapOf<Int, Rect>()
-    private val translatedBackgrounds = mutableMapOf<Int, Bitmap>()
+    // Translated overlays are keyed by their source text, not by the OCR block
+    // index: the block list composition can change between passes (a name plate
+    // may appear or not, lines may split/merge), and an index-keyed overlay then
+    // reuses a view for a different line, making the Spanish flash back to
+    // Japanese while the scene is still.
+    private val translatedViews = mutableMapOf<String, TextView>()
+    private val translatedViewBounds = mutableMapOf<String, Rect>()
+    private val translatedBackgrounds = mutableMapOf<String, Bitmap>()
+    private val translatedSeenAt = mutableMapOf<String, Long>()
     @Volatile private var overlayBoundsSnapshot: List<Rect> = emptyList()
     private var screenWidth = 0
     private var screenHeight = 0
@@ -657,7 +663,7 @@ class FloatingTranslatorService : Service() {
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (translated.isNotBlank()) {
                                 block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
+                                    showTranslatedBlock(block.text, block.bounds, translated, block.backgroundColor, patch)
                                 }
                             }
                         }
@@ -667,7 +673,7 @@ class FloatingTranslatorService : Service() {
                     // these views, so it is safe to finish the whole dialogue here
                     // instead of aborting mid-batch when the scene keeps animating.
                     lastTranslatedFingerprint = fingerprint
-                    removeStaleTranslatedViews(blocks.indices.toSet())
+                    removeStaleTranslatedViews(blocks.map { it.text }.toSet())
                     releaseUnrenderedPatches(blocks)
                 }
             } catch (error: Exception) {
@@ -722,14 +728,14 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun showTranslatedBlock(
-        index: Int,
+        sourceText: String,
         sourceBounds: Rect,
         translated: String,
         backgroundColor: Int,
         backgroundPatch: Bitmap,
     ) {
         val layer = translationLayer ?: return
-        val view = translatedViews.getOrPut(index) {
+        val view = translatedViews.getOrPut(sourceText) {
             TextView(this).apply {
                 setTextColor(0xFFFFFFFF.toInt())
                 textSize = 12f
@@ -754,14 +760,14 @@ class FloatingTranslatorService : Service() {
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
         view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
-        val previousPatch = translatedBackgrounds[index]
+        val previousPatch = translatedBackgrounds[sourceText]
         // Draw the locally reconstructed game pixels beneath the Spanish text.
         // This keeps panel gradients, borders and nearby artwork instead of
         // replacing the whole OCR box with a flat sampled color.
         view.background = BitmapDrawable(resources, backgroundPatch).apply {
             setFilterBitmap(false)
         }
-        translatedBackgrounds[index] = backgroundPatch
+        translatedBackgrounds[sourceText] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
             previousPatch.recycle()
         }
@@ -770,16 +776,27 @@ class FloatingTranslatorService : Service() {
             topMargin = top
         }
         view.layoutParams = params
-        translatedViewBounds[index] = Rect(left, top, left + width, top + height)
+        translatedViewBounds[sourceText] = Rect(left, top, left + width, top + height)
+        // Remember when this overlay was last refreshed so a single failed OCR
+        // reading cannot tear it down while the underlying dialogue is still.
+        translatedSeenAt[sourceText] = SystemClock.elapsedRealtime()
         refreshOverlayBounds()
     }
 
-    private fun removeStaleTranslatedViews(validIndices: Set<Int>) {
-        val staleIndices = translatedViews.keys.filterNot(validIndices::contains)
-        staleIndices.forEach { index ->
-            translatedViews.remove(index)?.let { view -> translationLayer?.removeView(view) }
-            translatedViewBounds.remove(index)
-            translatedBackgrounds.remove(index)?.let { if (!it.isRecycled) it.recycle() }
+    private fun removeStaleTranslatedViews(validTexts: Set<String>) {
+        val now = SystemClock.elapsedRealtime()
+        // Keep an overlay whose source line was not read this pass until it has
+        // been missing for longer than the grace window: a single dropped OCR
+        // reading must not make the Spanish flash back to Japanese.
+        val staleTexts = translatedViews.keys.filter { key ->
+            key !in validTexts &&
+                now - (translatedSeenAt[key] ?: now) >= TRANSLATED_OVERLAY_GRACE_MS
+        }
+        staleTexts.forEach { key ->
+            translatedViews.remove(key)?.let { view -> translationLayer?.removeView(view) }
+            translatedViewBounds.remove(key)
+            translatedBackgrounds.remove(key)?.let { if (!it.isRecycled) it.recycle() }
+            translatedSeenAt.remove(key)
         }
         refreshOverlayBounds()
     }
@@ -790,6 +807,7 @@ class FloatingTranslatorService : Service() {
         translatedViewBounds.clear()
         translatedBackgrounds.values.forEach { if (!it.isRecycled) it.recycle() }
         translatedBackgrounds.clear()
+        translatedSeenAt.clear()
         refreshOverlayBounds()
     }
 
@@ -998,6 +1016,10 @@ class FloatingTranslatorService : Service() {
         // screen, so a still dialogue is confirmed promptly without re-scanning
         // the frame on every captured image.
         private const val STABILITY_CONFIRM_INTERVAL_MS = 250L
+        // How long a translated overlay survives after its source line stops
+        // being read, so a transient OCR miss on a still dialogue does not make
+        // the Spanish text blink back to Japanese.
+        private const val TRANSLATED_OVERLAY_GRACE_MS = 2000L
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
