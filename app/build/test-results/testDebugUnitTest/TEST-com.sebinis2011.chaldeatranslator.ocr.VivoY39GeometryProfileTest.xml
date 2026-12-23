@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sebinis2011.chaldeatranslator.ocr.VivoY39GeometryProfileTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:30:23.300Z" hostname="all-in-one-17-vci-nhh7r" time="0.003">
+  <properties/>
+  <testcase name="reproducesTheJapaneseDialogueBoxInsideTheVivoScreen" classname="com.sebinis2011.chaldeatranslator.ocr.VivoY39GeometryProfileTest" time="0.001"/>
+  <testcase name="rejectsRoiBoundsThatOverflowTheVivoScreen" classname="com.sebinis2011.chaldeatranslator.ocr.VivoY39GeometryProfileTest" time="0.001"/>
+  <testcase name="roiArithmeticMatchesTheServiceForTheVivoResolution" classname="com.sebinis2011.chaldeatranslator.ocr.VivoY39GeometryProfileTest" time="0.0"/>
+  <testcase name="mapsRoiDialogueBoundsToTheVivoScreen" classname="com.sebinis2011.chaldeatranslator.ocr.VivoY39GeometryProfileTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

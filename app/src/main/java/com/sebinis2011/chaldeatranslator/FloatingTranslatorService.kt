@@ -27,6 +27,7 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import dev.chaldea.ocr.OcrEngine
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
@@ -36,7 +37,7 @@ import com.sebinis2011.chaldeatranslator.ocr.GameTextKind
 import com.sebinis2011.chaldeatranslator.ocr.GameTextLayout
 import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
 import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
-import dev.chaldea.ocr.paddle.PaddleOcrEngine
+import dev.chaldea.ocr.fusion.FusionOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
@@ -86,7 +87,7 @@ class FloatingTranslatorService : Service() {
     private val translationCache = object : LruCache<String, String>(128) {}
     private val captureEnabled = AtomicBoolean(false)
     private val frameChangeGate = FrameChangeGate()
-    @Volatile private var paddleEngine: PaddleOcrEngine? = null
+    @Volatile private var ocrEngine: OcrEngine? = null
     @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
 
     private lateinit var windowManager: WindowManager
@@ -97,9 +98,15 @@ class FloatingTranslatorService : Service() {
     private var imageReader: ImageReader? = null
     private var translationLayer: FrameLayout? = null
     private var controlBubble: TextView? = null
-    private val translatedViews = mutableMapOf<Int, TextView>()
-    private val translatedViewBounds = mutableMapOf<Int, Rect>()
-    private val translatedBackgrounds = mutableMapOf<Int, Bitmap>()
+    // Translated overlays are keyed by their source text, not by the OCR block
+    // index: the block list composition can change between passes (a name plate
+    // may appear or not, lines may split/merge), and an index-keyed overlay then
+    // reuses a view for a different line, making the Spanish flash back to
+    // Japanese while the scene is still.
+    private val translatedViews = mutableMapOf<String, TextView>()
+    private val translatedViewBounds = mutableMapOf<String, Rect>()
+    private val translatedBackgrounds = mutableMapOf<String, Bitmap>()
+    private val translatedSeenAt = mutableMapOf<String, Long>()
     @Volatile private var overlayBoundsSnapshot: List<Rect> = emptyList()
     private var screenWidth = 0
     private var screenHeight = 0
@@ -109,6 +116,10 @@ class FloatingTranslatorService : Service() {
     private var candidateCount = 0
     private var candidateBlocks: List<DetectedTextBlock> = emptyList()
     @Volatile private var lastTranslatedFingerprint = ""
+    // Set when a fresh OCR reading is waiting for its stability confirmation.
+    // Read on the capture (worker) thread and written on the main thread.
+    @Volatile private var stabilityConfirmationNeeded = false
+    private var lastStabilityConfirmAt = 0L
     @Volatile private var pendingTranslation: List<DetectedTextBlock>? = null
     @Volatile private var sourceMode = SOURCE_AUTO
     // Fraction of the screen height skipped before the OCR crop. Loaded from
@@ -225,7 +236,8 @@ class FloatingTranslatorService : Service() {
             val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
             val roiHeight = (image.height - roiTop).coerceAtLeast(1)
             val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
-            if (!frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)) {
+            val changed = frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)
+            if (!changed && !claimStabilityConfirmation()) {
                 ocrBusy.set(false)
                 claimedOcrSlot = false
                 return
@@ -338,6 +350,7 @@ class FloatingTranslatorService : Service() {
                     frameChangeGate.reset()
                     candidateFingerprint = ""
                     candidateCount = 0
+                    stabilityConfirmationNeeded = false
                 } catch (_: Exception) {
                     stopSelf()
                 }
@@ -346,7 +359,7 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun runOcr(frame: CaptureFrame) {
-        val engine = paddleEngine
+        val engine = ocrEngine
         if (engine == null) {
             frame.bitmap.recycle()
             ocrBusy.set(false)
@@ -508,6 +521,7 @@ class FloatingTranslatorService : Service() {
             candidateFingerprint = ""
             candidateCount = 0
             candidateBlocks = emptyList()
+            stabilityConfirmationNeeded = false
             return
         }
         val fingerprint = blocks.joinToString("\n") {
@@ -523,6 +537,7 @@ class FloatingTranslatorService : Service() {
         }
 
         if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
+            stabilityConfirmationNeeded = false
             // Keep the previous overlay until replacement translations arrive.
             // This avoids blanking the whole dialogue on every small scene update.
             pendingTranslation?.forEach { block ->
@@ -541,7 +556,31 @@ class FloatingTranslatorService : Service() {
                 )
             }
             startPendingTranslation()
+        } else if (blocks.isNotEmpty() && fingerprint != lastTranslatedFingerprint) {
+            // One reading is not enough yet: ask the capture loop for a second,
+            // identical pass even though the screen may be static.
+            stabilityConfirmationNeeded = true
         }
+    }
+
+    /**
+     * A single OCR reading is never translated on its own: two identical
+     * readings confirm the line is not mid-animation. The frame gate, however,
+     * skips OCR entirely while the screen is unchanged, so a *static* FGO
+     * dialogue would only ever be read once and stay untranslated (the
+     * diagnostics stall at "OCR: N regiones · M bloques").
+     *
+     * When a fresh reading is waiting, allow exactly one extra OCR pass of the
+     * same frame to reach the second reading. It is throttled so a static screen
+     * is confirmed at most every [STABILITY_CONFIRM_INTERVAL_MS].
+     */
+    private fun claimStabilityConfirmation(): Boolean {
+        if (!stabilityConfirmationNeeded) return false
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastStabilityConfirmAt < STABILITY_CONFIRM_INTERVAL_MS) return false
+        lastStabilityConfirmAt = now
+        stabilityConfirmationNeeded = false
+        return true
     }
 
     private fun startPendingTranslation() {
@@ -624,7 +663,7 @@ class FloatingTranslatorService : Service() {
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (translated.isNotBlank()) {
                                 block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(index, block.bounds, translated, block.backgroundColor, patch)
+                                    showTranslatedBlock(block.text, block.bounds, translated, block.backgroundColor, patch)
                                 }
                             }
                         }
@@ -634,7 +673,7 @@ class FloatingTranslatorService : Service() {
                     // these views, so it is safe to finish the whole dialogue here
                     // instead of aborting mid-batch when the scene keeps animating.
                     lastTranslatedFingerprint = fingerprint
-                    removeStaleTranslatedViews(blocks.indices.toSet())
+                    removeStaleTranslatedViews(blocks.map { it.text }.toSet())
                     releaseUnrenderedPatches(blocks)
                 }
             } catch (error: Exception) {
@@ -689,14 +728,14 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun showTranslatedBlock(
-        index: Int,
+        sourceText: String,
         sourceBounds: Rect,
         translated: String,
         backgroundColor: Int,
         backgroundPatch: Bitmap,
     ) {
         val layer = translationLayer ?: return
-        val view = translatedViews.getOrPut(index) {
+        val view = translatedViews.getOrPut(sourceText) {
             TextView(this).apply {
                 setTextColor(0xFFFFFFFF.toInt())
                 textSize = 12f
@@ -721,14 +760,14 @@ class FloatingTranslatorService : Service() {
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
         view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
-        val previousPatch = translatedBackgrounds[index]
+        val previousPatch = translatedBackgrounds[sourceText]
         // Draw the locally reconstructed game pixels beneath the Spanish text.
         // This keeps panel gradients, borders and nearby artwork instead of
         // replacing the whole OCR box with a flat sampled color.
         view.background = BitmapDrawable(resources, backgroundPatch).apply {
             setFilterBitmap(false)
         }
-        translatedBackgrounds[index] = backgroundPatch
+        translatedBackgrounds[sourceText] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
             previousPatch.recycle()
         }
@@ -737,16 +776,27 @@ class FloatingTranslatorService : Service() {
             topMargin = top
         }
         view.layoutParams = params
-        translatedViewBounds[index] = Rect(left, top, left + width, top + height)
+        translatedViewBounds[sourceText] = Rect(left, top, left + width, top + height)
+        // Remember when this overlay was last refreshed so a single failed OCR
+        // reading cannot tear it down while the underlying dialogue is still.
+        translatedSeenAt[sourceText] = SystemClock.elapsedRealtime()
         refreshOverlayBounds()
     }
 
-    private fun removeStaleTranslatedViews(validIndices: Set<Int>) {
-        val staleIndices = translatedViews.keys.filterNot(validIndices::contains)
-        staleIndices.forEach { index ->
-            translatedViews.remove(index)?.let { view -> translationLayer?.removeView(view) }
-            translatedViewBounds.remove(index)
-            translatedBackgrounds.remove(index)?.let { if (!it.isRecycled) it.recycle() }
+    private fun removeStaleTranslatedViews(validTexts: Set<String>) {
+        val now = SystemClock.elapsedRealtime()
+        // Keep an overlay whose source line was not read this pass until it has
+        // been missing for longer than the grace window: a single dropped OCR
+        // reading must not make the Spanish flash back to Japanese.
+        val staleTexts = translatedViews.keys.filter { key ->
+            key !in validTexts &&
+                now - (translatedSeenAt[key] ?: now) >= TRANSLATED_OVERLAY_GRACE_MS
+        }
+        staleTexts.forEach { key ->
+            translatedViews.remove(key)?.let { view -> translationLayer?.removeView(view) }
+            translatedViewBounds.remove(key)
+            translatedBackgrounds.remove(key)?.let { if (!it.isRecycled) it.recycle() }
+            translatedSeenAt.remove(key)
         }
         refreshOverlayBounds()
     }
@@ -757,6 +807,7 @@ class FloatingTranslatorService : Service() {
         translatedViewBounds.clear()
         translatedBackgrounds.values.forEach { if (!it.isRecycled) it.recycle() }
         translatedBackgrounds.clear()
+        translatedSeenAt.clear()
         refreshOverlayBounds()
     }
 
@@ -822,8 +873,8 @@ class FloatingTranslatorService : Service() {
     private fun ensureModelReady() {
         scope.launch {
             try {
-                paddleEngine?.close()
-                paddleEngine = PaddleOcrModelManager.createEngine(this@FloatingTranslatorService)
+                ocrEngine?.close()
+                ocrEngine = createOcrEngine(selectedOcrEngine())
 
                 val engine = ChaldeaRuntime.engine
                 if (!engine.runtimeInfo().modelLoaded) {
@@ -835,13 +886,42 @@ class FloatingTranslatorService : Service() {
                 }
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
-                recordDiagnostic("OCR y motor local listos. Captura activa.")
+                recordDiagnostic("OCR (${ocrEngine?.engineId}) y motor local listos. Captura activa.")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
                 recordDiagnostic("Error al preparar modelos: $detail")
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = detail
             }
+        }
+    }
+
+    private fun selectedOcrEngine(): String =
+        getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
+            .getString(PREF_OCR_ENGINE, OCR_ENGINE_FUSION)
+            ?: OCR_ENGINE_FUSION
+
+    /**
+     * Builds the OCR engine from the persisted selection. The fused engine runs
+     * MeikiOCR first with PaddleOCR as a secondary opinion; if MeikiOCR cannot be
+     * prepared (for example, a failed model download), it degrades to PaddleOCR-only
+     * so translation keeps working.
+     */
+    private suspend fun createOcrEngine(selection: String): OcrEngine {
+        if (selection == OCR_ENGINE_PADDLE) return PaddleOcrModelManager.createEngine(this)
+        return try {
+            val meiki = MeikiOcrModelManager.createEngine(this)
+            try {
+                FusionOcrEngine(meiki, PaddleOcrModelManager.createEngine(this))
+            } catch (error: Throwable) {
+                meiki.close()
+                throw error
+            }
+        } catch (error: Exception) {
+            recordDiagnostic(
+                "MeikiOCR no disponible; usando PaddleOCR: ${error.message ?: error.javaClass.simpleName}"
+            )
+            PaddleOcrModelManager.createEngine(this)
         }
     }
 
@@ -895,8 +975,8 @@ class FloatingTranslatorService : Service() {
         frameChangeGate.reset()
         // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
-        val engineToClose = paddleEngine
-        paddleEngine = null
+        val engineToClose = ocrEngine
+        ocrEngine = null
         if (engineToClose != null) {
             worker.post { runCatching { engineToClose.close() } }
         }
@@ -932,6 +1012,14 @@ class FloatingTranslatorService : Service() {
         private const val SAMPLE_COLUMNS = 32
         private const val SAMPLE_ROWS = 24
         private const val STABLE_FRAMES = 2
+        // Minimum gap between two stability-confirmation OCR passes on a static
+        // screen, so a still dialogue is confirmed promptly without re-scanning
+        // the frame on every captured image.
+        private const val STABILITY_CONFIRM_INTERVAL_MS = 250L
+        // How long a translated overlay survives after its source line stops
+        // being read, so a transient OCR miss on a still dialogue does not make
+        // the Spanish text blink back to Japanese.
+        private const val TRANSLATED_OVERLAY_GRACE_MS = 2000L
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
@@ -943,5 +1031,10 @@ class FloatingTranslatorService : Service() {
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
         const val DIAGNOSTICS_LAST_STATUS = "last_status"
         const val DIAGNOSTICS_UPDATED_AT = "updated_at"
+        // OCR engine selection (see SettingsScreen). Default is the fused engine.
+        const val OCR_ENGINE_PREFS = "chaldea_ocr"
+        const val PREF_OCR_ENGINE = "ocr_engine"
+        const val OCR_ENGINE_FUSION = "fusion"
+        const val OCR_ENGINE_PADDLE = "paddle"
     }
 }

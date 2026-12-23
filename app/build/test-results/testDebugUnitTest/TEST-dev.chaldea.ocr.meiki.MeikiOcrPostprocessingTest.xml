@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:30:24.117Z" hostname="all-in-one-17-vci-nhh7r" time="0.019">
+  <properties/>
+  <testcase name="horizontalMappingUsesEffectiveWidthAndOriginalCrop" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.001"/>
+  <testcase name="nmsKeepsCharactersBelowOverlapThreshold" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.003"/>
+  <testcase name="detectionOrdersBoxesTopToBottom" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.002"/>
+  <testcase name="verticalMappingDropsZeroHeightCharacters" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.002"/>
+  <testcase name="finalizeLineFixesReversedKanjiPairs" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.0"/>
+  <testcase name="horizontalMappingSkipsCharactersPastEffectiveWidth" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.0"/>
+  <testcase name="nmsSuppressesLowerConfidenceOverlappingCharacter" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.001"/>
+  <testcase name="verticalSegmentPlanningSplitsTabsTallerThanModelLimit" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.0"/>
+  <testcase name="detectionKeepsConfidentBoxesSortedAndClamped" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.0"/>
+  <testcase name="verticalMappingUsesEffectiveHeightForIntervals" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.0"/>
+  <testcase name="punctuationConfidenceFactorDownweightsPunctuationOnly" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.0"/>
+  <testcase name="verticalSegmentPlanningKeepsShortBoxesIntact" classname="dev.chaldea.ocr.meiki.MeikiOcrPostprocessingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
