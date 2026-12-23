@@ -152,17 +152,33 @@ object UserGlossary {
     fun importFromJson(context: Context, jsonText: String): Int {
         val document = runCatching { json.decodeFromString<GlossaryDocument>(jsonText) }
             .getOrNull() ?: return 0
-        val bundledIds = runCatching { GlossaryLoader.loadBundled(context).terms.map { it.id }.toSet() }
-            .getOrDefault(emptySet())
-        val seen = (userTerms(context).map { it.id } + bundledIds).toMutableSet()
-        val additions = mutableListOf<GlossaryTerm>()
-        document.terms.forEach { term ->
+        return addMissing(context, document.terms)
+    }
+
+    /**
+     * Añade en bloque los [terms] que no estén ya en el glosario integrado ni
+     * entre los del usuario, en una sola escritura. Devuelve cuántos se
+     * añadieron. La comprobación incluye las fuentes del integrado para no
+     * duplicar un término que ya cubre el canon.
+     */
+    @Synchronized
+    fun addMissing(context: Context, terms: List<GlossaryTerm>): Int {
+        if (terms.isEmpty()) return 0
+        val bundled = runCatching { GlossaryLoader.loadBundled(context) }
+            .getOrDefault(GlossaryDocument())
+        val bundledSources = bundled.terms.flatMap { it.source }
+            .mapTo(HashSet()) { it.trim().lowercase() }
+        val existing = userTerms(context)
+        val seenIds = (existing.map { it.id } + bundled.terms.map { it.id }).toMutableSet()
+        val additions = ArrayList<GlossaryTerm>()
+        terms.forEach { term ->
             if (term.id.isBlank() || term.target.isBlank()) return@forEach
-            if (!seen.add(term.id)) return@forEach
+            if (term.source.any { it.trim().lowercase() in bundledSources }) return@forEach
+            if (!seenIds.add(term.id)) return@forEach
             additions += term
         }
         if (additions.isNotEmpty()) {
-            userFile(context).writeText(json.encodeToString(userTerms(context) + additions))
+            userFile(context).writeText(json.encodeToString(existing + additions))
         }
         return additions.size
     }

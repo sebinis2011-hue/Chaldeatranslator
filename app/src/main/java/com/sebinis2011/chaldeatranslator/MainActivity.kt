@@ -795,7 +795,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("GLOSARIO POR INTERNET (OPCIONAL)", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(
-                    "Desactivado por defecto. Pega la URL de un glosario JSON propio para descargar términos y fusionarlos localmente.",
+                    "Desactivado por defecto. Acepta tu propio JSON {\"terms\":[…]} o el export de Servants de Atlas Academy; la app empareja JP e inglés y fusiona los nombres localmente.",
                     color = ChaldeaMuted,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -803,7 +803,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     value = syncUrl,
                     onValueChange = { syncUrl = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("https://…/glosario.json") },
+                    placeholder = { Text("https://api.atlasacademy.io/export/JP/nice_servant.json") },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp)
                 )
