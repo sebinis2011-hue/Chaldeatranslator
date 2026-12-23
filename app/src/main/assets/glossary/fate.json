@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "language": "es-419",
     "description": "Glosario modular canon de Fate y Fate/Grand Order. Se amplía con fundamentos de Human Order, Rayshift y fases de combate; sin fanon ni spoilers argumentales. Incluye terminología contextual de Edmond Dantès y el evento Prison Tower, sin spoilers posteriores.",
     "total_terms": 166
@@ -2144,6 +2144,7 @@
       "source": [
         "オルガマリー",
         "オルガ・マリー",
+        "ガマリー",
         "Olga Marie",
         "Olga-Marie"
       ],
@@ -2151,7 +2152,7 @@
       "mode": "preserve",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Primera directora de Chaldea (Animusphere). Preservar la grafía Olga Marie; ojo con lecturas OCR truncadas que pierden el オ inicial."
+      "notes": "Primera directora de Chaldea (Animusphere). Preservar la grafía Olga Marie. Incluye la lectura OCR truncada ガマリー (pérdida del オ/ル inicial) para normalizarla."
     }
   ]
 }
