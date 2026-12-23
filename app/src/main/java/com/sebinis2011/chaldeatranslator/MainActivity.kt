@@ -1,10 +1,14 @@
 package com.sebinis2011.chaldeatranslator
 
 import android.os.Bundle
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.provider.Settings
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -95,6 +99,7 @@ private val ChaldeaColors: ColorScheme = darkColorScheme(
 private enum class AppSection(val label: String, val glyph: String) {
     TRANSLATE("Traducir", "T"),
     LIBRARY("Biblioteca", "B"),
+    BENCHMARK("Pruebas", "P"),
     SETTINGS("Ajustes", "A")
 }
 
@@ -311,6 +316,11 @@ private fun ChaldeaApp() {
                 )
                 AppSection.LIBRARY -> LibraryScreen(
                     modifier = Modifier.padding(padding)
+                )
+                AppSection.BENCHMARK -> BenchmarkScreen(
+                    modifier = Modifier.padding(padding),
+                    modelLoaded = modelLoaded,
+                    modelDisplayName = ModelCatalog.byId(selectedModelId).displayName
                 )
                 AppSection.SETTINGS -> SettingsScreen(
                     modifier = Modifier.padding(padding)
@@ -664,6 +674,208 @@ private fun LibraryScreen(modifier: Modifier = Modifier) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Glosario Fate", color = Color.White, fontWeight = FontWeight.SemiBold)
                 Text("Recurso integrado en el proyecto · edición y búsqueda pendientes.", color = ChaldeaMuted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BenchmarkScreen(
+    modifier: Modifier = Modifier,
+    modelLoaded: Boolean,
+    modelDisplayName: String
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var uris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var running by remember { mutableStateOf(false) }
+    var progressDone by remember { mutableStateOf(0) }
+    var progressTotal by remember { mutableStateOf(0) }
+    var progressLabel by remember { mutableStateOf("") }
+    var report by remember { mutableStateOf<BenchmarkReport?>(null) }
+    var reportText by remember { mutableStateOf("") }
+
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+    ) { picked ->
+        if (picked.isNotEmpty()) {
+            uris = picked
+            report = null
+            reportText = ""
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        SectionHeading("Prueba por lotes", "OCR + traducción seguidos, como en el servicio")
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    "Selecciona varias capturas de FGO (Fuyuki → Babilonia). El runner aplica " +
+                        "el mismo recorte, OCR y traducción que el traductor flotante y mide el " +
+                        "tiempo por imagen.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    if (modelLoaded) "Modelo listo: $modelDisplayName"
+                    else "Sin modelo cargado: importa el GGUF en la pestaña Traducir.",
+                    color = if (modelLoaded) ChaldeaMint else ChaldeaGold,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Button(
+                    onClick = { imagePicker.launch(arrayOf("image/*")) },
+                    enabled = !running,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChaldeaPanelRaised,
+                        contentColor = ChaldeaGold
+                    )
+                ) {
+                    Text(if (uris.isEmpty()) "Elegir imágenes" else "Cambiar imágenes (${uris.size})")
+                }
+                if (uris.isNotEmpty()) {
+                    Text(
+                        "${uris.size} imagen(es) seleccionada(s)",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            running = true
+                            progressDone = 0
+                            progressTotal = uris.size
+                            progressLabel = ""
+                            report = null
+                            reportText = ""
+                            try {
+                                val result = BatchBenchmark.run(
+                                    context,
+                                    uris,
+                                    modelDisplayName
+                                ) { done, total, current ->
+                                    progressDone = done
+                                    progressTotal = total
+                                    progressLabel = current
+                                }
+                                report = result
+                                reportText = result.toText()
+                            } catch (error: Exception) {
+                                reportText = "La prueba falló: ${error.message ?: error.javaClass.simpleName}"
+                            } finally {
+                                running = false
+                            }
+                        }
+                    },
+                    enabled = !running && uris.isNotEmpty() && modelLoaded,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChaldeaMint,
+                        contentColor = ChaldeaNavy
+                    )
+                ) {
+                    Text(if (running) "Procesando…" else "Ejecutar prueba", fontWeight = FontWeight.Bold)
+                }
+                if (running || (progressTotal > 0 && progressDone > 0)) {
+                    Text(
+                        if (running) "$progressDone/$progressTotal · $progressLabel"
+                        else "Completado: $progressDone/$progressTotal",
+                        color = ChaldeaMuted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+        report?.let { current ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = ChaldeaPanelRaised),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text("RESUMEN", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("Motor OCR: ${current.engineId}", color = ChaldeaMuted, fontSize = 11.sp)
+                    Text(
+                        "Imágenes ${current.results.size} · OK ${current.okCount} · error ${current.errorCount}",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        "OCR medio ${current.ocrAverageMillis} ms · Traducción media " +
+                            "${current.translateAverageMillis} ms",
+                        color = ChaldeaMuted,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        "Media ${current.perImageAverageMillis} ms/imagen · ${current.imagesPerMinute} img/min",
+                        color = ChaldeaMint,
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+        if (reportText.isNotBlank()) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("INFORME", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(reportText, color = Color.White, style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Chaldea informe", reportText))
+                                Toast.makeText(context, "Informe copiado", Toast.LENGTH_SHORT).show()
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ChaldeaPanelRaised,
+                                contentColor = ChaldeaGold
+                            )
+                        ) {
+                            Text("Copiar")
+                        }
+                        Button(
+                            onClick = {
+                                val share = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, reportText)
+                                }
+                                context.startActivity(Intent.createChooser(share, "Compartir informe"))
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ChaldeaPanelRaised,
+                                contentColor = ChaldeaMint
+                            )
+                        ) {
+                            Text("Compartir")
+                        }
+                    }
+                }
             }
         }
     }
