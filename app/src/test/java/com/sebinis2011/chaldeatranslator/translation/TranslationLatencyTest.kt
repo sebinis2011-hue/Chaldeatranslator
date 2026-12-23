@@ -167,10 +167,6 @@ class TranslationLatencyTest {
     }
 
     private fun respondToSource(prompt: String): String = buildString {
-        // El glosario canónico exige conservar el nombre Mash cuando el OCR
-        // reconoce マシュ, así que el doble de prueba debe producir la grafía
-        // oficial; de lo contrario la validación marcaría terminología ausente.
-        if ("マシュ" in prompt) append("Mash. ")
         if ("令呪" in prompt) append("Usa tu Command Spell y ")
         if ("宝具" in prompt) append("libera tu Noble Phantasm. ")
         if ("エドモン" in prompt || "アヴェンジャー" in prompt) append("Soy Avenger, Edmond Dantès.")

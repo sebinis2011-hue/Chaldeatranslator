@@ -30,24 +30,14 @@ class LlamaCppEngine(
         System.loadLibrary("chaldea-llama")
     }
 
-    override suspend fun loadModel(modelFile: File) {
-        withContext(Dispatchers.IO) {
-            mutex.withLock {
-                require(modelFile.exists() && modelFile.isFile && modelFile.canRead()) {
-                    "No se puede leer el archivo GGUF: ${modelFile.absolutePath}"
-                }
-                check(!loaded) { "Ya hay un modelo cargado. Descárgalo antes de cargar otro." }
-                backendInfo = nativeLoadModel(modelFile.absolutePath, contextSize, threads)
-                loaded = true
-                // La primera inferencia tras mapear el GGUF es la que paga el
-                // page-in de los pesos (el modelo se abre con mmap) y la
-                // inicialización del grafo y del KV-cache. Sin esto, la primera
-                // traducción de una tanda hereda ese coste y tarda decenas de
-                // segundos más que las siguientes. Una generación trivial lo
-                // absorbe aquí, al cargar el modelo, en vez de en la primera
-                // captura real.
-                runCatching { nativeGenerate(WARMUP_PROMPT, WARMUP_TOKENS) }
+    override suspend fun loadModel(modelFile: File) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            require(modelFile.exists() && modelFile.isFile && modelFile.canRead()) {
+                "No se puede leer el archivo GGUF: ${modelFile.absolutePath}"
             }
+            check(!loaded) { "Ya hay un modelo cargado. Descárgalo antes de cargar otro." }
+            backendInfo = nativeLoadModel(modelFile.absolutePath, contextSize, threads)
+            loaded = true
         }
     }
 
@@ -87,11 +77,4 @@ class LlamaCppEngine(
     private external fun nativeLoadModel(path: String, contextSize: Int, threads: Int): String
     private external fun nativeGenerate(prompt: String, maxTokens: Int): String
     private external fun nativeUnloadModel()
-
-    private companion object {
-        // Prompt trivial para la generación de calentamiento; no importa su
-        // contenido, solo forzar un recorrido completo del grafo.
-        const val WARMUP_PROMPT = "."
-        const val WARMUP_TOKENS = 1
-    }
 }

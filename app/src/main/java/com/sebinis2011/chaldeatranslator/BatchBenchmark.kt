@@ -105,9 +105,6 @@ object BatchBenchmark {
             .getSharedPreferences(FloatingTranslatorService.DIAGNOSTICS_PREFS, Context.MODE_PRIVATE)
             .getFloat(FloatingTranslatorService.PREF_ROI_TOP_RATIO, FloatingTranslatorService.DEFAULT_ROI_TOP_RATIO)
             .coerceIn(0f, 0.8f)
-        // La captura real corrige el OCR antes de traducir cuando el ajuste está
-        // activo; la prueba debe hacer lo mismo para reflejar la ruta de verdad.
-        val correctOcr = ChaldeaPrefs.correctOcr(context)
 
         val ocr = createOcrEngine(context, selectedEngine)
         try {
@@ -117,7 +114,7 @@ object BatchBenchmark {
             uris.forEachIndexed { index, uri ->
                 val name = uri.lastPathSegment?.substringAfterLast('/') ?: "imagen ${index + 1}"
                 onProgress(index, uris.size, name)
-                results += runOne(context, ocr, pipeline, uri, name, roiTopRatio, correctOcr)
+                results += runOne(context, ocr, pipeline, uri, name, roiTopRatio)
             }
             onProgress(uris.size, uris.size, "")
             return BenchmarkReport(ocr.engineId, modelName, results)
@@ -133,7 +130,6 @@ object BatchBenchmark {
         uri: Uri,
         name: String,
         roiTopRatio: Float,
-        correctOcr: Boolean,
     ): BenchmarkImageResult {
         return try {
             val decoded = withContext(Dispatchers.IO) { decode(context, uri) }
@@ -157,22 +153,9 @@ object BatchBenchmark {
             roi.recycle()
 
             val blocks = DialogueBlockAssembler.assemble(recognized.regions, roiWidth, roiHeight)
-            // La captura real limpia cada bloque con el corrector antes de
-            // traducir cuando el ajuste está activo; replicarlo aquí mantiene la
-            // prueba alineada con lo que hace la app (si no, el ruido OCR como
-            // 14A/Tt sobrevive en el informe aunque la captura lo corrija).
-            val sourceTexts = blocks.map { block ->
-                val text = block.region.text.trim()
-                if (correctOcr && text.isNotEmpty()) {
-                    runCatching {
-                        withContext(Dispatchers.Default) { pipeline.correctOcr(text) }
-                    }.getOrDefault(text)
-                } else {
-                    text
-                }
-            }
             val translateStarted = SystemClock.elapsedRealtime()
-            val translations = sourceTexts.mapNotNull { text ->
+            val translations = blocks.mapNotNull { block ->
+                val text = block.region.text.trim()
                 if (text.isEmpty()) null
                 else runCatching { pipeline.translate(TranslationInput(text = text)).translation.trim() }
                     .getOrNull()
@@ -185,7 +168,7 @@ object BatchBenchmark {
                 translateMillis = translateMillis,
                 regionCount = recognized.regions.size,
                 blockCount = blocks.size,
-                sourceText = sourceTexts.joinToString("\n"),
+                sourceText = blocks.joinToString("\n") { it.region.text.trim() },
                 translatedText = translations.joinToString("\n"),
             )
         } catch (error: Throwable) {

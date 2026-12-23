@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.6.1",
+    "version": "1.5.0",
     "language": "es-419",
     "description": "Glosario modular canon de Fate y Fate/Grand Order. Se amplía con fundamentos de Human Order, Rayshift y fases de combate; sin fanon ni spoilers argumentales. Incluye terminología contextual de Edmond Dantès y el evento Prison Tower, sin spoilers posteriores.",
-    "total_terms": 166
+    "total_terms": 162
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -2098,61 +2098,6 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Evento de FGO centrado en Edmond Dantès. No confundir con una Singularidad principal ni incorporar acontecimientos posteriores a la cronología indicada."
-    },
-    {
-      "id": "merlin",
-      "category": "servants",
-      "source": [
-        "マーリン",
-        "Merlin"
-      ],
-      "target": "Merlin",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Hechicero y Servant Caster vinculado a Avalon. Preservar la grafía Merlin; no escribir Marlin ni traducir el nombre."
-    },
-    {
-      "id": "mash_kyrielight",
-      "category": "servants",
-      "source": [
-        "マシュ・キリエライト",
-        "Mash Kyrielight"
-      ],
-      "target": "Mash Kyrielight",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Demi-Servant Shielder de Chaldea. Preservar la grafía completa Mash Kyrielight cuando el original use el nombre completo."
-    },
-    {
-      "id": "mash",
-      "category": "servants",
-      "source": [
-        "マシュ",
-        "Mash"
-      ],
-      "target": "Mash",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Forma corta del nombre de la Shielder de Chaldea. Usar Mash; reservar Mash Kyrielight para el nombre completo."
-    },
-    {
-      "id": "olga_marie",
-      "category": "servants",
-      "source": [
-        "オルガマリー",
-        "オルガ・マリー",
-        "ガマリー",
-        "Olga Marie",
-        "Olga-Marie"
-      ],
-      "target": "Olga Marie",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Primera directora de Chaldea (Animusphere). Preservar la grafía Olga Marie. Incluye la lectura OCR truncada ガマリー (pérdida del オ/ル inicial) para normalizarla."
     }
   ]
 }

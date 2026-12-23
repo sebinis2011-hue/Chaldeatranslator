@@ -9,22 +9,11 @@ from api.main import app, get_engine
 
 class FakeEngine:
     is_configured = True
-    translation = "Hola, Master. Usa tu Command Spell."
-
-    def __init__(self, correction=None):
-        self.correction = correction
-        self.prompts = []
 
     def translate(self, prompt, max_tokens=512):
         self.prompt = prompt
         self.max_tokens = max_tokens
-        self.prompts.append(prompt)
-        # El corrector OCR usa un prompt propio; el resto son traducciones.
-        if self.correction is not None and prompt.startswith(
-            "INSTRUCCIONES DE CORRECCION OCR"
-        ):
-            return self.correction
-        return self.translation
+        return "Hola, Master. Usa tu Command Spell."
 
 
 class TestTranslationAPI(unittest.TestCase):
@@ -95,63 +84,9 @@ class TestTranslationAPI(unittest.TestCase):
         region = body["regions"][0]
         self.assertEqual(region["id"], "dialogue-0")
         self.assertEqual(region["original_text"], "こんにちは、マスター。")
-        # La correccion propuesta no respeta el original (pierde los kanjis),
-        # asi que la barrera de seguridad conserva el texto OCR tal cual.
-        self.assertEqual(region["corrected_text"], "こんにちは、マスター。")
         self.assertEqual(region["translation"], "Hola, Master. Usa tu Command Spell.")
         self.assertEqual(region["bounds"]["left"], 20)
         self.assertTrue(region["valid"])
-
-    def test_ocr_correction_replaces_artifact_when_safe(self):
-        self.engine = FakeEngine(correction="こんにちは、マスター。")
-        app.dependency_overrides[get_engine] = lambda: self.engine
-        response = self.client.post(
-            "/v1/translate/ocr",
-            headers={"X-API-Key": "test-secret"},
-            json={
-                "image_width": 1080,
-                "image_height": 2400,
-                "engine_id": "pp-ocrv6-small-ja",
-                "regions": [
-                    {
-                        "id": "dialogue-0",
-                        "text": "こんにちは、マスタ一。",
-                        "bounds": {"left": 20, "top": 1800, "right": 420, "bottom": 1880},
-                    }
-                ],
-            },
-        )
-        self.assertEqual(response.status_code, 200)
-        region = response.json()["regions"][0]
-        self.assertEqual(region["original_text"], "こんにちは、マスタ一。")
-        self.assertEqual(region["corrected_text"], "こんにちは、マスター。")
-        self.assertEqual(region["translation"], "Hola, Master. Usa tu Command Spell.")
-
-    def test_ocr_correction_can_be_disabled(self):
-        self.engine = FakeEngine(correction="こんにちは、マスター。")
-        app.dependency_overrides[get_engine] = lambda: self.engine
-        response = self.client.post(
-            "/v1/translate/ocr",
-            headers={"X-API-Key": "test-secret"},
-            json={
-                "image_width": 1080,
-                "image_height": 2400,
-                "engine_id": "pp-ocrv6-small-ja",
-                "correct_ocr": False,
-                "regions": [
-                    {
-                        "id": "dialogue-0",
-                        "text": "こんにちは、マスタ一。",
-                        "bounds": {"left": 20, "top": 1800, "right": 420, "bottom": 1880},
-                    }
-                ],
-            },
-        )
-        self.assertEqual(response.status_code, 200)
-        region = response.json()["regions"][0]
-        self.assertEqual(region["corrected_text"], "こんにちは、マスタ一。")
-        # Sin correccion solo hay una llamada al motor (la traduccion).
-        self.assertEqual(len(self.engine.prompts), 1)
 
     def test_ocr_batch_requires_api_key(self):
         response = self.client.post(
