@@ -61,13 +61,13 @@ object ChaldeaPrefs {
         return try {
             val cpus = File("/sys/devices/system/cpu").listFiles { file ->
                 file.name.matches(Regex("cpu[0-9]+"))
-            } ?: emptyList()
+            }?.toList() ?: emptyList()
             val frequencies = cpus.mapNotNull { cpu ->
                 File(cpu, "cpufreq/cpuinfo_max_freq").takeIf { it.isFile }
                     ?.readText()?.trim()?.toLongOrNull()
             }
             if (frequencies.isEmpty()) return DEFAULT_THREADS
-            val fastest = frequencies.max()
+            val fastest = frequencies.maxOrNull() ?: return DEFAULT_THREADS
             frequencies.count { it >= fastest * 9 / 10 }.coerceIn(1, 8)
         } catch (_: Exception) {
             DEFAULT_THREADS
