@@ -39,6 +39,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,8 +55,11 @@ import androidx.compose.ui.unit.sp
 import com.sebinis2011.chaldeatranslator.inference.LlamaCppEngine
 import com.sebinis2011.chaldeatranslator.inference.GgufHeaderValidator
 import com.sebinis2011.chaldeatranslator.translation.ContentProfile
-import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
+import com.sebinis2011.chaldeatranslator.translation.GlossarySync
+import com.sebinis2011.chaldeatranslator.translation.GlossaryTerm
 import com.sebinis2011.chaldeatranslator.translation.ModelCatalog
+import com.sebinis2011.chaldeatranslator.translation.TermCandidate
+import com.sebinis2011.chaldeatranslator.translation.UserGlossary
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationModelProfile
@@ -94,6 +98,7 @@ private val ChaldeaColors: ColorScheme = darkColorScheme(
 
 private enum class AppSection(val label: String, val glyph: String) {
     TRANSLATE("Traducir", "T"),
+    GLOSSARY("Glosario", "G"),
     LIBRARY("Biblioteca", "B"),
     SETTINGS("Ajustes", "A")
 }
@@ -111,6 +116,9 @@ private enum class RoiPreset(val label: String, val ratio: Float) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Los hilos se fijan al cargar el modelo nativo, así que se aplican
+        // antes de crear el motor compartido.
+        ChaldeaRuntime.applyPreferences(this)
         setContent { ChaldeaApp() }
     }
 }
@@ -299,6 +307,9 @@ private fun ChaldeaApp() {
                     },
                     onStartFloatingTranslator = { startFloatingTranslator() }
                 )
+                AppSection.GLOSSARY -> GlossaryScreen(
+                    modifier = Modifier.padding(padding)
+                )
                 AppSection.LIBRARY -> LibraryScreen(
                     modifier = Modifier.padding(padding)
                 )
@@ -477,7 +488,7 @@ private fun TranslationDashboard(
                                 reviewFeedback = ""
                                 try {
                                     val glossary = withContext(Dispatchers.IO) {
-                                        GlossaryLoader.loadBundled(context)
+                                        UserGlossary.loadMerged(context)
                                     }
                                     val result = TranslationPipeline(engine, glossary).translate(
                                         TranslationInput(
@@ -653,7 +664,7 @@ private fun LibraryScreen(modifier: Modifier = Modifier) {
         Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Glosario Fate", color = Color.White, fontWeight = FontWeight.SemiBold)
-                Text("Recurso integrado en el proyecto · edición y búsqueda pendientes.", color = ChaldeaMuted)
+                Text("Revisa, confirma y exporta términos en la pestaña Glosario.", color = ChaldeaMuted)
             }
         }
     }
@@ -662,6 +673,7 @@ private fun LibraryScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun SettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var captureDiagnostic by remember { mutableStateOf("Todavía no hay una sesión OCR registrada.") }
     val capturePrefs = remember {
         context.getSharedPreferences(
@@ -676,6 +688,18 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                 FloatingTranslatorService.DEFAULT_ROI_TOP_RATIO
             )
         )
+    }
+    var threads by remember { mutableStateOf(ChaldeaPrefs.threads(context)) }
+    var correctOcr by remember { mutableStateOf(ChaldeaPrefs.correctOcr(context)) }
+    var learnTerms by remember { mutableStateOf(ChaldeaPrefs.learnTerms(context)) }
+    var syncUrl by remember { mutableStateOf(ChaldeaPrefs.syncUrl(context)) }
+    var syncBusy by remember { mutableStateOf(false) }
+    var syncStatus by remember { mutableStateOf("") }
+    val selectedModelName = remember {
+        val prefs = context.getSharedPreferences(ModelSelection.PREFS, android.content.Context.MODE_PRIVATE)
+        ModelCatalog.byId(
+            prefs.getString(ModelSelection.KEY_MODEL_ID, null) ?: ModelCatalog.defaultId
+        ).displayName
     }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(
@@ -699,8 +723,131 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         SectionHeading("Ajustes", "Privacidad y funcionamiento")
         SettingsRow("Procesamiento", "OCR y traducción se ejecutan localmente")
         SettingsRow("Conexión", "No se necesita Termux, API local ni clave X-API-Key")
-        SettingsRow("Modelo", "Index Translate 2B · GGUF local mediante llama.cpp/JNI")
+        SettingsRow("Modelo", "$selectedModelName · GGUF local mediante llama.cpp/JNI")
         SettingsRow("Datos", "No se guardan capturas ni texto OCR en el diagnóstico")
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("RENDIMIENTO", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Núcleos usados en la inferencia. En procesadores big.LITTLE conviene usar solo los núcleos grandes (Auto los detecta).",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(
+                        ChaldeaPrefs.THREADS_AUTO to "Auto",
+                        2 to "2",
+                        4 to "4",
+                        6 to "6"
+                    ).forEach { (value, label) ->
+                        FilterChip(
+                            selected = threads == value,
+                            onClick = {
+                                threads = value
+                                ChaldeaPrefs.setThreads(context, value)
+                            },
+                            label = { Text(label) }
+                        )
+                    }
+                }
+                Text(
+                    "Se aplica al reiniciar la app (los hilos se fijan al cargar el modelo).",
+                    color = ChaldeaMuted,
+                    fontSize = 10.sp
+                )
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                ToggleRow(
+                    title = "Corrección OCR previa",
+                    detail = "Limpia artefactos de lectura antes de traducir. Mejora la calidad pero añade una pasada de inferencia por línea.",
+                    checked = correctOcr,
+                    onCheckedChange = {
+                        correctOcr = it
+                        ChaldeaPrefs.setCorrectOcr(context, it)
+                    }
+                )
+                ToggleRow(
+                    title = "Aprender términos de la pantalla",
+                    detail = "Propone nombres detectados para añadirlos al glosario. Nada se guarda sin tu confirmación.",
+                    checked = learnTerms,
+                    onCheckedChange = {
+                        learnTerms = it
+                        ChaldeaPrefs.setLearnTerms(context, it)
+                    }
+                )
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("GLOSARIO POR INTERNET (OPCIONAL)", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Desactivado por defecto. Pega la URL de un glosario JSON propio para descargar términos y fusionarlos localmente.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                OutlinedTextField(
+                    value = syncUrl,
+                    onValueChange = { syncUrl = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("https://…/glosario.json") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp)
+                )
+                Button(
+                    onClick = {
+                        val url = syncUrl.trim()
+                        ChaldeaPrefs.setSyncUrl(context, url)
+                        if (url.isBlank()) {
+                            syncStatus = "Escribe una URL para descargar."
+                        } else {
+                            scope.launch {
+                                syncBusy = true
+                                syncStatus = "Descargando y fusionando…"
+                                try {
+                                    val added = GlossarySync.download(context, url)
+                                    syncStatus = if (added > 0) {
+                                        "Se añadieron $added términos nuevos."
+                                    } else {
+                                        "No había términos nuevos que fusionar."
+                                    }
+                                } catch (error: Exception) {
+                                    syncStatus = error.message ?: "No se pudo descargar el glosario."
+                                } finally {
+                                    syncBusy = false
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !syncBusy,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChaldeaPanelRaised,
+                        contentColor = ChaldeaGold
+                    )
+                ) {
+                    Text(if (syncBusy) "Descargando…" else "Descargar y fusionar")
+                }
+                if (syncStatus.isNotBlank()) {
+                    Text(syncStatus, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
         Card(
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
             shape = RoundedCornerShape(18.dp)
@@ -756,6 +903,253 @@ private fun SettingsRow(title: String, detail: String) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(title, color = ChaldeaGold, fontWeight = FontWeight.SemiBold)
             Text(detail, color = ChaldeaMuted, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    title: String,
+    detail: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun GlossaryScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pending by remember { mutableStateOf<List<TermCandidate>>(emptyList()) }
+    var learned by remember { mutableStateOf<List<GlossaryTerm>>(emptyList()) }
+    var mergedCount by remember { mutableStateOf(0) }
+    var exportStatus by remember { mutableStateOf("") }
+    var reloadKey by remember { mutableStateOf(0) }
+    val targetEdits = remember { mutableStateMapOf<String, String>() }
+    val modeEdits = remember { mutableStateMapOf<String, String>() }
+
+    LaunchedEffect(reloadKey) {
+        val snapshot = withContext(Dispatchers.IO) {
+            Triple(
+                UserGlossary.candidates(context),
+                UserGlossary.userTerms(context),
+                UserGlossary.loadMerged(context).terms.size
+            )
+        }
+        pending = snapshot.first
+        learned = snapshot.second
+        mergedCount = snapshot.third
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/markdown")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val markdown = UserGlossary.exportMarkdown(context)
+                        context.contentResolver.openOutputStream(uri)?.use { output ->
+                            output.write(markdown.toByteArray(Charsets.UTF_8))
+                        } ?: error("No se pudo abrir el archivo de destino.")
+                    }
+                    exportStatus = "Glosario exportado como Markdown."
+                } catch (error: Exception) {
+                    exportStatus = error.message ?: "No se pudo exportar el glosario."
+                }
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        SectionHeading("Glosario", "Aprendizaje local · confirma antes de guardar")
+        Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("RESUMEN", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Términos activos: $mergedCount\nAprendidos por ti: ${learned.size}\nCandidatos pendientes: ${pending.size}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Button(
+                    onClick = { exportLauncher.launch("chaldea_glossary.md") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChaldeaPanelRaised,
+                        contentColor = ChaldeaGold
+                    )
+                ) {
+                    Text("Exportar glosario (.md)")
+                }
+                if (exportStatus.isNotBlank()) {
+                    Text(exportStatus, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+
+        SectionHeading("Candidatos pendientes", "Detectados en pantalla; confirma o descarta")
+        if (pending.isEmpty()) {
+            Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("No hay términos pendientes.", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Activa el traductor flotante para que la app proponga nombres desde la pantalla.",
+                        color = ChaldeaMuted
+                    )
+                }
+            }
+        } else {
+            pending.forEach { candidate ->
+                CandidateCard(
+                    candidate = candidate,
+                    target = targetEdits[candidate.source] ?: candidate.target,
+                    mode = modeEdits[candidate.source] ?: candidate.mode,
+                    onTargetChange = { targetEdits[candidate.source] = it },
+                    onModeChange = { modeEdits[candidate.source] = it },
+                    onConfirm = {
+                        val resolvedTarget = (targetEdits[candidate.source] ?: candidate.target).trim()
+                        val resolvedMode = modeEdits[candidate.source] ?: candidate.mode
+                        if (resolvedTarget.isNotBlank()) {
+                            scope.launch {
+                                withContext(Dispatchers.IO) {
+                                    UserGlossary.confirmCandidate(context, candidate, resolvedTarget, resolvedMode)
+                                }
+                                reloadKey++
+                            }
+                        }
+                    },
+                    onDiscard = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { UserGlossary.removeCandidate(context, candidate.source) }
+                            reloadKey++
+                        }
+                    }
+                )
+            }
+        }
+
+        if (learned.isNotEmpty()) {
+            SectionHeading("Términos aprendidos", "Se aplican a la traducción junto al glosario integrado")
+            Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    learned.forEach { term ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    term.source.joinToString(", "),
+                                    color = Color.White,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    "→ ${term.target} · ${term.mode}",
+                                    color = ChaldeaMuted,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Text(
+                                "Quitar",
+                                color = ChaldeaGold,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier
+                                    .clickable {
+                                        scope.launch {
+                                            withContext(Dispatchers.IO) { UserGlossary.removeTerm(context, term.id) }
+                                            reloadKey++
+                                        }
+                                    }
+                                    .padding(start = 12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CandidateCard(
+    candidate: TermCandidate,
+    target: String,
+    mode: String,
+    onTargetChange: (String) -> Unit,
+    onModeChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDiscard: () -> Unit
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = ChaldeaPanel), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(candidate.source, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("visto ${candidate.hits}×", color = ChaldeaMuted, fontSize = 11.sp)
+            }
+            OutlinedTextField(
+                value = target,
+                onValueChange = onTargetChange,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Traducción canónica en español") },
+                label = { Text("Destino") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "fixed" to "Fijo",
+                    "preserve" to "Conservar",
+                    "contextual" to "Contextual"
+                ).forEach { (value, label) ->
+                    FilterChip(
+                        selected = mode == value,
+                        onClick = { onModeChange(value) },
+                        label = { Text(label) }
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    onClick = onConfirm,
+                    enabled = target.isNotBlank(),
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChaldeaGold,
+                        contentColor = ChaldeaNavy
+                    )
+                ) {
+                    Text("Guardar término", fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "Descartar",
+                    color = ChaldeaMuted,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clickable { onDiscard() }
+                        .padding(horizontal = 12.dp, vertical = 14.dp)
+                )
+            }
         }
     }
 }

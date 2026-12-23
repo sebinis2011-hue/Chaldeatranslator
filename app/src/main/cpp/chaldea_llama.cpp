@@ -34,6 +34,9 @@ constexpr const char * kStopMarkers[] = {
     "\nINSTRUCCIONES DE TRADUCCIÓN",
     "\nTEXTO ORIGINAL",
     "\n[[OCR_",
+    // OCR-correction prompt header, in case the corrector echoes its template.
+    "\nINSTRUCCIONES DE CORRECCIÓN OCR",
+    "\nTEXTO OCR",
     // Chat turn terminators. Some GGUF conversions do not register the model's
     // end-of-turn token as EOG, so generation keeps going until the token
     // budget is exhausted. Matching these strings stops it right after the

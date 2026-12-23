@@ -40,6 +40,21 @@ class TranslationPipeline(
 ) {
     private val inferenceMutex = Mutex()
 
+    /**
+     * Limpia artefactos de OCR antes de traducir. Aplica la misma barrera de
+     * seguridad que la API: si la corrección no es fiable, devuelve el texto
+     * OCR original, de modo que el corrector nunca invente contenido.
+     */
+    suspend fun correctOcr(text: String): String {
+        require(text.isNotBlank()) { "El texto OCR está vacío." }
+        return inferenceMutex.withLock {
+            val prompt = TranslationCore.buildOcrCorrectionPrompt(text, glossary)
+            val budget = TranslationCore.outputTokenBudget(text)
+            val proposal = engine.translate(prompt, budget).trim()
+            TranslationCore.sanitizeCorrection(text, proposal)
+        }
+    }
+
     suspend fun translate(input: TranslationInput): TranslationOutput {
         require(input.text.isNotBlank()) { "El texto original está vacío." }
         require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
