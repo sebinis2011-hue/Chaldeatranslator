@@ -34,6 +34,17 @@ constexpr const char * kStopMarkers[] = {
     "\nINSTRUCCIONES DE TRADUCCIÓN",
     "\nTEXTO ORIGINAL",
     "\n[[OCR_",
+    // Chat turn terminators. Some GGUF conversions do not register the model's
+    // end-of-turn token as EOG, so generation keeps going until the token
+    // budget is exhausted. Matching these strings stops it right after the
+    // translation and removes the wasted tokens that dominated latency.
+    "<|im_end|>",
+    "<|im_start|>",
+    "<|eot_id|>",
+    "<|endoftext|>",
+    "<|end_of_text|>",
+    "<|end|>",
+    "</s>",
 };
 
 void throw_java(JNIEnv * env, const char * message) {
@@ -309,9 +320,10 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         throw_java(env, "No se pudo crear la cadena de muestreo de llama.cpp.");
         return nullptr;
     }
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_k(20));
-    llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.0f));
-    llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+    // Greedy decoding: llama_sampler_init_greedy() picks the argmax token
+    // directly. The previous top_k(20)+temp(0.0)+dist chain produced the same
+    // deterministic result but sorted the whole vocabulary on every step.
+    llama_sampler_chain_add(sampler, llama_sampler_init_greedy());
 
     std::string output;
     const int32_t requested_limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);

@@ -14,8 +14,8 @@ from fastapi import Depends, FastAPI, Header, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 
 from core.engine import EngineUnavailableError, LlamaCppServerEngine
-from core.prompts import build_translation_prompt
-from core.validator import validate_translation
+from core.prompts import build_ocr_correction_prompt, build_translation_prompt
+from core.validator import sanitize_correction, validate_translation
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -100,6 +100,9 @@ class OcrTranslationRequest(BaseModel):
     content_type: Literal["dialogue", "narration", "thought", "ability"] = "dialogue"
     context: str | None = Field(default=None, max_length=4000)
     regions: list[OcrRegion] = Field(min_length=1, max_length=32)
+    # Correccion OCR previa a la traduccion. Activada por defecto porque limpia
+    # artefactos de lectura; desactivar para traducir sin coste extra de inferencia.
+    correct_ocr: bool = True
 
 
 class TranslationResponse(BaseModel):
@@ -113,6 +116,7 @@ class TranslationResponse(BaseModel):
 class OcrRegionTranslation(BaseModel):
     id: str
     original_text: str
+    corrected_text: str
     translation: str
     bounds: OcrBounds
     valid: bool
@@ -200,6 +204,30 @@ def translate_text(
     return translated, validate_translation(text, translated, glossary)
 
 
+def correct_ocr_text(
+    text: str,
+    *,
+    glossary: dict,
+    engine: LlamaCppServerEngine,
+    max_tokens: int = 512,
+) -> str:
+    """Limpia artefactos de OCR antes de traducir.
+
+    Pasa el texto por el corrector local y aplica la barrera de seguridad
+    `sanitize_correction`: si la correccion no es fiable se conserva el
+    texto OCR original, de modo que el corrector nunca invente contenido.
+    """
+    prompt = build_ocr_correction_prompt(text, glossary=glossary)
+    try:
+        proposal = engine.translate(prompt, max_tokens=max_tokens)
+    except EngineUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    return sanitize_correction(text, proposal)
+
+
 @app.post(
     "/v1/translate",
     response_model=TranslationResponse,
@@ -240,8 +268,15 @@ def translate_ocr(
     glossary = load_fate_glossary()
     translated_regions = []
     for region in payload.regions:
+        corrected = region.text
+        if payload.correct_ocr:
+            corrected = correct_ocr_text(
+                region.text,
+                glossary=glossary,
+                engine=engine,
+            )
         translated, validation = translate_text(
-            region.text,
+            corrected,
             content_type=payload.content_type,
             context=payload.context,
             glossary=glossary,
@@ -251,6 +286,7 @@ def translate_ocr(
             OcrRegionTranslation(
                 id=region.id,
                 original_text=region.text,
+                corrected_text=corrected,
                 translation=translated,
                 bounds=region.bounds,
                 valid=validation["valid"],
