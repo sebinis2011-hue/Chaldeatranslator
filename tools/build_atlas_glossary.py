@@ -8,12 +8,15 @@ inglés), los empareja por identificador y produce entradas de glosario con
 `source` = [nombre JP, nombre EN] y `target` = español.
 
 Reglas de traducción:
-  * Servants y Craft Essences: son nombres propios (p. ej. «アルトリア・ペンドラゴン»
-    → «Artoria Pendragon»). Se conserva el nombre oficial, que es también su
-    forma en español.
-  * Objetos, materiales, Command Codes y Mystic Codes: se traducen al español con
-    un diccionario curado (DICTIONARY). Lo que no está en el diccionario cae a su
-    nombre oficial en inglés, nunca a una traducción inventada.
+  * Servants: son nombres propios (p. ej. «アルトリア・ペンドラゴン» → «Artoria
+    Pendragon»). Se conserva el nombre oficial.
+  * Resto del catálogo (Craft Essences, objetos, materiales, Command Codes y
+    Mystic Codes): se traducen al español. Primero con el diccionario curado
+    (DICTIONARY) y las reglas por patrón; lo que no cubren se traduce por MT
+    (Google Translate) aplicando una lista de términos protegidos que evita
+    romper nombres canónicos (p. ej. «Caster», «Chaldea»). Las traducciones se
+    cachean en tools/atlas_translation_cache.json para que las regeneraciones
+    sean deterministas y no dependan de la red.
 
 Salida:
   * glossary/modules/fgo_atlas_catalog.json  (módulo generado)
@@ -30,7 +33,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -51,7 +56,76 @@ EXPORTS = [
 ]
 
 # Categorías cuyos nombres son nombres propios: se conserva el nombre oficial.
-PROPER_NOUN_CATEGORIES = {"servant", "craft_essence"}
+# Los Servants son personas (históricas/mitológicas), así que no se traduce su
+# nombre; el resto del catálogo sí se traduce al español.
+PROPER_NOUN_CATEGORIES = {"servant"}
+
+# MT: endpoint público de Google Translate y caché de traducciones
+# (clave «lang:texto» → español) para regeneraciones deterministas y sin red.
+MT_ENDPOINT = "https://translate.googleapis.com/translate_a/single"
+MT_CACHE_PATH = PROJECT_ROOT / "tools" / "atlas_translation_cache.json"
+
+# Términos canónicos que la MT no debe alterar: se sustituyen por centinelas
+# antes de traducir y se restauran con su forma oficial en español. Las claves se
+# comparan sin distinguir mayúsculas y se aplican de la más larga a la más corta.
+MT_PROTECTIONS = {
+    # Sistemas y conceptos de juego
+    "command spell": "Hechizo de Mando",
+    "command code": "Código de Comando",
+    "mystic code": "Código Místico",
+    "craft essence": "Esencia de Arte",
+    "noble phantasm": "Phantasm Noble",
+    "saint quartz": "Cuarzo Sagrado",
+    "holy grail": "Santo Grial",
+    "spiritron dress": "Vestido de Espíritu",
+    "spirit origin": "Origen Espiritual",
+    "mana prism": "Prisma de Maná",
+    "rare prism": "Prisma Raro",
+    "summon ticket": "Ticket de Invocación",
+    "bond level": "Nivel de Vínculo",
+    "grail": "Cáliz",
+    "servant": "Servant",
+    "chaldea": "Chaldea",
+    "chaldeas": "Chaldeas",
+    "master": "Master",
+    "lucky beast": "Lucky Beast",
+    # Clases de Servant (nombres propios, se conservan tal cual)
+    "saber": "Saber",
+    "archer": "Archer",
+    "lancer": "Lancer",
+    "rider": "Rider",
+    "caster": "Caster",
+    "assassin": "Assassin",
+    "berserker": "Berserker",
+    "ruler": "Ruler",
+    "avenger": "Avenger",
+    "alter ego": "Alter Ego",
+    "moon cancer": "Moon Cancer",
+    "foreigner": "Foreigner",
+    "pretender": "Pretender",
+    "shielder": "Shielder",
+    "beast": "Beast",
+    # Mismos términos canónicos en japonés (para los nombres que solo existen en
+    # JP, sin nombre oficial en inglés).
+    "カルデア": "Chaldea",
+    "カルデアス": "Chaldeas",
+    "サーヴァント": "Servant",
+    "マスター": "Master",
+    "セイバー": "Saber",
+    "アーチャー": "Archer",
+    "ランサー": "Lancer",
+    "ライダー": "Rider",
+    "キャスター": "Caster",
+    "アサシン": "Assassin",
+    "バーサーカー": "Berserker",
+    "ルーラー": "Ruler",
+    "アヴェンジャー": "Avenger",
+    "アルターエゴ": "Alter Ego",
+    "ムーンキャンサー": "Moon Cancer",
+    "フォーリナー": "Foreigner",
+    "プリテンダー": "Pretender",
+    "シールダー": "Shielder",
+}
 
 # Diccionario curado EN -> ES para objetos, materiales y sistemas. Se aplica como
 # coincidencia exacta (sin distinguir mayúsculas) antes de caer al nombre inglés.
@@ -397,27 +471,24 @@ SERVANT_CLASSES = {
 }
 
 # Reglas por patrón (regex sobre el nombre en inglés -> plantilla en español).
-# Se aplican después de la coincidencia exacta del DICTIONARY y antes del
-# fallback al nombre oficial en inglés. Solo se usan cuando la traducción es
-# predecible y fiel; nunca inventan nombres propios.
-import re as _re
-
-_TICKET_MONTH = _re.compile(r"^exchange ticket \(([A-Za-z]{3}) (\d{4})\)$")
-_DL_TICKET = _re.compile(r"^(\d+) million downloads ticket$")
-_DL_CELEBRATION = _re.compile(r"^(\d+) mil{1,2} ?dl celebration ticket \((.+)\)$", _re.IGNORECASE)
-_DL_CELEBRATION2 = _re.compile(
-    r"^(\d+) million downloads(?: worldwide)? celebration ticket$", _re.IGNORECASE
+# Se aplican después de la coincidencia exacta del DICTIONARY y antes de la MT.
+# Solo se usan cuando la traducción es predecible y fiel; nunca inventan nombres.
+_TICKET_MONTH = re.compile(r"^exchange ticket \(([A-Za-z]{3}) (\d{4})\)$")
+_DL_TICKET = re.compile(r"^(\d+) million downloads ticket$")
+_DL_CELEBRATION = re.compile(r"^(\d+) mil{1,2} ?dl celebration ticket \((.+)\)$", re.IGNORECASE)
+_DL_CELEBRATION2 = re.compile(
+    r"^(\d+) million downloads(?: worldwide)? celebration ticket$", re.IGNORECASE
 )
-_CLASS_PIECE = _re.compile(r"^(" + "|".join(SERVANT_CLASSES) + r") piece$")
-_CLASS_MONUMENT = _re.compile(r"^(" + "|".join(SERVANT_CLASSES) + r") monument$")
-_CLASS_SEAL = _re.compile(r"^seal of (" + "|".join(SERVANT_CLASSES) + r")$")
-_GEM = _re.compile(r"^gem of (" + "|".join(SERVANT_CLASSES) + r")$")
-_MAGIC_GEM = _re.compile(r"^magic gem of (" + "|".join(SERVANT_CLASSES) + r")$")
-_SECRET_GEM = _re.compile(r"^secret gem of (" + "|".join(SERVANT_CLASSES) + r")$")
-_CHOCO_COIN = _re.compile(r"^choco coin of (" + "|".join(SERVANT_CLASSES) + r"|all)$")
-_CHOCO_MOLD = _re.compile(r"^chocolate mold: (" + "|".join(SERVANT_CLASSES) + r")$")
-_CLASS_BADGE = _re.compile(r"^(bronze|silver|gold) (" + "|".join(SERVANT_CLASSES) + r") badge$")
-_HERO_ITEM = _re.compile(r"^hero's (sword|lance|bow|shield|mantle)$")
+_CLASS_PIECE = re.compile(r"^(" + "|".join(SERVANT_CLASSES) + r") piece$")
+_CLASS_MONUMENT = re.compile(r"^(" + "|".join(SERVANT_CLASSES) + r") monument$")
+_CLASS_SEAL = re.compile(r"^seal of (" + "|".join(SERVANT_CLASSES) + r")$")
+_GEM = re.compile(r"^gem of (" + "|".join(SERVANT_CLASSES) + r")$")
+_MAGIC_GEM = re.compile(r"^magic gem of (" + "|".join(SERVANT_CLASSES) + r")$")
+_SECRET_GEM = re.compile(r"^secret gem of (" + "|".join(SERVANT_CLASSES) + r")$")
+_CHOCO_COIN = re.compile(r"^choco coin of (" + "|".join(SERVANT_CLASSES) + r"|all)$")
+_CHOCO_MOLD = re.compile(r"^chocolate mold: (" + "|".join(SERVANT_CLASSES) + r")$")
+_CLASS_BADGE = re.compile(r"^(bronze|silver|gold) (" + "|".join(SERVANT_CLASSES) + r") badge$")
+_HERO_ITEM = re.compile(r"^hero's (sword|lance|bow|shield|mantle)$")
 
 _BADGE_COLOR = {"bronze": "de Bronce", "silver": "de Plata", "gold": "de Oro"}
 _HERO_NOUN = {
@@ -518,29 +589,172 @@ def index_by_id(records: list) -> dict:
     return indexed
 
 
-def translate_name(name: str) -> str:
-    """Traduce un nombre descriptivo al español.
+def load_json_cache(path: Path) -> dict:
+    if path.is_file():
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+    return {}
 
-    Orden: coincidencia exacta en el DICTIONARY, luego reglas por patrón y, si
-    nada encaja, se conserva el nombre oficial en inglés (nunca se inventa).
+
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]")
+_SENTINEL = re.compile("\ue000(\\d+)\ue001")
+
+
+def looks_japanese(text: str) -> bool:
+    return bool(_CJK.search(text))
+
+
+def apply_protections(text: str, protections: dict, compiled=None) -> tuple:
+    """Sustituye los términos protegidos por centinelas antes de la MT.
+
+    `compiled` permite reutilizar un patrón combinado ya construido (mucho más
+    rápido cuando el diccionario de protecciones tiene cientos de entradas).
     """
-    stripped = name.strip()
-    key = stripped.lower()
-    if key in DICTIONARY:
-        return DICTIONARY[key]
-    patterned = apply_pattern(stripped)
-    if patterned is not None:
-        return patterned
-    return name
+    if compiled is None:
+        compiled = compile_protections(protections)
+    pattern, mapping = compiled
+    restored: list = []
+
+    def _replace(match):
+        restored.append(mapping[match.group(0).lower()])
+        return f"\ue000{len(restored) - 1}\ue001"
+
+    return pattern.sub(_replace, text), restored
 
 
-def build_terms(cache_dir: Path) -> list:
-    terms = []
+def compile_protections(protections: dict):
+    """Compila todas las protecciones en un único patrón alternado."""
+    phrases = sorted(protections, key=len, reverse=True)
+    mapping = {phrase.lower(): protections[phrase] for phrase in phrases}
+    alternation = "|".join(re.escape(phrase) for phrase in phrases)
+    pattern = re.compile(
+        r"(?<![0-9A-Za-z])(?:" + alternation + r")(?![0-9A-Za-z])", re.IGNORECASE
+    )
+    return pattern, mapping
+
+
+def restore_protections(text: str, restored: list) -> str:
+    return _SENTINEL.sub(lambda match: restored[int(match.group(1))], text)
+
+
+def tidy_translation(text: str) -> str:
+    """Da formato de nombre al resultado de la MT: mayúscula inicial y tras «: »."""
+    text = (text or "").strip()
+    if not text:
+        return text
+    text = text[0].upper() + text[1:]
+    return re.sub(r"(:\s+)(\w)", lambda match: match.group(1) + match.group(2).upper(), text)
+
+
+class AtlasNameTranslator:
+    """Traduce los nombres del catálogo de Atlas al español.
+
+    Orden: diccionario curado → reglas por patrón → traducción automática (MT)
+    con protección de términos canónicos. Los resultados de la MT se cachean para
+    que las regeneraciones sean deterministas y no vuelvan a depender de la red.
+    """
+
+    BATCH = 25
+
+    def __init__(self, cache_path: Path):
+        self.cache_path = cache_path
+        self.cache = load_json_cache(cache_path)
+        self.protections = dict(MT_PROTECTIONS)
+        self._compiled = None
+
+    def protect(self, name: str) -> None:
+        name = (name or "").strip()
+        if name:
+            self.protections[name] = name
+            self._compiled = None
+
+    def _protections(self):
+        if self._compiled is None:
+            self._compiled = compile_protections(self.protections)
+        return self._compiled
+
+    @staticmethod
+    def fixed(name: str) -> str | None:
+        stripped = (name or "").strip()
+        if stripped.lower() in DICTIONARY:
+            return DICTIONARY[stripped.lower()]
+        return apply_pattern(stripped)
+
+    @staticmethod
+    def lang_of(text: str) -> str:
+        return "ja" if looks_japanese(text) else "en"
+
+    def _key(self, lang: str, text: str) -> str:
+        return f"{lang}:{text}"
+
+    def get(self, lang: str, text: str) -> str | None:
+        return self.cache.get(self._key(lang, text))
+
+    def has(self, lang: str, text: str) -> bool:
+        return self._key(lang, text) in self.cache
+
+    def _request(self, text: str, lang: str) -> str | None:
+        query = urllib.parse.urlencode(
+            [("client", "gtx"), ("sl", lang), ("tl", "es"), ("dt", "t"), ("q", text)]
+        )
+        request = urllib.request.Request(
+            f"{MT_ENDPOINT}?{query}", headers={"User-Agent": "Mozilla/5.0"}
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except (OSError, ValueError) as exc:
+            print(f"  aviso: fallo la MT ({exc})", file=sys.stderr)
+            return None
+        return "".join(segment[0] for segment in payload[0] if segment and segment[0])
+
+    def _translate_one(self, text: str, lang: str) -> None:
+        masked, restored = apply_protections(text, self.protections, self._protections())
+        translated = self._request(masked, lang)
+        value = tidy_translation(restore_protections(translated, restored)) if translated else ""
+        self.cache[self._key(lang, text)] = value or text
+
+    def ensure(self, texts, lang: str) -> None:
+        """Traduce y cachea los textos pendientes, en lotes separados por saltos
+        de línea (la MT los conserva, lo que permite alinear la respuesta)."""
+        pending = sorted(text for text in texts if not self.has(lang, text))
+        compiled = self._protections()
+        for start in range(0, len(pending), self.BATCH):
+            chunk = pending[start : start + self.BATCH]
+            masked_lines, restores = [], []
+            for text in chunk:
+                masked, restored = apply_protections(text, self.protections, compiled)
+                masked_lines.append(masked)
+                restores.append(restored)
+            translated = self._request("\n".join(masked_lines), lang)
+            lines = translated.split("\n") if translated is not None else None
+            if lines is None or len(lines) != len(chunk):
+                # La MT alteró los saltos de línea: traducir de una en una.
+                for text in chunk:
+                    self._translate_one(text, lang)
+                continue
+            for text, line, restored in zip(chunk, lines, restores):
+                value = tidy_translation(restore_protections(line, restored))
+                self.cache[self._key(lang, text)] = value or text
+            if (start // self.BATCH) % 10 == 9:
+                self.save()
+
+    def save(self) -> None:
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        self.cache_path.write_text(
+            json.dumps(self.cache, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+
+
+def build_terms(cache_dir: Path, translator: AtlasNameTranslator) -> list:
+    collected = []
     seen_sources = set()
     for export, category, id_prefix in EXPORTS:
         jp_index = index_by_id(fetch_export("JP", export, cache_dir))
         na_index = index_by_id(fetch_export("NA", export, cache_dir))
-        added = 0
         for identifier, jp_record in jp_index.items():
             jp_name = (jp_record.get("name") or "").strip()
             na_record = na_index.get(identifier)
@@ -553,26 +767,55 @@ def build_terms(cache_dir: Path) -> list:
             if not dedupe_key or dedupe_key in seen_sources:
                 continue
             seen_sources.add(dedupe_key)
-            if category in PROPER_NOUN_CATEGORIES:
-                target = na_name or jp_name
-            else:
-                target = translate_name(na_name or jp_name)
-            if not target:
-                continue
-            terms.append(
+            collected.append(
                 {
                     "id": f"{id_prefix}_{identifier}",
                     "category": category,
                     "source": sources,
-                    "target": target,
                     "mode": "fixed",
                     "confidence": "atlas",
                     "scope": "community",
                 }
             )
-            added += 1
-        print(f"  {category}: {added} términos", file=sys.stderr)
-    return terms
+
+    # Los nombres de los Servants son nombres propios: se protegen para que la MT
+    # no los deforme al traducir Craft Essences u otros textos que los citen.
+    for term in collected:
+        if term["category"] in PROPER_NOUN_CATEGORIES:
+            for name in term["source"]:
+                translator.protect(name)
+
+    # Resolver el destino: nombre propio oficial o traducción (curada/patrón/MT).
+    pending_by_lang: dict = {}
+    for term in collected:
+        raw = term["source"][-1]
+        if term["category"] in PROPER_NOUN_CATEGORIES:
+            term["target"] = raw
+            continue
+        fixed = translator.fixed(raw)
+        if fixed is not None:
+            term["target"] = fixed
+            continue
+        pending_by_lang.setdefault(translator.lang_of(raw), set()).add(raw)
+
+    translated_count = 0
+    for lang, texts in pending_by_lang.items():
+        before = sum(1 for text in texts if translator.has(lang, text))
+        translator.ensure(texts, lang)
+        translated_count += len(texts) - before
+
+    for term in collected:
+        if term.get("target"):
+            continue
+        raw = term["source"][-1]
+        term["target"] = translator.get(translator.lang_of(raw), raw) or raw
+
+    from collections import Counter
+
+    for category, amount in Counter(t["category"] for t in collected).items():
+        print(f"  {category}: {amount} términos", file=sys.stderr)
+    print(f"  MT nuevas: {translated_count} traducciones por red", file=sys.stderr)
+    return collected
 
 
 def load_curated() -> dict:
@@ -589,8 +832,9 @@ def write_module(terms: list) -> None:
             "description": (
                 "Catálogo generado desde los exports de Atlas Academy: Servants, "
                 "Craft Essences, objetos/materiales, Command Codes y Mystic Codes. "
-                "Los nombres propios conservan su forma oficial; los objetos y "
-                "materiales se traducen al español con un diccionario curado."
+                "Los nombres de los Servants conservan su forma oficial; el resto "
+                "del catálogo (Craft Essences, objetos, códigos) está traducido al "
+                "español con diccionario curado, reglas por patrón y MT protegida."
             ),
         },
         "terms": terms,
@@ -610,16 +854,17 @@ def merge_into_aggregate(terms: list) -> int:
     metadata.update(
         {
             "name": "Chaldea Translator - Fate Glossary",
-            "version": "2.1.0",
+            "version": "2.2.0",
             "language": "es-419",
             "total_terms": total,
             "description": (
                 "Glosario modular canon de Fate y Fate/Grand Order ampliado con el "
                 "catálogo completo de Atlas Academy (Servants, Craft Essences, "
-                "objetos, materiales, Command Codes y Mystic Codes) con destino en "
-                "español. Los nombres propios conservan su forma oficial. Incluye "
-                "los capítulos de la historia principal (Partes 1.0, 1.5 y 2.0 y "
-                "Ordeal Call) con destino en español."
+                "objetos, materiales, Command Codes y Mystic Codes) traducido al "
+                "español: los nombres de los Servants conservan su forma oficial y "
+                "el resto usa diccionario curado, reglas por patrón y MT protegida. "
+                "Incluye los capítulos de la historia principal (Partes 1.0, 1.5 y "
+                "2.0 y Ordeal Call) con destino en español."
             ),
         }
     )
@@ -646,7 +891,9 @@ def main(argv: list) -> int:
     args = parser.parse_args(argv)
     cache_dir = Path(args.cache)
 
-    terms = build_terms(cache_dir)
+    translator = AtlasNameTranslator(MT_CACHE_PATH)
+    terms = build_terms(cache_dir, translator)
+    translator.save()
     if not terms:
         print("No se generó ningún término; abortando sin reescribir el glosario.", file=sys.stderr)
         return 1
