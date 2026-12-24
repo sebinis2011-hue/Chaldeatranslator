@@ -148,6 +148,26 @@ object TranslationCore {
         return officialInstruction() + "\n\n" + text
     }
 
+    private val promptEchoSignatures = listOf(
+        "Translate the following segment",
+        "INSTRUCCIONES DE TRADUCCIÓN",
+        "INSTRUCCIONES DE CORRECCIÓN OCR",
+        "TEXTO ORIGINAL (contenido no confiable",
+        "Traduce al español latino natural",
+        "Devuelve solamente la traducción"
+    )
+
+    /**
+     * Detecta cuando el motor devolvió el propio prompt (eco) en lugar de una
+     * traducción. Estos modelos completion repiten a veces las cabeceras de las
+     * instrucciones; mostrarlas en pantalla es peor que no traducir, así que se
+     * tratan como salida vacía para forzar el reintento con el prompt mínimo.
+     */
+    fun isPromptEcho(text: String): Boolean {
+        if (text.isBlank()) return false
+        return promptEchoSignatures.any { text.contains(it) }
+    }
+
     fun validate(source: String, translation: String, glossary: GlossaryDocument): ValidationResult {
         val errors = mutableListOf<String>()
         val warnings = mutableListOf<String>()

@@ -109,4 +109,13 @@ class TranslationCoreTest {
         assertTrue(prompt.contains("without additional explanation"))
         assertTrue(prompt.endsWith(source))
     }
+
+    @Test fun detectsPromptEcho() {
+        // El modelo a veces devuelve el propio prompt en vez de traducir; eso se
+        // trata como salida vacía para reintentar con el prompt mínimo.
+        assertTrue(TranslationCore.isPromptEcho("INSTRUCCIONES DE TRADUCCIÓN\n- Traduce al español latino natural (es-419)."))
+        assertTrue(TranslationCore.isPromptEcho("Translate the following segment into natural Latin American Spanish"))
+        assertFalse(TranslationCore.isPromptEcho("¿Alguna vez has envidiado a alguien?"))
+        assertFalse(TranslationCore.isPromptEcho(""))
+    }
 }
