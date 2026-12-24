@@ -94,7 +94,7 @@ ENTRY_PREFIX = {
 MODULE_VERSION = "2.0.0"
 
 # Leading arc markers in war long names: "1/", "1.5/", "２/" (full width).
-_ARC_MARKER = re.compile(r"^[0-9０-９.．]{1,4}[/／]")
+_ARC_MARKER = re.compile("^[0-9０-９.．]{1,4}[/／]")
 
 
 def cache_dir() -> pathlib.Path:
@@ -134,8 +134,8 @@ def clean(value) -> str:
 
 
 def split_long_name(long_name) -> tuple[str, str]:
-    """'Singularity F:\\nFlame Contaminated City: Fuyuki' -> title, subtitle."""
-    parts = [clean(p) for p in (long_name or "").split("\n") if clean(p)]
+    """'Singularity F' / 'Flame Contaminated City: Fuyuki' -> title, subtitle."""
+    parts = [clean(p) for p in (long_name or "").splitlines() if clean(p)]
     if not parts:
         return "", ""
     title = _ARC_MARKER.sub("", parts[0]).rstrip(":：").strip()
@@ -166,7 +166,10 @@ NOTICE_MARKERS = (
 
 
 def usable_name(value) -> str:
-    text = re.sub(r"\\s+", " ", clean(value))
+    # Equivalent to re.sub(r-whitespace-plus, single space) but written with
+    # str.split/join so the file carries no backslashes at all: text
+    # transports that rewrite escapes cannot corrupt the logic.
+    text = " ".join(clean(value).split())
     if not 1 <= len(text) <= MAX_NAME_LEN:
         return ""
     if any(marker in text for marker in NOTICE_MARKERS):
@@ -334,7 +337,7 @@ def main() -> int:
         "entries": entries,
     }
 
-    payload = json.dumps(module, ensure_ascii=False, indent=1) + "\n"
+    payload = json.dumps(module, ensure_ascii=False, indent=1) + chr(10)
     for path in (module_path, asset_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(payload, encoding="utf-8")
