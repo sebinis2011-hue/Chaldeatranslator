@@ -1,0 +1,292 @@
+{
+  "module": {
+    "id": "fgo_story_chapters",
+    "name": "Capítulos de la historia principal (Partes 1.0, 1.5, 2.0 y Ordeal Call)",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "low",
+    "version": "1.0.0",
+    "sources": [
+      "https://fate-go.us/world/1st/",
+      "https://fate-go.us/world/eor/",
+      "https://fate-go.us/world/cil/",
+      "https://news.fate-go.jp/2024/new_chapter_id/"
+    ],
+    "notes": "Títulos de capítulo con los nombres de lugar oficiales. La parte descriptiva se traduce al español; los nombres propios y topónimos (Orleans, Camelot, Atlantis, Paper Moon, etc.) se conservan tal cual. Se añaden como 'fixed' para que el traductor use siempre la misma forma en pantalla."
+  },
+  "terms": [
+    {
+      "id": "observer_at_the_timeless_temple",
+      "category": "fgo_story",
+      "source": ["Observer at the Timeless Temple"],
+      "target": "Observador en el Templo Intemporal",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre de la Parte 1.0 (la batalla contra las siete Singularidades y Goetia)."
+    },
+    {
+      "id": "singularity_f_fuyuki",
+      "category": "fgo_story",
+      "source": ["Singularity F: Contaminated City in Flames, Fuyuki", "特異点F 炎上汚染都市 冬木"],
+      "target": "Singularidad F: Ciudad Contaminada por las Llamas, Fuyuki",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity_1_orleans",
+      "category": "fgo_story",
+      "source": ["The Hundred Years' War of the Dragons, Orleans", "邪竜百年戦争 オルレアン"],
+      "target": "Singularidad I: La Guerra de los Cien Años de los Dragones, Orleans",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity_2_septem",
+      "category": "fgo_story",
+      "source": ["The Eternal Madness Empire, Septem", "永続狂気帝国 セプテム"],
+      "target": "Singularidad II: El Eterno Imperio de la Locura, Septem",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity_3_okeanos",
+      "category": "fgo_story",
+      "source": ["The Blockade's Final Ocean, Okeanos", "封鎖終局四海 オケアノス"],
+      "target": "Singularidad III: El Océano Final del Bloqueo, Okeanos",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity_4_london",
+      "category": "fgo_story",
+      "source": ["The Demonic Fog City of Death, London", "死界魔霧都市 ロンドン"],
+      "target": "Singularidad IV: La Ciudad de la Niebla Demoníaca de la Muerte, Londres",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity_5_e_pluribus_unum",
+      "category": "fgo_story",
+      "source": ["North American Myth War, E Pluribus Unum", "北米神話大戦 イ・プルーリバス・ウナム"],
+      "target": "Singularidad V: La Guerra Mítica de Norteamérica, E Pluribus Unum",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity_6_camelot",
+      "category": "fgo_story",
+      "source": ["Divine Round Table Domain, Camelot", "神聖円卓領域 キャメロット"],
+      "target": "Singularidad VI: El Dominio Sagrado de la Mesa Redonda, Camelot",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity_7_babylonia",
+      "category": "fgo_story",
+      "source": ["Absolute Demonic Front, Babylonia", "絶対魔獣戦線 バビロニア"],
+      "target": "Singularidad VII: El Frente Demoníaco Absoluto, Babylonia",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "final_singularity_solomon",
+      "category": "fgo_story",
+      "source": ["Final Singularity: Grand Temple of Time, Solomon", "終局特異点 冠位時間神殿 ソロモン"],
+      "target": "Singularidad Final: El Gran Templo del Tiempo, Salomón",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "epic_of_remnant",
+      "category": "fgo_story",
+      "source": ["Epic of Remnant"],
+      "target": "Epic of Remnant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre de la Parte 1.5; se conserva como nombre propio de la obra."
+    },
+    {
+      "id": "pseudo_singularity_1_shinjuku",
+      "category": "fgo_story",
+      "source": ["Quarantined Territory of Malice, Shinjuku", "悪性隔絶魔境 新宿"],
+      "target": "Pseudosingularidad I: El Territorio Aislado de la Malicia, Shinjuku",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "pseudo_singularity_2_agartha",
+      "category": "fgo_story",
+      "source": ["Subterranean World of Folklore, Agartha", "伝承地底世界 アガルタ"],
+      "target": "Pseudosingularidad II: El Mundo Subterráneo del Folclore, Agartha",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "pseudo_singularity_3_shimousa",
+      "category": "fgo_story",
+      "source": ["The Stage of Carnage, Shimousa", "屍山血河舞台 下総国"],
+      "target": "Pseudosingularidad III: El Escenario de la Carnicería, Shimousa",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "pseudo_singularity_4_salem",
+      "category": "fgo_story",
+      "source": ["The Forbidden Advent Garden, Salem", "禁忌降臨庭園 セイレム"],
+      "target": "Pseudosingularidad IV: El Jardín de la Llegada Prohibida, Salem",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "pseudo_singularity_ex_seraph",
+      "category": "fgo_story",
+      "source": ["Abyssal Cyber Paradise, SE.RA.PH", "深海電脳楽土 SE.RA.PH"],
+      "target": "Pseudosingularidad EX: El Paraíso Cibernético Abisal, SE.RA.PH",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "cosmos_in_the_lostbelt",
+      "category": "fgo_story",
+      "source": ["Cosmos in the Lostbelt"],
+      "target": "Cosmos in the Lostbelt",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre de la Parte 2.0; se conserva como nombre propio de la obra."
+    },
+    {
+      "id": "lostbelt_1_anastasia",
+      "category": "fgo_story",
+      "source": ["Permafrost Empire, Anastasia", "永久凍土帝国 アナスタシア"],
+      "target": "El Imperio del Permafrost, Anastasia",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "lostbelt_2_gotterdammerung",
+      "category": "fgo_story",
+      "source": ["The Unfading Glaciated Century, Götterdämmerung", "無間氷焔世紀 ゲッテルデメルング"],
+      "target": "El Siglo del Hielo Eterno, Götterdämmerung",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "lostbelt_3_sin",
+      "category": "fgo_story",
+      "source": ["The Synchronized Intellect Nation, S I N", "人智統合真国 シン"],
+      "target": "La Nación de la Inteligencia Unificada, S I N",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "lostbelt_4_yugakshetra",
+      "category": "fgo_story",
+      "source": ["Saṃsāra of Genesis and Terminus, Yugakshetra", "創世滅亡輪廻 ユガ・クシェートラ"],
+      "target": "El Samsara del Génesis y el Fin, Yugakshetra",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "lostbelt_5_atlantis",
+      "category": "fgo_story",
+      "source": ["Ancient Ocean of the Dreadnought Gods, Atlantis", "神代巨神海洋 アトランティス"],
+      "target": "El Océano Antiguo de los Dioses Colosales, Atlantis",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "lostbelt_5_olympus",
+      "category": "fgo_story",
+      "source": ["Interstellar Mountainous City, Olympus", "星間都市山脈 オリュンポス"],
+      "target": "La Ciudad Montañosa Interestelar, Olympus",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "lostbelt_6_avalon_le_fae",
+      "category": "fgo_story",
+      "source": ["Fae Round Table Domain, Avalon le Fae", "妖精円卓領域 アヴァロン・ル・フェ"],
+      "target": "El Dominio Feérico de la Mesa Redonda, Avalon le Fae",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "lostbelt_7_nahui_mictlan",
+      "category": "fgo_story",
+      "source": ["Golden Sea of Trees, Nahui Mictlān", "黄金樹海紀行 ナウイ・ミクトラン"],
+      "target": "El Mar Dorado de los Árboles, Nahui Mictlān",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "ordeal_call",
+      "category": "fgo_story",
+      "source": ["Ordeal Call", "奏章"],
+      "target": "Ordeal Call",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre del arco que sigue a la Parte 2.0. Se conserva en su forma oficial."
+    },
+    {
+      "id": "ordeal_call_1_paper_moon",
+      "category": "fgo_story",
+      "source": ["Ordeal Call I: Paper Moon", "Zero Compass Inner Domain, Paper Moon", "虚数コンパス内界 ペーパームーン"],
+      "target": "Ordeal Call I: El Dominio Interior de la Brújula Cero, Paper Moon",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "ordeal_call_2_id",
+      "category": "fgo_story",
+      "source": ["Ordeal Call II: Id", "The Inescapable Gehenna, Id", "不可逆廃棄孔 イド"],
+      "target": "Ordeal Call II: La Gehena Ineludible, Id",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "ordeal_call_3_archetype_inception",
+      "category": "fgo_story",
+      "source": ["Ordeal Call III: Archetype Inception", "Bellum Novae Humanitatis, Archetype Inception"],
+      "target": "Ordeal Call III: Bellum Novae Humanitatis, Archetype Inception",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "ordeal_call_4_trinity_metatronius",
+      "category": "fgo_story",
+      "source": ["Ordeal Call IV: Trinity Metatronius", "Trinity Metatronius"],
+      "target": "Ordeal Call IV: Trinity Metatronius",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo"
+    }
+  ]
+}

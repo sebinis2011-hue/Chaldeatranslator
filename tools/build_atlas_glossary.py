@@ -610,14 +610,16 @@ def merge_into_aggregate(terms: list) -> int:
     metadata.update(
         {
             "name": "Chaldea Translator - Fate Glossary",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "language": "es-419",
             "total_terms": total,
             "description": (
                 "Glosario modular canon de Fate y Fate/Grand Order ampliado con el "
                 "catálogo completo de Atlas Academy (Servants, Craft Essences, "
                 "objetos, materiales, Command Codes y Mystic Codes) con destino en "
-                "español. Los nombres propios conservan su forma oficial."
+                "español. Los nombres propios conservan su forma oficial. Incluye "
+                "los capítulos de la historia principal (Partes 1.0, 1.5 y 2.0 y "
+                "Ordeal Call) con destino en español."
             ),
         }
     )
