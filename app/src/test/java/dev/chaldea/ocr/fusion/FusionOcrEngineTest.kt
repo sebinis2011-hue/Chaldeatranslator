@@ -8,16 +8,14 @@ import dev.chaldea.ocr.OcrResult
 import dev.chaldea.ocr.TextBounds
 import dev.chaldea.ocr.TextRegion
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /**
- * Behavioural contract of the Chaldea OCR fusion (MeikiOCR primary + PaddleOCR fallback).
- *
- * The selection policy is a pure function ([selectFusedResult]) so it is exercised here
- * without Android engine plumbing.
+ * Behavioural contract of the Chaldea OCR fusion (single engine merging MeikiOCR
+ * and PaddleOCR). The merge policy is a pure function ([fuseRegions]) so it is
+ * exercised here without Android engine plumbing.
  */
 class FusionOcrEngineTest {
 
@@ -54,48 +52,77 @@ class FusionOcrEngineTest {
     }
 
     @Test
-    fun primaryTextWinsAndSecondaryIsNotConsulted() {
-        var consulted = false
-        val chosen = selectFusedResult(Result.success(ocrResult("primary", "オルガマリー"))) {
-            consulted = true
-            Result.success(ocrResult("secondary", "才儿力了少一"))
-        }
+    fun nonOverlappingRegionsFromBothEnginesAreMerged() {
+        val primary = ocrResult("meiki", region("オルガマリー", 0, 0, 40, 10))
+        val secondary = ocrResult("paddle", region("BONUS", 50, 60, 90, 70))
 
-        assertEquals("primary", chosen.engineId)
-        assertFalse("Secondary engine must not run when the primary found text.", consulted)
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(2, fused.regions.size)
+        assertEquals("オルガマリー", fused.regions[0].text)
+        assertEquals("BONUS", fused.regions[1].text)
     }
 
     @Test
-    fun blankPrimaryFallsBackToSecondary() {
-        val chosen = selectFusedResult(Result.success(ocrResult("primary", "   "))) {
-            Result.success(ocrResult("secondary", "オルガマリー"))
-        }
+    fun overlappingDuplicateIsKeptOnceAndHigherConfidenceWins() {
+        val primary = ocrResult("meiki", region("オルガ", 0, 0, 40, 10, confidence = 0.40f))
+        val secondary = ocrResult("paddle", region("オルガマリー", 1, 1, 41, 11, confidence = 0.95f))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("オルガマリー", fused.regions[0].text)
+    }
+
+    @Test
+    fun overlappingDuplicatePrefersPrimaryOnEqualConfidence() {
+        val primary = ocrResult("meiki", region("primary", 0, 0, 40, 10, confidence = 0.80f))
+        val secondary = ocrResult("paddle", region("secondary", 1, 1, 41, 11, confidence = 0.80f))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("primary", fused.regions[0].text)
+    }
+
+    @Test
+    fun emptyPrimaryStillMergesSecondaryText() {
+        val primary = ocrResult("meiki")
+        val secondary = ocrResult("paddle", region("I ask you!", 5, 5, 60, 15))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("I ask you!", fused.regions[0].text)
+    }
+
+    @Test
+    fun blankSecondaryRegionsAreIgnored() {
+        val primary = ocrResult("meiki", region("text", 0, 0, 10, 10))
+        val secondary = ocrResult("paddle", region("   ", 0, 0, 10, 10))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("text", fused.regions[0].text)
+    }
+
+    @Test
+    fun primaryFailureUsesSecondaryText() {
+        val chosen = fuseRegions(
+            Result.failure(IllegalStateException("meiki failed")),
+            Result.success(ocrResult("secondary", region("text", 0, 0, 10, 10))),
+        )
 
         assertEquals("secondary", chosen.engineId)
+        assertEquals(1, chosen.regions.size)
     }
 
     @Test
-    fun nonBlankPrimaryLatinTextIsKeptWithoutFallback() {
-        // MeikiOCR reads Latin letters but drops spaces; the fusion keeps that result
-        // instead of silently swapping in the space-aware secondary engine. This test
-        // pins the current, known limitation so any future "route Latin to Paddle"
-        // change is an explicit decision.
-        var consulted = false
-        val chosen = selectFusedResult(Result.success(ocrResult("meiki", "Iaskyou!AreyoumyMaster?"))) {
-            consulted = true
-            Result.success(ocrResult("paddle", "I ask you! Are you my Master?"))
-        }
+    fun successWithoutFallbackKeepsPrimary() {
+        val primary = ocrResult("primary", region("text", 0, 0, 10, 10))
 
-        assertEquals("meiki", chosen.engineId)
-        assertFalse(consulted)
-    }
-
-    @Test
-    fun bothBlankKeepsPrimaryResult() {
-        val primary = ocrResult("primary", "")
-        val chosen = selectFusedResult(Result.success(primary)) {
-            Result.success(ocrResult("secondary", ""))
-        }
+        val chosen = fuseRegions(Result.success(primary), null)
 
         assertSame(primary, chosen)
     }
@@ -105,19 +132,10 @@ class FusionOcrEngineTest {
         val error = IllegalStateException("meiki failed")
 
         val thrown = assertThrows(IllegalStateException::class.java) {
-            selectFusedResult(Result.failure<OcrResult>(error), null)
+            fuseRegions(Result.failure<OcrResult>(error), null)
         }
 
         assertSame(error, thrown)
-    }
-
-    @Test
-    fun primaryFailureUsesSecondaryText() {
-        val chosen = selectFusedResult(Result.failure<OcrResult>(IllegalStateException("meiki failed"))) {
-            Result.success(ocrResult("secondary", "text"))
-        }
-
-        assertEquals("secondary", chosen.engineId)
     }
 
     @Test
@@ -125,9 +143,10 @@ class FusionOcrEngineTest {
         val secondaryError = IllegalStateException("paddle failed")
 
         val thrown = assertThrows(IllegalStateException::class.java) {
-            selectFusedResult(Result.failure<OcrResult>(IllegalStateException("meiki failed"))) {
-                Result.failure<OcrResult>(secondaryError)
-            }
+            fuseRegions(
+                Result.failure(IllegalStateException("meiki failed")),
+                Result.failure(secondaryError),
+            )
         }
 
         assertSame(secondaryError, thrown)
@@ -150,9 +169,15 @@ class FusionOcrEngineTest {
         }
     }
 
-    private fun region(text: String): TextRegion =
-        TextRegion(text = text, bounds = TextBounds(0, 0, 10, 10), confidence = 0.9f)
+    private fun region(
+        text: String,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+        confidence: Float? = 0.9f,
+    ): TextRegion = TextRegion(text = text, bounds = TextBounds(left, top, right, bottom), confidence = confidence)
 
-    private fun ocrResult(engineId: String, vararg texts: String): OcrResult =
-        OcrResult(100, 100, texts.map(::region), engineId)
+    private fun ocrResult(engineId: String, vararg regions: TextRegion): OcrResult =
+        OcrResult(100, 100, regions.toList(), engineId)
 }
