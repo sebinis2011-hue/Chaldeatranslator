@@ -617,12 +617,15 @@ class FloatingTranslatorService : Service() {
                         continue
                     }
 
+                    recordTranslationDiagnostic("Traducción solicitada: ${blocks.size} bloque(s). Preparando motor…")
+
                     val engine = ChaldeaRuntime.engine
                     val model = resolveModelFile()
                     if (!engine.runtimeInfo().modelLoaded) {
                         check(model.isFile && model.length() > 0L) {
                             "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
                         }
+                        recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
                     }
                     val pipeline = cachedTranslationPipeline ?: run {
@@ -647,6 +650,8 @@ class FloatingTranslatorService : Service() {
                     } else {
                         blocks
                     }
+                    var renderedTranslations = 0
+                    var sampleTranslation = ""
                     translationBlocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
                         val uncached = batch.filter { (_, block) ->
                             translationCache.get(sourceMode.toString() + "|" + block.text) == null
@@ -695,11 +700,22 @@ class FloatingTranslatorService : Service() {
                                 }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (translated.isNotBlank()) {
+                                renderedTranslations++
+                                if (sampleTranslation.isEmpty()) sampleTranslation = translated
                                 block.backgroundPatch?.let { patch ->
                                     showTranslatedBlock(block.text, block.bounds, translated, block.backgroundColor, patch)
                                 }
                             }
                         }
+                    }
+                    if (renderedTranslations > 0) {
+                        recordTranslationDiagnostic(
+                            "Traducción OK: $renderedTranslations de ${translationBlocks.size} bloque(s) · «${sampleTranslation.take(60)}»"
+                        )
+                    } else {
+                        recordTranslationDiagnostic(
+                            "Traducción sin texto: el motor no devolvió nada para ${translationBlocks.size} bloque(s)."
+                        )
                     }
 
                     // The newest stable frame always wins: a later batch overwrites
@@ -711,7 +727,7 @@ class FloatingTranslatorService : Service() {
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
-                recordDiagnostic("Error de traducción OCR: $detail")
+                recordTranslationDiagnostic("Error de traducción: $detail")
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
@@ -915,6 +931,7 @@ class FloatingTranslatorService : Service() {
                     check(model.isFile && model.length() > 0L) {
                         "Importa primero el GGUF en ChaldeaTranslator."
                     }
+                    recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
                     withContext(Dispatchers.IO) { engine.loadModel(model) }
                 }
                 captureEnabled.set(true)
@@ -925,9 +942,11 @@ class FloatingTranslatorService : Service() {
                     UserGlossary.knownSources(this@FloatingTranslatorService)
                 }
                 recordDiagnostic("OCR (${ocrEngine?.engineId}) y motor local listos. Captura activa.")
+                recordTranslationDiagnostic("Motor local listo: ${resolveModelFile().name}. Esperando diálogo…")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
                 recordDiagnostic("Error al preparar modelos: $detail")
+                recordTranslationDiagnostic("Error al preparar modelos: $detail")
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = detail
             }
@@ -980,9 +999,21 @@ class FloatingTranslatorService : Service() {
             .apply()
     }
 
+    /**
+     * Estado del último intento de traducción, en su propia clave para que el
+     * aviso de OCR (que se reescribe en cada fotograma) no lo tape y así poder
+     * ver si la traducción se ejecuta, qué devuelve o por qué falla.
+     */
+    private fun recordTranslationDiagnostic(message: String) {
+        getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
+            .putString(DIAGNOSTICS_LAST_TRANSLATION, message)
+            .putLong(DIAGNOSTICS_TRANSLATION_UPDATED_AT, System.currentTimeMillis())
+            .apply()
+    }
+
     private fun recordTranslationTiming(label: String, startedAt: Long, tokenBudget: Int) {
         val elapsed = SystemClock.elapsedRealtime() - startedAt
-        recordDiagnostic("Traducción $label: ${elapsed} ms (presupuesto ${tokenBudget} tokens).")
+        recordTranslationDiagnostic("Traducción $label: ${elapsed} ms (presupuesto ${tokenBudget} tokens).")
     }
 
     private fun dp(value: Int): Int =
@@ -1069,6 +1100,10 @@ class FloatingTranslatorService : Service() {
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
         const val DIAGNOSTICS_LAST_STATUS = "last_status"
         const val DIAGNOSTICS_UPDATED_AT = "updated_at"
+        // Estado del último intento de traducción, en su propia clave para que
+        // el aviso de OCR (reescrito en cada fotograma) no lo tape.
+        const val DIAGNOSTICS_LAST_TRANSLATION = "last_translation"
+        const val DIAGNOSTICS_TRANSLATION_UPDATED_AT = "translation_updated_at"
         // OCR engine selection (see SettingsScreen). Default is the fused engine.
         const val OCR_ENGINE_PREFS = "chaldea_ocr"
         const val PREF_OCR_ENGINE = "ocr_engine"
