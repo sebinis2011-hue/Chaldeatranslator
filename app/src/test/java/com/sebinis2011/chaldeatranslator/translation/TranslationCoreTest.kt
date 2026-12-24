@@ -92,4 +92,30 @@ class TranslationCoreTest {
         assertEquals(64, TranslationCore.outputTokenBudget(""))
         assertEquals(64, TranslationCore.outputTokenBudget("はい"))
     }
+
+    @Test fun promptLeadsWithTheOfficialModelInstruction() {
+        // Los GGUF de traducción (HY-MT / Index-Translate) son completion-style:
+        // el prompt debe empezar por el disparo oficial en inglés, no por una
+        // cabecera en español, o el modelo devuelve vacío.
+        val prompt = TranslationCore.buildPrompt("足元に気をつけて", GlossaryDocument(terms = emptyList()))
+        assertTrue(prompt.startsWith("Translate the following segment into"))
+        assertTrue(prompt.contains("without additional explanation"))
+    }
+
+    @Test fun fallbackPromptMatchesTheDocumentedMinimalFormat() {
+        val source = "令呪を使い、宝具を解放する。"
+        val prompt = TranslationCore.buildFallbackPrompt(source)
+        assertTrue(prompt.startsWith("Translate the following segment into"))
+        assertTrue(prompt.contains("without additional explanation"))
+        assertTrue(prompt.endsWith(source))
+    }
+
+    @Test fun detectsPromptEcho() {
+        // El modelo a veces devuelve el propio prompt en vez de traducir; eso se
+        // trata como salida vacía para reintentar con el prompt mínimo.
+        assertTrue(TranslationCore.isPromptEcho("INSTRUCCIONES DE TRADUCCIÓN\n- Traduce al español latino natural (es-419)."))
+        assertTrue(TranslationCore.isPromptEcho("Translate the following segment into natural Latin American Spanish"))
+        assertFalse(TranslationCore.isPromptEcho("¿Alguna vez has envidiado a alguien?"))
+        assertFalse(TranslationCore.isPromptEcho(""))
+    }
 }
