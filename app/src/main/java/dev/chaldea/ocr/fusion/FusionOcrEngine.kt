@@ -158,8 +158,12 @@ private fun area(bounds: TextBounds): Long = bounds.width.toLong() * bounds.heig
  */
 private fun isBetterReading(candidate: TextRegion, existing: TextRegion): Boolean {
     val candidateCjk = hasCjk(candidate.text)
-    if (candidateCjk != hasCjk(existing.text)) return candidateCjk
-    if (spaceAwareReadingWins(candidate, existing)) return true
+    val existingCjk = hasCjk(existing.text)
+    if (candidateCjk != existingCjk) return candidateCjk
+    // Space awareness only helps Latin: Japanese uses no inter-word spaces, so a
+    // spaced Japanese reading is a defect, not a win. CJK pairs therefore fall
+    // through to confidence (ties keep the primary).
+    if (!candidateCjk && spaceAwareReadingWins(candidate, existing)) return true
     val candidateScore = candidate.confidence ?: -1f
     val existingScore = existing.confidence ?: -1f
     return candidateScore > existingScore

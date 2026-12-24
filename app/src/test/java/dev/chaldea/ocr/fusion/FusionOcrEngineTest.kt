@@ -127,6 +127,20 @@ class FusionOcrEngineTest {
     }
 
     @Test
+    fun spacedJapaneseSecondaryDoesNotOverrideThePrimary() {
+        // PaddleOCR sometimes injects spaces between kana. Japanese never uses
+        // inter-word spaces, so a spaced Japanese reading is a defect and must not
+        // beat the primary even when the space rule would otherwise apply.
+        val primary = ocrResult("meiki", region("マスター、行きましょう", 0, 0, 95, 20, confidence = 0.90f))
+        val secondary = ocrResult("paddle", region("マスター、 行きましょう", 1, 1, 96, 21, confidence = 0.40f))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("マスター、行きましょう", fused.regions[0].text)
+    }
+
+    @Test
     fun emptyPrimaryStillMergesSecondaryText() {
         val primary = ocrResult("meiki")
         val secondary = ocrResult("paddle", region("I ask you!", 5, 5, 60, 15))
