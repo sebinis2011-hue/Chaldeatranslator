@@ -101,8 +101,8 @@ internal fun fuseRegions(
  *
  * Primary regions form the base (they carry the geometry the Japanese game text
  * detector produced). Each secondary region is added unless it overlaps an
- * existing region; on overlap the higher-confidence reading is kept, breaking
- * ties toward the primary. Regions are then ordered top-to-bottom, left-to-right.
+ * existing region; on overlap the better reading is kept ([isBetterReading]).
+ * Regions are then ordered top-to-bottom, left-to-right.
  */
 private fun mergeRegions(primary: OcrResult, secondary: OcrResult): OcrResult {
     val merged = ArrayList(primary.regions)

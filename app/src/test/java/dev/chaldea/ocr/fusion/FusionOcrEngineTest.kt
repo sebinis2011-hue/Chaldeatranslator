@@ -91,8 +91,8 @@ class FusionOcrEngineTest {
         // keeps the spaces. The spaced reading must win on an overlapping box even
         // though the primary scored higher, otherwise English dialogue reaches the
         // translator as one unreadable token.
-        val primary = ocrResult("meiki", region("Iaskyou!AreyoumyMaster?", 0, 0, 200, 20, confidence = 0.90f))
-        val secondary = ocrResult("paddle", region("I ask you! Are you my Master?", 1, 1, 201, 21, confidence = 0.30f))
+        val primary = ocrResult("meiki", region("Iaskyou!AreyoumyMaster?", 0, 0, 95, 20, confidence = 0.90f))
+        val secondary = ocrResult("paddle", region("I ask you! Are you my Master?", 1, 1, 96, 21, confidence = 0.30f))
 
         val fused = fuseRegions(Result.success(primary), Result.success(secondary))
 
@@ -117,8 +117,8 @@ class FusionOcrEngineTest {
     fun japanesePrimaryIsNeverReplacedByALatinSpacedSecondary() {
         // A CJK reading is MeikiOCR's home turf: it must not be swapped for a
         // spaced Latin reading the secondary produced from the same box.
-        val primary = ocrResult("meiki", region("マスター、行きましょう", 0, 0, 200, 20, confidence = 0.40f))
-        val secondary = ocrResult("paddle", region("masuta, ikimashou desu", 1, 1, 201, 21, confidence = 0.95f))
+        val primary = ocrResult("meiki", region("マスター、行きましょう", 0, 0, 95, 20, confidence = 0.40f))
+        val secondary = ocrResult("paddle", region("masuta, ikimashou desu", 1, 1, 96, 21, confidence = 0.95f))
 
         val fused = fuseRegions(Result.success(primary), Result.success(secondary))
 
