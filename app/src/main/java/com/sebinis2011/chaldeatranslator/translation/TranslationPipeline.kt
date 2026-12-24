@@ -32,29 +32,49 @@ data class TranslationOutput(
  * model/context and guarantees that review runs only after translation.
  *
  * Review is advisory: it never replaces or edits the translated text.
+ *
+ * When [atlasNames] is provided, canonical FGO proper nouns found in the
+ * source (servants, craft essences, items, chapters, events, ...) are kept
+ * verbatim in the translation and their absence is reported as a warning.
  */
 class TranslationPipeline(
     private val engine: InferenceEngine,
-    private val glossary: GlossaryDocument
+    private val glossary: GlossaryDocument,
+    private val atlasNames: AtlasNamesDocument? = null
 ) {
     private val inferenceMutex = Mutex()
+
+    /**
+     * Built once per pipeline from the Atlas Academy names (thousands of
+     * entries); reused by every translation request.
+     */
+    private val atlasIndex: AtlasNamesIndex? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        atlasNames?.let { AtlasNamesIndex.from(it.entries) }
+    }
 
     suspend fun translate(input: TranslationInput): TranslationOutput {
         require(input.text.isNotBlank()) { "El texto original está vacío." }
         require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
 
         return inferenceMutex.withLock {
+            val properNouns = atlasIndex
+                ?.find(input.text)
+                ?.map { it.display }
+                .orEmpty()
             val prompt = TranslationCore.buildPrompt(
                 text = input.text,
                 glossary = glossary,
                 profile = input.profile,
                 context = input.context,
-                character = input.character
+                character = input.character,
+                properNouns = properNouns.take(AtlasNamesIndex.PROMPT_LIMIT)
             )
             val translated = engine.translate(prompt, input.maxTokens).trim()
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
-            val validation = TranslationCore.validate(input.text, translated, glossary)
+            val validation = TranslationCore.validate(
+                input.text, translated, glossary, properNouns
+            )
             val review = if (input.requestReview) {
                 try {
                     val reviewPrompt = buildReviewPrompt(input, translated, validation)
