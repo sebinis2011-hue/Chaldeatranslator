@@ -81,7 +81,16 @@ class TranslationPipeline(
                 context = effectiveInput.context,
                 character = effectiveInput.character
             )
-            val translated = engine.translate(prompt, maxTokens).trim()
+            val firstPass = engine.translate(prompt, maxTokens).trim()
+            // Un modelo pequeño de traducción puede contestar al prompt con todas
+            // las restricciones con una salida vacía (o que se corta al repetir
+            // la plantilla). Antes de descartar el segmento se reintenta una vez
+            // con el disparo oficial mínimo que documentan estos GGUF.
+            val translated = if (firstPass.isNotEmpty()) {
+                firstPass
+            } else {
+                engine.translate(TranslationCore.buildFallbackPrompt(input.text), maxTokens).trim()
+            }
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
             val validation = TranslationCore.validate(input.text, translated, glossary)
