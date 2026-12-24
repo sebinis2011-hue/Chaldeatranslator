@@ -76,6 +76,11 @@ private fun Rect.toIntBox(): IntBox = IntBox(left, top, right, bottom)
  *   next tick instead of being silently discarded;
  * - bounds of app-owned views are additionally filtered as a fallback in
  *   case a frame was still composed with the overlay visible.
+ *
+ * Terminology: the curated glossary plus the Atlas Academy name database
+ * (spoiler-free, names only) are loaded once and shared by every cycle;
+ * canonical FGO names found in the OCR text are preserved verbatim in the
+ * Spanish translation.
  */
 class FloatingTranslatorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -107,6 +112,8 @@ class FloatingTranslatorService : Service() {
     @Volatile private var sourceMode = SOURCE_AUTO
     @Volatile private var overlayGeneration = 0
     @Volatile private var appOwnedRegions: List<IntBox> = emptyList()
+    private val pipelineLock = Any()
+    @Volatile private var cachedPipeline: TranslationPipeline? = null
     private val captureTick = Runnable { runCaptureTick() }
 
     override fun onCreate() {
@@ -384,11 +391,7 @@ class FloatingTranslatorService : Service() {
                         }
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
                     }
-                    val glossary = withContext(Dispatchers.IO) {
-                        GlossaryLoader.loadBundled(this@FloatingTranslatorService)
-                    }
-
-                    val pipeline = TranslationPipeline(engine, glossary)
+                    val pipeline = withContext(Dispatchers.IO) { obtainTranslationPipeline() }
                     blocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
                         if (generation != overlayGeneration) return@forEach
                         val uncached = batch.filter { (_, block) ->
@@ -440,6 +443,23 @@ class FloatingTranslatorService : Service() {
                 translationBusy.set(false)
                 if (pendingTranslation != null) startPendingTranslation()
             }
+        }
+    }
+
+    /**
+     * Builds the translation pipeline once: the glossary and the Atlas name
+     * index (thousands of entries) are parsed a single time and reused by
+     * every capture cycle instead of being reloaded per frame batch.
+     */
+    private fun obtainTranslationPipeline(): TranslationPipeline {
+        cachedPipeline?.let { return it }
+        synchronized(pipelineLock) {
+            cachedPipeline?.let { return it }
+            val glossary = GlossaryLoader.loadBundled(this)
+            val atlasNames = GlossaryLoader.loadAtlasNames(this)
+            val pipeline = TranslationPipeline(ChaldeaRuntime.engine, glossary, atlasNames)
+            cachedPipeline = pipeline
+            return pipeline
         }
     }
 
