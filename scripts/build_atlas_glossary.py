@@ -134,7 +134,7 @@ def clean(value) -> str:
 
 
 def split_long_name(long_name) -> tuple[str, str]:
-    """'Singularity F:\nFlame Contaminated City: Fuyuki' -> title, subtitle."""
+    """'Singularity F:\\nFlame Contaminated City: Fuyuki' -> title, subtitle."""
     parts = [clean(p) for p in (long_name or "").split("\n") if clean(p)]
     if not parts:
         return "", ""
@@ -166,7 +166,7 @@ NOTICE_MARKERS = (
 
 
 def usable_name(value) -> str:
-    text = re.sub(r"\s+", " ", clean(value))
+    text = re.sub(r"\\s+", " ", clean(value))
     if not 1 <= len(text) <= MAX_NAME_LEN:
         return ""
     if any(marker in text for marker in NOTICE_MARKERS):
