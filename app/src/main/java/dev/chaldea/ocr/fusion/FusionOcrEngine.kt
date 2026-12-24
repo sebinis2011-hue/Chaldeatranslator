@@ -142,11 +142,35 @@ private fun overlapOverSmaller(a: TextBounds, b: TextBounds): Float {
 
 private fun area(bounds: TextBounds): Long = bounds.width.toLong() * bounds.height.toLong()
 
-/** Higher confidence wins; ties keep the existing (primary) reading. */
+/**
+ * Decides which engine's reading of the same box is kept.
+ *
+ * The two engines are specialists: MeikiOCR (primary) for Japanese, PaddleOCR
+ * (secondary) for Latin. So the box is first classified by script:
+ *
+ *  - The readings disagree on the script: the CJK reading wins, because MeikiOCR
+ *    sees Japanese while a "Latin" reading of a Japanese box is PaddleOCR
+ *    misreading glyphs (and MeikiOCR does not invent CJK out of Latin text).
+ *  - Both readings are Latin: the one that kept its word boundaries wins, since
+ *    MeikiOCR is tuned for Japanese (no inter-word spaces) and glues English
+ *    words together, while PaddleOCR is space-aware.
+ *  - Otherwise the higher confidence wins, breaking ties toward the primary.
+ */
 private fun isBetterReading(candidate: TextRegion, existing: TextRegion): Boolean {
+    val candidateCjk = hasCjk(candidate.text)
+    if (candidateCjk != hasCjk(existing.text)) return candidateCjk
+    if (spaceAwareReadingWins(candidate, existing)) return true
     val candidateScore = candidate.confidence ?: -1f
     val existingScore = existing.confidence ?: -1f
     return candidateScore > existingScore
 }
+
+private fun spaceAwareReadingWins(candidate: TextRegion, existing: TextRegion): Boolean {
+    if (candidate.text.isBlank() || existing.text.isBlank()) return false
+    return !existing.text.contains(' ') && candidate.text.contains(' ')
+}
+
+private fun hasCjk(text: String): Boolean =
+    text.any { it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff' }
 
 private const val DUPLICATE_OVERLAP_FRACTION = 0.6f

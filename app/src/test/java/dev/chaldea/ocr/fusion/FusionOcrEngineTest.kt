@@ -86,6 +86,47 @@ class FusionOcrEngineTest {
     }
 
     @Test
+    fun spaceAwareSecondaryWinsOverUnspacedPrimaryEvenAtLowerConfidence() {
+        // MeikiOCR (primary) glues English words together; PaddleOCR (secondary)
+        // keeps the spaces. The spaced reading must win on an overlapping box even
+        // though the primary scored higher, otherwise English dialogue reaches the
+        // translator as one unreadable token.
+        val primary = ocrResult("meiki", region("Iaskyou!AreyoumyMaster?", 0, 0, 200, 20, confidence = 0.90f))
+        val secondary = ocrResult("paddle", region("I ask you! Are you my Master?", 1, 1, 201, 21, confidence = 0.30f))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("I ask you! Are you my Master?", fused.regions[0].text)
+    }
+
+    @Test
+    fun unspacedPrimaryIsKeptWhenSecondaryIsAlsoUnspaced() {
+        // The space-aware rule only fires when the secondary actually carries word
+        // boundaries; otherwise confidence still decides, keeping the primary.
+        val primary = ocrResult("meiki", region("MENU", 0, 0, 40, 10, confidence = 0.90f))
+        val secondary = ocrResult("paddle", region("MENU", 1, 1, 41, 11, confidence = 0.40f))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("MENU", fused.regions[0].text)
+    }
+
+    @Test
+    fun japanesePrimaryIsNeverReplacedByALatinSpacedSecondary() {
+        // A CJK reading is MeikiOCR's home turf: it must not be swapped for a
+        // spaced Latin reading the secondary produced from the same box.
+        val primary = ocrResult("meiki", region("マスター、行きましょう", 0, 0, 200, 20, confidence = 0.40f))
+        val secondary = ocrResult("paddle", region("masuta, ikimashou desu", 1, 1, 201, 21, confidence = 0.95f))
+
+        val fused = fuseRegions(Result.success(primary), Result.success(secondary))
+
+        assertEquals(1, fused.regions.size)
+        assertEquals("マスター、行きましょう", fused.regions[0].text)
+    }
+
+    @Test
     fun emptyPrimaryStillMergesSecondaryText() {
         val primary = ocrResult("meiki")
         val secondary = ocrResult("paddle", region("I ask you!", 5, 5, 60, 15))
