@@ -142,12 +142,11 @@ private fun overlapOverSmaller(a: TextBounds, b: TextBounds): Float {
 
 private fun area(bounds: TextBounds): Long = bounds.width.toLong() * bounds.height.toLong()
 
-/** Higher confidence wins; ties prefer the longer reading, then the existing one. */
+/** Higher confidence wins; ties keep the existing (primary) reading. */
 private fun isBetterReading(candidate: TextRegion, existing: TextRegion): Boolean {
     val candidateScore = candidate.confidence ?: -1f
     val existingScore = existing.confidence ?: -1f
-    if (candidateScore != existingScore) return candidateScore > existingScore
-    return candidate.text.length > existing.text.length
+    return candidateScore > existingScore
 }
 
 private const val DUPLICATE_OVERLAP_FRACTION = 0.6f
