@@ -130,7 +130,7 @@ class AtlasNamesIndex private constructor(
         fun from(entries: List<AtlasNameEntry>): AtlasNamesIndex {
             val displays = LinkedHashMap<String, AtlasNameEntry>()
             val latinPhrases = HashMap<Int, HashMap<String, MutableList<String>>>()
-            val cjkByFirstChar = HashMap<Char, MutableList<Pair<String, String>>()
+            val cjkByFirstChar = HashMap<Char, MutableList<Pair<String, String>>>()
             var maxWords = 1
 
             fun addVariant(entry: AtlasNameEntry, raw: String) {
