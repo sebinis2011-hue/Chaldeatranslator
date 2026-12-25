@@ -463,36 +463,6 @@ class FloatingTranslatorService : Service() {
         }
     }
 
-    private fun parseMarkedTranslations(output: String): Map<Int, String> {
-        val marker = Regex("""^\s*\[\[OCR_(\d{3})]]\s*(.*)$""")
-        val parsed = linkedMapOf<Int, String>()
-        var currentId: Int? = null
-        val currentText = StringBuilder()
-
-        fun flush() {
-            val id = currentId ?: return
-            val value = currentText.toString().trim()
-            if (value.isNotBlank()) parsed[id] = value
-            currentId = null
-            currentText.setLength(0)
-        }
-
-        output.lineSequence().forEach { rawLine ->
-            val line = rawLine.trim().removePrefix("```").removeSuffix("```").trim()
-            val match = marker.matchEntire(line)
-            if (match != null) {
-                flush()
-                currentId = match.groupValues[1].toIntOrNull()
-                currentText.append(match.groupValues[2])
-            } else if (currentId != null && line.isNotBlank()) {
-                if (currentText.isNotEmpty()) currentText.append(' ')
-                currentText.append(line)
-            }
-        }
-        flush()
-        return parsed
-    }
-
     private fun showTranslatedBlock(index: Int, sourceBounds: Rect, translated: String) {
         val layer = translationLayer ?: return
         val view = translatedViews.getOrPut(index) {
