@@ -1,66 +1,71 @@
 # Evaluación de motores OCR: japonés e inglés (FGO)
 
-Rama: `fix/ocr-self-capture-spanish-hybrid-ocr` · Issue: #13 (hallazgo 5) · Fecha: 24 dic 2026
+Rama: `fix/traduccion-es-ocr-terminologia` · Issue: #13 (hallazgo 5) · Actualizado: 25 dic 2026
 
 ## Objetivo
 
-Decidir qué motor OCR lee japonés y cuál inglés en la pantalla de FGO, adoptando lo mejor de cada uno y gestionando sus desventajas, sin integrar dependencias nuevas pesadas.
+Decidir qué motor OCR lee japonés y cuál inglés en la pantalla de FGO, adoptando lo mejor de cada uno y gestionando sus desventajas. Este documento sustituye al borrador del PR #48, que se escribió antes de que MeikiOCR estuviera integrado.
 
 ## Motores evaluados
 
-### 1. PP-OCRv6-small ONNX (vendido, descargado por `PaddleOcrModelManager`)
+### 1. MeikiOCR (integrado, PR #43)
 
-- Cubre japonés e inglés con un único modelo det+rec ya fijado por SHA-256; no depende de Google Play Services.
-- La detección por quads reconoce cajas horizontales y cajas rotadas/verticales, pero el motor no expone la dirección de escritura y el texto vertical largo pierde precisión.
-- Limitación declarada: `OcrOptions.writingDirection` y `preferAccurateRecognition` no son consumibles por el motor vendido. El orden de lectura se resuelve fuera del motor con `ReadingOrderSorter` (hallazgo 5: parcial, no se declara soporte falso).
-- **Rol adoptado: motor por defecto en AUTO y JP.**
+- Especialista en texto japonés de videojuegos (`meiki.text.detect.v0` + `meiki.text.recognition.v0`, ONNX Runtime), re-implementado de forma independiente en `dev/chaldea/ocr/meiki/`.
+- **Licencias:** el código de referencia del proyecto MeikiOCR es Apache-2.0 y aquí no se copia ningún fichero suyo; los **pesos de los modelos son LGPL-3.0**. No van dentro del APK: se descargan en el primer uso a almacenamiento privado, con verificación SHA-256 (`MeikiOcrModelManager`). Quien distribuya una compilación con los pesos incluidos debe cumplir la LGPL-3.0 para esos ficheros (véase `THIRD_PARTY_NOTICES.md`).
+- **Límites documentados:** máximo **64 cajas** por imagen y **48 caracteres por línea**; texto vertical en beta (menos preciso que el horizontal); sin soporte documentado de inglés.
+- **Rol:** motor principal de japonés dentro de la fusión.
 
-### 2. ML Kit Text Recognition v2 Latin (dependencia `com.google.mlkit:text-recognition` ya presente y sin usar)
+### 2. PaddleOCR PP-OCRv6 ONNX (integrado)
 
-- El mejor lector on-device de texto latino de UI: rápido, líneas nítidas y modelo incluido con el APK (sin descarga ni GMS para el reconocimiento bundled).
-- No soporta japonés ni texto vertical. Con un hint explícito ja/zh/ko, `MlKitLatinOcrEngine` lanza `INVALID_INPUT` en lugar de devolver texto ilegible en silencio.
-- No expone valores de confianza: `TextRegion.confidence` queda `null` (el contrato del paquete lo permite).
-- **Rol adoptado: motor del modo EN (`SOURCE_NA`) con fallback a Paddle si la inicialización falla.**
+- Cubre japonés e inglés con un único modelo det+rec fijado por SHA-256; no depende de Google Play Services. Código vendorizado bajo Apache-2.0.
+- La detección por cuadriláteros reconoce cajas horizontales y rotadas/verticales, pero el motor no expone la dirección de escritura y el texto vertical largo pierde precisión.
+- **`PP-OCRv6-tiny` no soporta japonés** (sí lo hace la variante small, que es la que se usa). No se debe sustituir por tiny para ahorrar tamaño.
+- **Rol:** respaldo dentro de la fusión y motor único si el usuario elige «Solo PaddleOCR» o si MeikiOCR no se puede preparar.
 
-### 3. ML Kit v2 Japanese (descartado hoy)
+### 3. Fusión Meiki + Paddle (`FusionOcrEngine`, PR #43)
 
-- Existe un reconocedor japonés on-device (solo en v2), pero añade un AAR adicional grande por script y el texto vertical japonés (tategaki), común en cartas y Noble Phantasms de FGO, no está soportado de forma fiable: justo el caso que el juego necesita.
+- MeikiOCR primero; Paddle se consulta cuando Meiki no devuelve texto reconocible o falla. Mantiene cubiertas las cadenas latinas de la interfaz y los diseños inusuales.
+- **Rol:** motor por defecto en AUTO y JP.
 
-### 4. MeikiOCR (benchmark propio ya en el repo: ramas `experiment/meiki-mnn-benchmark`, PR #25/#26)
+### 4. ML Kit Text Recognition v2 Latin (`MlKitLatinOcrEngine`)
 
-- Especialista en texto japonés de videojuegos (`meiki.text.detect.v0` + `meiki.text.recognition.v0`, ONNX Runtime), arquitectura pareto-óptima para CPU/GPU.
-- Desventajas verificadas en su documentación: máximo 64 cajas detectadas y 48 caracteres por línea, texto vertical en beta (menos preciso que horizontal), sin soporte documentado de inglés y sin port Android oficial (Python/Rust).
-- **Rol adoptado: candidato JA puro para un port Android futuro; no integrado.**
+- El mejor lector on-device de texto latino de interfaz: rápido, líneas nítidas y modelo incluido en el APK.
+- **Licencia y distribución:** ML Kit es **software propietario de Google**; no es de código abierto y por eso **la compilación no es apta para F-Droid** mientras la dependencia esté presente.
+- No soporta japonés ni texto vertical. Con una pista explícita ja/zh/ko lanza `INVALID_INPUT` en lugar de devolver texto ilegible. No expone confianza (`TextRegion.confidence` queda `null`).
+- **Rol:** motor del modo EN (`SOURCE_NA`), con respaldo al motor principal si no se puede inicializar.
 
-### 5. Tesseract jpn/eng y OCR VLM de escritorio (descartados)
+### 5. ML Kit v2 Japanese (descartado)
 
-- Tesseract queda lejos en texto renderizado de juegos (UI pequeña, antialiasing, capas translúcidas).
-- Los OCR VLM que hoy lideran benchmarks en japonés vertical son modelos de escritorio de varios GB, inviables on-device en este proyecto.
+- Añade un AAR grande por script y no soporta de forma fiable el japonés vertical (tategaki), común en cartas y Noble Phantasms.
 
-## Decisión (lo mejor de ambos)
+### 6. Tesseract y OCR VLM de escritorio (descartados)
 
-| Modo | Motor | Hint |
+- Tesseract queda lejos en texto renderizado de juegos; los OCR VLM de escritorio ocupan varios GB y son inviables en el teléfono.
+
+## Decisión
+
+| Modo (ajuste «Idioma de la pantalla») | Motor | Pista de idioma |
 | --- | --- | --- |
-| AUTO | PP-OCRv6-small | sin hint |
-| JP | PP-OCRv6-small | `ja` |
-| EN (`SOURCE_NA`) | ML Kit v2 Latin → fallback PP-OCRv6-small | `en` |
+| Automático | Fusión Meiki + Paddle (o Paddle solo) | `ja` |
+| Japonés (JP) | Fusión Meiki + Paddle (o Paddle solo) | `ja` |
+| Inglés (NA) | ML Kit Latin → respaldo al motor principal | `en` |
 
-- El orden de lectura (filas horizontales arriba→abajo, izquierda→derecha; columnas verticales derecha→izquierda) lo resuelve `ReadingOrderSorter` para que el lote `[[OCR_NNN]]` respete tategaki.
-- El etiquetado ja/en sin hint lo hace `LanguageHeuristics` (conteo de script), útil para contadores y trazabilidad sin registrar contenido de pantalla (hallazgo 9).
-- La inserción del español sobre el hueco japonés/inglés la resuelve `OverlayLayoutSolver` + autosize 9-14 sp: el español es más largo, así que el parche crece con la longitud traducida, reserva el doble de altura y se recorta a los límites de pantalla.
+- El orden de lectura (filas arriba→abajo, izquierda→derecha; columnas verticales derecha→izquierda) lo resuelve `ReadingOrderSorter`.
+- `LanguageHeuristics` solo cuenta scripts (ja/en) para el diagnóstico; no registra contenido de pantalla.
+- La inserción del español la resuelve `OverlayLayoutSolver` con autosize de 9 a 14 sp: el parche crece con la longitud traducida, reserva el doble de altura y se recorta a la pantalla. La zona ampliada se rellena con el color del panel.
 
-## Problemas y desventajas gestionados
+## Auto-captura
 
-- **PP-OCRv6 vertical:** menor precisión; mitigado con orden de lectura correcto y documentado como parcial (el motor no expone dirección de escritura).
-- **ML Kit Latin:** solo latín, sin confidence y sin vertical; mitigado con `INVALID_INPUT` explícito, router y fallback.
-- **MeikiOCR:** sin port Android y vertical en beta; queda como hallazgo bloqueado hasta disponer de port (no se declara integrado).
-- **Auto-captura:** con el ciclo de captura limpia (hallazgos 1-2), ambos motores reciben frames sin los parches de traducción de la propia app.
+La captura incluía la propia capa de traducción, de modo que el OCR leía su español y descartaba el diálogo («no traduce nada»). Ahora la capa se oculta 120 ms antes de leer el fotograma que va al OCR y se vuelve a mostrar enseguida. Un filtro de cambio de luminancia, calculado sobre el fotograma visible, evita parpadear en una pantalla quieta; con una traducción visible se fuerza una captura limpia cada 1,5 s para detectar que el diálogo de debajo cambió.
 
-## Referencias consultadas
+## Pendiente de validar en el dispositivo
+
+La precisión, el parpadeo de la capa y los tiempos reales no se pueden medir en CI; deben comprobarse en un teléfono con FGO (JP y NA).
+
+## Referencias
 
 - ML Kit Text Recognition v2 (Android): https://developers.google.com/ml-kit/vision/text-recognition/v2/android
 - Idiomas soportados por ML Kit v2: https://developers.google.com/ml-kit/vision/text-recognition/v2/languages
 - PP-OCRv5/v6 multilingüe (PaddlePaddle): https://paddlepaddle.github.io/PaddleOCR/main/en/version3.x/algorithm/PP-OCRv5/PP-OCRv5.html
-- meikiocr (OCR japonés para videojuegos): https://github.com/rtr46/meikiocr
-- Port ONNX sin Python de meikiocr: https://github.com/hamstu/kimochi-meikiocr
+- MeikiOCR (OCR japonés para videojuegos): https://github.com/rtr46/meikiocr
 - Técnica de ocultar el overlay antes de capturar (referencia externa): https://github.com/ciddwd/overlay-translator

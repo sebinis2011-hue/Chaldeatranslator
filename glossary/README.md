@@ -22,7 +22,7 @@ El archivo `fate.json` es el glosario agregado que consume la aplicación. Los a
 
 ## Versionado
 
-- Glosario agregado: 1.4.0
-- Total de entradas: 158
-- Módulos nuevos en esta ampliación: Human Order/Rayshift y combate avanzado.
-- Los módulos nuevos no contienen revelaciones argumentales.
+- Glosario agregado: 1.7.0
+- Total de entradas: 180 (unión de `main` 1.6.1 y del PR #48 1.6.0)
+- `modules/fgo_atlas_academy.json` y `app/src/main/assets/glossary/atlas_names.json`: nombres de Atlas Academy generados con `scripts/build_atlas_glossary.py` (solo nombres, sin spoilers).
+- Los módulos no contienen revelaciones argumentales.
