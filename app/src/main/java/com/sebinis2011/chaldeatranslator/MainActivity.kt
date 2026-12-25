@@ -129,6 +129,16 @@ private enum class OcrEngineOption(val label: String, val value: String) {
     PADDLE("Solo PaddleOCR", FloatingTranslatorService.OCR_ENGINE_PADDLE)
 }
 
+/**
+ * Language of the game screen. English (NA) is read by ML Kit Latin with the
+ * main engine as fallback; Japanese and automatic use the main engine.
+ */
+private enum class SourceModeOption(val label: String, val value: Int) {
+    AUTO("Automático", 0),
+    ENGLISH("Inglés (NA)", 1),
+    JAPANESE("Japonés (JP)", 2)
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -939,6 +949,9 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             ) ?: FloatingTranslatorService.OCR_ENGINE_FUSION
         )
     }
+    var sourceMode by remember {
+        mutableStateOf(ocrEnginePrefs.getInt(FloatingTranslatorService.PREF_SOURCE_MODE, 0))
+    }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
@@ -1162,6 +1175,38 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
                 Text(
                     "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante.",
+                    color = ChaldeaMuted,
+                    fontSize = 10.sp
+                )
+            }
+        }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("IDIOMA DE LA PANTALLA", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Inglés usa ML Kit (Google, propietario) con respaldo al motor principal; japonés y automático usan el motor principal.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SourceModeOption.entries.forEach { option ->
+                        FilterChip(
+                            selected = sourceMode == option.value,
+                            onClick = {
+                                sourceMode = option.value
+                                ocrEnginePrefs.edit()
+                                    .putInt(FloatingTranslatorService.PREF_SOURCE_MODE, option.value)
+                                    .apply()
+                            },
+                            label = { Text(option.label) }
+                        )
+                    }
+                }
+                Text(
+                    "Se aplica la próxima vez que actives el traductor flotante.",
                     color = ChaldeaMuted,
                     fontSize = 10.sp
                 )

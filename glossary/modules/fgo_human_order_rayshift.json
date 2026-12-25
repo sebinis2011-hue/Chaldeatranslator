@@ -115,6 +115,113 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Energía consumida para ejercer Magecraft. No traducir automáticamente como Mana: la fuente oficial distingue el Mana externo (大源) del Od interno (小源)."
+    },
+    {
+      "id": "pseudo_singularity",
+      "category": "fgo_story",
+      "source": [
+        "亜種特異点",
+        "Pseudo-Singularity"
+      ],
+      "target": "Pseudo-Singularity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Concepto central de Epic of Remnant (Parte 1.5): singularidades remanentes posteriores a la Parte 1. Distinguir de Singularity (特異点)."
+    },
+    {
+      "id": "epic_of_remnant",
+      "category": "fgo_story",
+      "source": [
+        "Epic of Remnant"
+      ],
+      "target": "Epic of Remnant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Título oficial del arco 1.5; se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "observer_on_timeless_temple",
+      "category": "fgo_story",
+      "source": [
+        "Observer on Timeless Temple"
+      ],
+      "target": "Observer on Timeless Temple",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Subtítulo oficial del arco 1 (Parte 1.0); se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "cosmos_in_the_lostbelt",
+      "category": "fgo_story",
+      "source": [
+        "Cosmos in the Lostbelt"
+      ],
+      "target": "Cosmos in the Lostbelt",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Título oficial del arco 2 (Parte 2.0); se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "ordeal_call",
+      "category": "fgo_story",
+      "source": [
+        "Ordeal Call",
+        "オーディール・コール"
+      ],
+      "target": "Ordeal Call",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Título del arco posterior a la Parte 2.0. Se incluye por completitud; es un rótulo público y no revela contenido argumental."
+    },
+    {
+      "id": "holy_grail",
+      "category": "fgo_story",
+      "source": [
+        "聖杯",
+        "Holy Grail"
+      ],
+      "target": "Santo Grial",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cuando designe el objeto buscado en las Singularidades, usar Santo Grial (coherente con Guerra del Santo Grial). Ante una referencia literal a una copa genérica, respetar el sentido literal."
+    },
+    {
+      "id": "human_order",
+      "category": "fgo_story",
+      "source": [
+        "人理",
+        "Human Order"
+      ],
+      "target": "Human Order",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Concepto transversal (Human Order Foundation, Human Order Restoration). Conservar la forma inglesa como término establecido; no traducir como 'orden humana'."
+    },
+    {
+      "id": "fujimaru_ritsuka",
+      "category": "fgo_story",
+      "source": [
+        "藤丸立香",
+        "Ritsuka Fujimaru",
+        "Fujimaru Ritsuka"
+      ],
+      "target": "Fujimaru Ritsuka",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre oficial del protagonista de FGO; aparece constantemente en pantalla y en diálogos. No está en la base de Atlas Academy (no es un Servant jugable), por lo que se cura aquí. Conservar la forma occidental del nombre."
     }
   ]
 }

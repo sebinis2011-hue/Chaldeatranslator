@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.6.1",
+    "version": "1.7.0",
     "language": "es-419",
-    "description": "Glosario modular canon de Fate y Fate/Grand Order. Se amplía con fundamentos de Human Order, Rayshift y fases de combate; sin fanon ni spoilers argumentales. Incluye terminología contextual de Edmond Dantès y el evento Prison Tower, sin spoilers posteriores.",
-    "total_terms": 166
+    "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye Human Order, Rayshift, combate avanzado, rótulos de arco de las Partes 1.0, 1.5 y 2.0, conceptos transversales y terminología contextual de Edmond Dantès y el evento Prison Tower; sin fanon ni spoilers argumentales. Los nombres propios del juego provienen del módulo Atlas Academy.",
+    "total_terms": 180
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -2153,6 +2153,191 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Primera directora de Chaldea (Animusphere). Preservar la grafía Olga Marie. Incluye la lectura OCR truncada ガマリー (pérdida del オ/ル inicial) para normalizarla."
+    },
+    {
+      "id": "chain_bonus",
+      "category": "gameplay",
+      "source": [
+        "チェインボーナス",
+        "Chain Bonus"
+      ],
+      "target": "Chain Bonus",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa por la combinación de tres Command Cards. Término descrito por el sitio oficial de FGO."
+    },
+    {
+      "id": "class_advantage",
+      "category": "gameplay",
+      "source": [
+        "有利なクラス",
+        "Class Advantage"
+      ],
+      "target": "Class Advantage",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de clase favorable: aumenta el daño infligido y reduce el daño recibido."
+    },
+    {
+      "id": "class_disadvantage",
+      "category": "gameplay",
+      "source": [
+        "不利なクラス",
+        "Class Disadvantage"
+      ],
+      "target": "Class Disadvantage",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de clase desfavorable: reduce el daño infligido y aumenta el daño recibido."
+    },
+    {
+      "id": "attack_up",
+      "category": "gameplay",
+      "source": [
+        "攻撃力アップ",
+        "Attack Up"
+      ],
+      "target": "Attack Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto de aumento de ataque. El sitio oficial lo describe entre los efectos de Buster Chain y Mighty Chain."
+    },
+    {
+      "id": "np_gain_up",
+      "category": "gameplay",
+      "source": [
+        "NP獲得量アップ",
+        "NP Gain Up"
+      ],
+      "target": "NP Gain Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la cantidad de NP obtenida. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "critical_star_generation_rate_up",
+      "category": "gameplay",
+      "source": [
+        "クリティカルスター発生率アップ",
+        "Critical Star Generation Rate Up"
+      ],
+      "target": "Critical Star Generation Rate Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la probabilidad de generar Critical Stars. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "critical_rate_up",
+      "category": "gameplay",
+      "source": [
+        "クリティカル発生率アップ",
+        "Critical Rate Up"
+      ],
+      "target": "Critical Rate Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la probabilidad de realizar golpes críticos. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "pseudo_singularity",
+      "category": "fgo_story",
+      "source": [
+        "亜種特異点",
+        "Pseudo-Singularity"
+      ],
+      "target": "Pseudo-Singularity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Concepto central de Epic of Remnant (Parte 1.5): singularidades remanentes posteriores a la Parte 1. Distinguir de Singularity (特異点)."
+    },
+    {
+      "id": "epic_of_remnant",
+      "category": "fgo_story",
+      "source": [
+        "Epic of Remnant"
+      ],
+      "target": "Epic of Remnant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Título oficial del arco 1.5; se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "observer_on_timeless_temple",
+      "category": "fgo_story",
+      "source": [
+        "Observer on Timeless Temple"
+      ],
+      "target": "Observer on Timeless Temple",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Subtítulo oficial del arco 1 (Parte 1.0); se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "cosmos_in_the_lostbelt",
+      "category": "fgo_story",
+      "source": [
+        "Cosmos in the Lostbelt"
+      ],
+      "target": "Cosmos in the Lostbelt",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Título oficial del arco 2 (Parte 2.0); se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "ordeal_call",
+      "category": "fgo_story",
+      "source": [
+        "Ordeal Call",
+        "オーディール・コール"
+      ],
+      "target": "Ordeal Call",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Título del arco posterior a la Parte 2.0. Se incluye por completitud; es un rótulo público y no revela contenido argumental."
+    },
+    {
+      "id": "holy_grail",
+      "category": "fgo_story",
+      "source": [
+        "聖杯",
+        "Holy Grail"
+      ],
+      "target": "Santo Grial",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cuando designe el objeto buscado en las Singularidades, usar Santo Grial (coherente con Guerra del Santo Grial). Ante una referencia literal a una copa genérica, respetar el sentido literal."
+    },
+    {
+      "id": "fujimaru_ritsuka",
+      "category": "fgo_story",
+      "source": [
+        "藤丸立香",
+        "Ritsuka Fujimaru",
+        "Fujimaru Ritsuka"
+      ],
+      "target": "Fujimaru Ritsuka",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre oficial del protagonista de FGO; aparece constantemente en pantalla y en diálogos. No está en la base de Atlas Academy (no es un Servant jugable), por lo que se cura aquí. Conservar la forma occidental del nombre."
     }
   ]
 }

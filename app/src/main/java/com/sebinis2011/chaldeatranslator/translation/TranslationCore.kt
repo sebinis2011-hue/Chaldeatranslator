@@ -71,7 +71,8 @@ object TranslationCore {
         profile: ContentProfile = ContentProfile.DIALOGUE,
         context: String? = null,
         character: String? = null,
-        forcedGlossaryTermIds: Set<String> = emptySet()
+        forcedGlossaryTermIds: Set<String> = emptySet(),
+        properNouns: List<String> = emptyList()
     ): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
         val instructions = baseRules.toMutableList().apply {
@@ -88,6 +89,12 @@ object TranslationCore {
             }
             character?.takeIf { it.isNotBlank() }?.let {
                 add("Personaje o voz principal: $it. Respeta su caracterización sin inventar rasgos.")
+            }
+            if (properNouns.isNotEmpty()) {
+                add(
+                    "Nombres propios de Fate/Grand Order: ${properNouns.joinToString(", ")}. " +
+                        "Conserva exactamente estas formas; no los traduzcas ni los alteres."
+                )
             }
             glossary.terms.filter { term ->
                 term.source.any { containsTerm(text, it) } ||
@@ -168,7 +175,12 @@ object TranslationCore {
         return promptEchoSignatures.any { text.contains(it) }
     }
 
-    fun validate(source: String, translation: String, glossary: GlossaryDocument): ValidationResult {
+    fun validate(
+        source: String,
+        translation: String,
+        glossary: GlossaryDocument,
+        properNouns: List<String> = emptyList()
+    ): ValidationResult {
         val errors = mutableListOf<String>()
         val warnings = mutableListOf<String>()
         if (source.isBlank()) errors += "El texto original está vacío o no es válido."
@@ -179,6 +191,15 @@ object TranslationCore {
             val present = term.source.any { containsTerm(source, it) }
             if (present && !containsTerm(translation, term.target)) {
                 errors += "Terminología obligatoria ausente: ${term.target}"
+            }
+        }
+        // Canonical names from the Atlas Academy database. Advisory only: OCR
+        // noise can both fake and lose names, so a missing name is a warning
+        // instead of an error. Short names are skipped because they are
+        // indistinguishable from ordinary words.
+        properNouns.filter { it.length >= MIN_PROPER_NOUN_LEN }.forEach { name ->
+            if (!containsTerm(translation, name)) {
+                warnings += "Nombre propio canónico ausente: $name"
             }
         }
         val sourceLines = source.lines().count { it.isNotBlank() }
@@ -311,4 +332,6 @@ object TranslationCore {
         }
         return text.contains(term, ignoreCase = true)
     }
+
+    private const val MIN_PROPER_NOUN_LEN = 5
 }

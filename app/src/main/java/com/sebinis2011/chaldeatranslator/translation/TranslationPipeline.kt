@@ -43,9 +43,18 @@ data class TranslationOutput(
  */
 class TranslationPipeline(
     private val engine: InferenceEngine,
-    private val glossary: GlossaryDocument
+    private val glossary: GlossaryDocument,
+    private val atlasNames: AtlasNamesDocument? = null
 ) {
     private val inferenceMutex = Mutex()
+
+    /**
+     * Built once per pipeline from the Atlas Academy names (thousands of
+     * entries); reused by every translation request.
+     */
+    private val atlasIndex: AtlasNamesIndex? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        atlasNames?.let { AtlasNamesIndex.from(it.entries) }
+    }
 
     /**
      * Limpia artefactos de OCR antes de traducir. Aplica la misma barrera de
@@ -74,12 +83,18 @@ class TranslationPipeline(
                     input.eventProfile?.prompt
                 ).joinToString("\n\n").ifBlank { null }
             )
+            val properNouns = atlasIndex
+                ?.find(input.text)
+                ?.map { it.display }
+                .orEmpty()
+                .take(AtlasNamesIndex.PROMPT_LIMIT)
             val prompt = TranslationCore.buildPrompt(
                 text = effectiveInput.text,
                 glossary = glossary,
                 profile = effectiveInput.profile,
                 context = effectiveInput.context,
-                character = effectiveInput.character
+                character = effectiveInput.character,
+                properNouns = properNouns
             )
             val firstPass = engine.translate(prompt, maxTokens).trim()
             // Un modelo pequeño de traducción puede contestar al prompt con una
@@ -96,7 +111,7 @@ class TranslationPipeline(
             }
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
-            val validation = TranslationCore.validate(input.text, translated, glossary)
+            val validation = TranslationCore.validate(input.text, translated, glossary, properNouns)
             val review = if (input.requestReview) {
                 try {
                     val reviewPrompt = buildReviewPrompt(effectiveInput, translated, validation)
