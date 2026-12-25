@@ -1,0 +1,8 @@
+probe-start
+esc-n: \n
+esc-t: \t
+esc-double: C:\\Users\\test
+regex: re.sub(r"\s+", " ")
+dollar: value = $name
+cjk: 日本語テスト
+probe-end
