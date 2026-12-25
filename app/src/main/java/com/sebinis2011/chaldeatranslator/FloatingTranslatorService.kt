@@ -667,9 +667,7 @@ class FloatingTranslatorService : Service() {
             stabilityConfirmationNeeded = false
             return
         }
-        val fingerprint = blocks.joinToString("\n") {
-            "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
-        }
+        val fingerprint = blocks.joinToString("\n") { it.text.filterNot(Char::isWhitespace) }
         if (fingerprint == candidateFingerprint) {
             candidateCount++
             candidateBlocks = blocks
@@ -733,9 +731,7 @@ class FloatingTranslatorService : Service() {
                 while (true) {
                     val blocks = pendingTranslation ?: break
                     pendingTranslation = null
-                    val fingerprint = blocks.joinToString("\n") {
-                        "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
-                    }
+                    val fingerprint = blocks.joinToString("\n") { it.text.filterNot(Char::isWhitespace) }
                     if (fingerprint == lastTranslatedFingerprint) {
                         releaseUnrenderedPatches(blocks)
                         continue
