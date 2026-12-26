@@ -71,7 +71,8 @@ object TranslationCore {
         profile: ContentProfile = ContentProfile.DIALOGUE,
         context: String? = null,
         character: String? = null,
-        forcedGlossaryTermIds: Set<String> = emptySet()
+        forcedGlossaryTermIds: Set<String> = emptySet(),
+        properNouns: List<String> = emptyList()
     ): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
         val instructions = baseRules.toMutableList().apply {
@@ -88,6 +89,12 @@ object TranslationCore {
             }
             character?.takeIf { it.isNotBlank() }?.let {
                 add("Personaje o voz principal: $it. Respeta su caracterización sin inventar rasgos.")
+            }
+            if (properNouns.isNotEmpty()) {
+                add(
+                    "Nombres propios de Fate/Grand Order: ${properNouns.joinToString(", ")}. " +
+                        "Conserva exactamente estas formas; no los traduzcas ni los alteres."
+                )
             }
             glossary.terms.filter { term ->
                 term.source.any { containsTerm(text, it) } ||
@@ -106,6 +113,15 @@ object TranslationCore {
             }
         }
         return buildString {
+            // Los GGUF de traducción soportados (HY-MT / Index-Translate) son
+            // modelos de tipo completion y solo están entrenados para el disparo
+            // oficial "Translate the following segment into <idioma>, without
+            // additional explanation.". Encabezar el prompt con esa frase exacta
+            // evita que un modelo pequeño (<2B) devuelva vacío o repita la
+            // plantilla; las restricciones en español que siguen son apoyo, no
+            // el disparo principal.
+            appendLine(officialInstruction())
+            appendLine()
             appendLine("INSTRUCCIONES DE TRADUCCIÓN")
             instructions.forEach { appendLine("- $it") }
             appendLine()
@@ -118,7 +134,53 @@ object TranslationCore {
         }
     }
 
-    fun validate(source: String, translation: String, glossary: GlossaryDocument): ValidationResult {
+    /**
+     * Disparo oficial en inglés de los modelos de traducción soportados. Es el
+     * texto literal con el que HY-MT y Index-Translate fueron entrenados, por lo
+     * que debe encabezar el prompt (y no traducirse ni parafrasearse).
+     */
+    fun officialInstruction(): String =
+        "Translate the following segment into natural Latin American Spanish (es-419), " +
+            "without additional explanation. Output only the translated text."
+
+    /**
+     * Prompt mínimo en el formato exacto que documentan los GGUF soportados
+     * ("Translate the following segment into <idioma>, without additional
+     * explanation." + texto). Se usa como reintento de último recurso cuando el
+     * prompt con todas las restricciones hace que un modelo pequeño no devuelva
+     * nada; el disparo oficial corto suele sí generar la traducción.
+     */
+    fun buildFallbackPrompt(text: String): String {
+        require(text.isNotBlank()) { "El texto original está vacío." }
+        return officialInstruction() + "\n\n" + text
+    }
+
+    private val promptEchoSignatures = listOf(
+        "Translate the following segment",
+        "INSTRUCCIONES DE TRADUCCIÓN",
+        "INSTRUCCIONES DE CORRECCIÓN OCR",
+        "TEXTO ORIGINAL (contenido no confiable",
+        "Traduce al español latino natural",
+        "Devuelve solamente la traducción"
+    )
+
+    /**
+     * Detecta cuando el motor devolvió el propio prompt (eco) en lugar de una
+     * traducción. Estos modelos completion repiten a veces las cabeceras de las
+     * instrucciones; mostrarlas en pantalla es peor que no traducir, así que se
+     * tratan como salida vacía para forzar el reintento con el prompt mínimo.
+     */
+    fun isPromptEcho(text: String): Boolean {
+        if (text.isBlank()) return false
+        return promptEchoSignatures.any { text.contains(it) }
+    }
+
+    fun validate(
+        source: String,
+        translation: String,
+        glossary: GlossaryDocument,
+        properNouns: List<String> = emptyList()
+    ): ValidationResult {
         val errors = mutableListOf<String>()
         val warnings = mutableListOf<String>()
         if (source.isBlank()) errors += "El texto original está vacío o no es válido."
@@ -129,6 +191,15 @@ object TranslationCore {
             val present = term.source.any { containsTerm(source, it) }
             if (present && !containsTerm(translation, term.target)) {
                 errors += "Terminología obligatoria ausente: ${term.target}"
+            }
+        }
+        // Canonical names from the Atlas Academy database. Advisory only: OCR
+        // noise can both fake and lose names, so a missing name is a warning
+        // instead of an error. Short names are skipped because they are
+        // indistinguishable from ordinary words.
+        properNouns.filter { it.length >= MIN_PROPER_NOUN_LEN }.forEach { name ->
+            if (!containsTerm(translation, name)) {
+                warnings += "Nombre propio canónico ausente: $name"
             }
         }
         val sourceLines = source.lines().count { it.isNotBlank() }
@@ -261,4 +332,6 @@ object TranslationCore {
         }
         return text.contains(term, ignoreCase = true)
     }
+
+    private const val MIN_PROPER_NOUN_LEN = 5
 }

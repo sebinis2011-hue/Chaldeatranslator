@@ -75,6 +75,7 @@ import java.nio.file.StandardCopyOption
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -126,6 +127,16 @@ private enum class RoiPreset(val label: String, val ratio: Float) {
 private enum class OcrEngineOption(val label: String, val value: String) {
     FUSION("Meiki + Paddle", FloatingTranslatorService.OCR_ENGINE_FUSION),
     PADDLE("Solo PaddleOCR", FloatingTranslatorService.OCR_ENGINE_PADDLE)
+}
+
+/**
+ * Language of the game screen. English (NA) is read by ML Kit Latin with the
+ * main engine as fallback; Japanese and automatic use the main engine.
+ */
+private enum class SourceModeOption(val label: String, val value: Int) {
+    AUTO("Automático", 0),
+    ENGLISH("Inglés (NA)", 1),
+    JAPANESE("Japonés (JP)", 2)
 }
 
 class MainActivity : ComponentActivity() {
@@ -897,6 +908,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var captureDiagnostic by remember { mutableStateOf("Todavía no hay una sesión OCR registrada.") }
+    var translationDiagnostic by remember { mutableStateOf("Todavía no hay una traducción registrada.") }
     val capturePrefs = remember {
         context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
@@ -937,18 +949,38 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             ) ?: FloatingTranslatorService.OCR_ENGINE_FUSION
         )
     }
+    var sourceMode by remember {
+        mutableStateOf(ocrEnginePrefs.getInt(FloatingTranslatorService.PREF_SOURCE_MODE, 0))
+    }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
             android.content.Context.MODE_PRIVATE
         )
-        val status = prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_STATUS, null)
-        val updated = prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_UPDATED_AT, 0L)
-        captureDiagnostic = if (status.isNullOrBlank()) {
-            "Todavía no hay una sesión OCR registrada."
-        } else {
-            val time = if (updated > 0L) DateFormat.getTimeInstance().format(Date(updated)) else "hora desconocida"
-            "$status\nActualizado: $time"
+        while (true) {
+            val status = prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_STATUS, null)
+            val updated = prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_UPDATED_AT, 0L)
+            captureDiagnostic = if (status.isNullOrBlank()) {
+                "Todavía no hay una sesión OCR registrada."
+            } else {
+                val time = if (updated > 0L) DateFormat.getTimeInstance().format(Date(updated)) else "hora desconocida"
+                "$status\nActualizado: $time"
+            }
+            val translation =
+                prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_TRANSLATION, null)
+            val translationUpdated =
+                prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_TRANSLATION_UPDATED_AT, 0L)
+            translationDiagnostic = if (translation.isNullOrBlank()) {
+                "Todavía no hay una traducción registrada. Activa el traductor flotante sobre el juego."
+            } else {
+                val time = if (translationUpdated > 0L) {
+                    DateFormat.getTimeInstance().format(Date(translationUpdated))
+                } else {
+                    "hora desconocida"
+                }
+                "$translation\nActualizado: $time"
+            }
+            delay(2000)
         }
     }
 
@@ -1152,9 +1184,50 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
             shape = RoundedCornerShape(18.dp)
         ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("IDIOMA DE LA PANTALLA", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Inglés usa ML Kit (Google, propietario) con respaldo al motor principal; japonés y automático usan el motor principal.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SourceModeOption.entries.forEach { option ->
+                        FilterChip(
+                            selected = sourceMode == option.value,
+                            onClick = {
+                                sourceMode = option.value
+                                ocrEnginePrefs.edit()
+                                    .putInt(FloatingTranslatorService.PREF_SOURCE_MODE, option.value)
+                                    .apply()
+                            },
+                            label = { Text(option.label) }
+                        )
+                    }
+                }
+                Text(
+                    "Se aplica la próxima vez que actives el traductor flotante.",
+                    color = ChaldeaMuted,
+                    fontSize = 10.sp
+                )
+            }
+        }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("ÚLTIMO DIAGNÓSTICO OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(captureDiagnostic, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("ÚLTIMO DIAGNÓSTICO DE TRADUCCIÓN", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(translationDiagnostic, color = Color.White, style = MaterialTheme.typography.bodyMedium)
             }
         }
         Text(

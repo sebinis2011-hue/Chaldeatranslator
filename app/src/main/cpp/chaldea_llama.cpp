@@ -31,12 +31,17 @@ std::vector<llama_token> g_cached_prompt_tokens;
 constexpr const char * kStopMarkers[] = {
     "</source_text>",
     "<source_text>",
-    "\nINSTRUCCIONES DE TRADUCCIÓN",
-    "\nTEXTO ORIGINAL",
-    "\n[[OCR_",
-    // OCR-correction prompt header, in case the corrector echoes its template.
-    "\nINSTRUCCIONES DE CORRECCIÓN OCR",
-    "\nTEXTO OCR",
+    // Our own prompt headers. They must match even when they sit at position 0
+    // of the output: a completion model that ignores the prompt starts echoing
+    // from the very first prompt line, which has no preceding newline, so a
+    // "\n"-prefixed marker would miss the echo and it would be shown on screen
+    // as a bogus "translation". (The batch tag "[[OCR_" is intentionally NOT a
+    // stop marker: legitimate batch output starts with it.)
+    "Translate the following segment",
+    "INSTRUCCIONES DE TRADUCCIÓN",
+    "TEXTO ORIGINAL",
+    "INSTRUCCIONES DE CORRECCIÓN OCR",
+    "TEXTO OCR",
     // Chat turn terminators. Some GGUF conversions do not register the model's
     // end-of-turn token as EOG, so generation keeps going until the token
     // budget is exhausted. Matching these strings stops it right after the
@@ -166,26 +171,13 @@ int decode_tokens(const std::vector<llama_token> & tokens, int32_t start) {
 }
 
 std::string apply_chat_template(const std::string & prompt) {
-    const char * tmpl = llama_model_chat_template(g_model, nullptr);
-    if (!tmpl) {
-        // Some translation GGUFs do not declare a template. Keep the raw
-        // prompt rather than guessing an incompatible model-specific format.
-        return prompt;
-    }
-    llama_chat_message message = {"user", prompt.c_str()};
-    std::vector<char> formatted(std::max<size_t>(4096, prompt.size() * 4 + 1024));
-    int32_t length = llama_chat_apply_template(
-        tmpl, &message, 1, true, formatted.data(), static_cast<int32_t>(formatted.size())
-    );
-    if (length < 0) return prompt;
-    if (static_cast<size_t>(length) >= formatted.size()) {
-        formatted.resize(static_cast<size_t>(length) + 1);
-        length = llama_chat_apply_template(
-            tmpl, &message, 1, true, formatted.data(), static_cast<int32_t>(formatted.size())
-        );
-    }
-    if (length < 0 || static_cast<size_t>(length) >= formatted.size()) return prompt;
-    return std::string(formatted.data(), static_cast<size_t>(length));
+    // The supported translation GGUFs (HY-MT / Index-Translate) are
+    // completion-style models: their documented usage is `-p "Translate the
+    // following segment into <lang>, without additional explanation.\n\n<text>"`
+    // with NO chat wrapping. Wrapping these prompts in a chat template (or
+    // letting llama.cpp apply its default framing) makes the model repeat the
+    // prompt back instead of translating it. Feed the prompt verbatim.
+    return prompt;
 }
 }
 
@@ -347,16 +339,18 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         if (n > 0) output.append(piece.data(), static_cast<size_t>(n));
 
         // Halt as soon as the model starts echoing the prompt template back.
-        bool hit_stop = false;
+        // Truncate at the EARLIEST matching marker: a full prompt echo contains
+        // several of them, and cutting at the first byte leaves an empty result
+        // (which the Kotlin side then retries with the minimal prompt).
+        size_t stop_at = std::string::npos;
         for (const char * marker : kStopMarkers) {
             const size_t at = output.find(marker);
-            if (at != std::string::npos) {
-                output.resize(at);
-                hit_stop = true;
-                break;
-            }
+            if (at != std::string::npos && at < stop_at) stop_at = at;
         }
-        if (hit_stop) break;
+        if (stop_at != std::string::npos) {
+            output.resize(stop_at);
+            break;
+        }
 
         llama_token next = token;
         llama_batch batch = llama_batch_get_one(&next, 1);
