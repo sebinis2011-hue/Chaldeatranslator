@@ -82,6 +82,37 @@ class OcrBatchMarkersTest {
     }
 
     @Test
+    fun `accepts labels with one to four digits and mixed case`() {
+        val output = """
+            [[ocr_2]] Dos
+            [[OCR_1000]] Mil
+        """.trimIndent()
+
+        assertEquals(mapOf(2 to "Dos", 1000 to "Mil"), parseMarkedTranslations(output))
+    }
+
+    @Test
+    fun `malformed label never leaks into the previous segment`() {
+        val output = """
+            [[OCR_000]] Hola
+            [[OCR_001 Mundo
+            [[OCR_002]] Bien
+        """.trimIndent()
+
+        assertEquals(mapOf(0 to "Hola", 2 to "Bien"), parseMarkedTranslations(output))
+    }
+
+    @Test
+    fun `truncated closing brackets drop the segment instead of misattributing it`() {
+        val output = """
+            [[OCR_000]] Hola
+            [[OCR_001] Mundo
+        """.trimIndent()
+
+        assertEquals(mapOf(0 to "Hola"), parseMarkedTranslations(output))
+    }
+
+    @Test
     fun `returns empty when the output has no markers`() {
         assertTrue(parseMarkedTranslations("respuesta sin etiquetas").isEmpty())
         assertTrue(parseMarkedTranslations("").isEmpty())

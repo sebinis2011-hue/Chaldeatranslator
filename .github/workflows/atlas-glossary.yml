@@ -1,0 +1,88 @@
+name: Atlas glossary refresh
+
+# Regenerates the Atlas Academy proper-noun database
+# (glossary/modules/fgo_atlas_academy.json + the packaged copy
+# app/src/main/assets/glossary/atlas_names.json) from the public API and
+# commits the result. The database is several hundred kilobytes, so it is
+# never edited by hand. The script also re-syncs the packaged copy of the
+# curated glossary/fate.json when the aggregate changes.
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "scripts/build_atlas_glossary.py"
+      - "glossary/fate.json"
+      - ".github/workflows/atlas-glossary.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1" # weekly, Monday 04:00 UTC (default branch only)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atlas-glossary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate Atlas Academy name database
+        run: python3 scripts/build_atlas_glossary.py
+
+      - name: Validate generated JSON
+        run: |
+          python3 - <<'PY'
+          import json
+
+          paths = [
+              "glossary/modules/fgo_atlas_academy.json",
+              "app/src/main/assets/glossary/atlas_names.json",
+              "app/src/main/assets/glossary/fate.json",
+          ]
+          for path in paths:
+              with open(path, encoding="utf-8") as fh:
+                  doc = json.load(fh)
+              count = len(doc.get("entries", doc.get("terms", [])))
+              print(f"OK {path}: {count} items")
+
+          module = json.load(open("glossary/modules/fgo_atlas_academy.json", encoding="utf-8"))
+          asset = json.load(open("app/src/main/assets/glossary/atlas_names.json", encoding="utf-8"))
+          assert module == asset, "module and app asset differ"
+          curated = open("glossary/fate.json", encoding="utf-8").read()
+          packaged = open("app/src/main/assets/glossary/fate.json", encoding="utf-8").read()
+          assert curated == packaged, "curated glossary and app asset differ"
+          print("module == app asset OK")
+          PY
+
+      - name: Commit generated glossary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add glossary/modules/fgo_atlas_academy.json \
+                  app/src/main/assets/glossary/atlas_names.json \
+                  app/src/main/assets/glossary/fate.json
+          if git diff --cached --quiet; then
+            echo "Glossary up to date; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore(glossary): refresh Atlas Academy database [skip ci]"
+          # The branch may move while this job downloads from the API: rebase
+          # and retry instead of failing.
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not push the refreshed glossary." >&2
+          exit 1

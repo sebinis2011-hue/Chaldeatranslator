@@ -57,9 +57,13 @@ class TranslationPipeline(
         require(input.maxTokens in 1..2048) { "El límite de tokens no es válido." }
 
         return inferenceMutex.withLock {
+            // Only the names actually injected in the prompt may be checked
+            // later: warning about a name the model was never shown would be
+            // a false advisory.
             val properNouns = atlasIndex
                 ?.find(input.text)
                 ?.map { it.display }
+                ?.take(AtlasNamesIndex.PROMPT_LIMIT)
                 .orEmpty()
             val prompt = TranslationCore.buildPrompt(
                 text = input.text,
@@ -67,7 +71,7 @@ class TranslationPipeline(
                 profile = input.profile,
                 context = input.context,
                 character = input.character,
-                properNouns = properNouns.take(AtlasNamesIndex.PROMPT_LIMIT)
+                properNouns = properNouns
             )
             val translated = engine.translate(prompt, input.maxTokens).trim()
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }

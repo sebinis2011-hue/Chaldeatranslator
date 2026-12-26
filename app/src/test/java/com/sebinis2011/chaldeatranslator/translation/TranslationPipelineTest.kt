@@ -79,6 +79,31 @@ class TranslationPipelineTest {
     }
 
     @Test
+    fun validationOnlyChecksProperNounsInjectedInThePrompt() = runBlocking {
+        val names = listOf(
+            "Alphonse", "Benedict", "Clarissa", "Desmonds", "Ebenezer",
+            "Faustina", "Gideonnn", "Hortense", "Ignatius", "Jocelynn"
+        )
+        val atlas = AtlasNamesDocument(
+            entries = names.mapIndexed { index, name ->
+                AtlasNameEntry(id = "svt-${index + 1}", type = "servant", en = name)
+            }
+        )
+        val engine = FakeInferenceEngine(names.take(8).joinToString(" "))
+        val result = TranslationPipeline(engine, glossary, atlas).translate(
+            TranslationInput(names.joinToString(" "))
+        )
+
+        val injectedLine = engine.prompts.single()
+            .lines()
+            .first { it.contains("Nombres propios de Fate/Grand Order") }
+        assertTrue(injectedLine.contains("Alphonse"))
+        assertFalse(injectedLine.contains("Jocelynn"))
+        val warned = result.validation.warnings.filter { it.contains("Nombre propio") }
+        assertTrue(warned.none { it.contains("Ignatius") || it.contains("Jocelynn") })
+    }
+
+    @Test
     fun rejectsBlankInputBeforeInference() = runBlocking {
         val engine = FakeInferenceEngine("unused")
         try {

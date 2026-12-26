@@ -284,6 +284,27 @@ def sync_fate_asset(repo: pathlib.Path) -> None:
         print(f"synced {asset}")
 
 
+def stable_generated_date(module_path: pathlib.Path, entries: list) -> str:
+    """Keep the previous `generated` date when the entries did not change.
+
+    The workflow runs weekly; stamping today's date on an identical database
+    would turn every run into a commit. The date only moves when the data
+    actually changes.
+    """
+    fresh = _dt.date.today().isoformat()
+    if not module_path.exists():
+        return fresh
+    try:
+        previous = json.loads(module_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return fresh
+    if not isinstance(previous, dict) or previous.get("entries") != entries:
+        return fresh
+    previous_module = previous.get("module")
+    previous_date = previous_module.get("generated") if isinstance(previous_module, dict) else None
+    return previous_date or fresh
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh", action="store_true",
@@ -302,6 +323,7 @@ def main() -> int:
         print("ERROR: no entries extracted", file=sys.stderr)
         return 1
 
+    generated = stable_generated_date(module_path, entries)
     module = {
         "module": {
             "id": "fgo_atlas_academy",
@@ -331,7 +353,7 @@ def main() -> int:
                     "oc": "Ordeal Call",
                 },
             },
-            "generated": _dt.date.today().isoformat(),
+            "generated": generated,
             "counts": counts(entries),
         },
         "entries": entries,
