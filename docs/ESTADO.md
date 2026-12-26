@@ -21,16 +21,17 @@ Contrapartida: si el mismo texto solo cambia de sitio, el parche no se recoloca.
 ## Pruebas
 
 - Python (`python3 -m unittest discover -s tests`): 64 de 64.
-- Kotlin con `kotlinc` 2.1.0 y un sustituto mínimo de JUnit y de clases Android: 116 casos, 0 fallos.
-  No es la ejecución de Gradle.
-- **No ejecutados:** `FgoDialoguePipelineTest`, `TranslationLatencyTest`, `GlossarySyncTest`, `ModelSelectionTest`.
-- **No compilado:** el APK, el código C++ ni las clases que usan Android (incluido `FloatingTranslatorService`).
-  No hay Android SDK en este entorno.
+- Kotlin con Gradle 8.9 y Android SDK 35 (`:app:testDebugUnitTest`, JDK 21; CI usa 17): 143 casos, 0 fallos, 0 omitidos.
+  Incluye las cuatro clases que faltaban: `FgoDialoguePipelineTest` (8), `TranslationLatencyTest` (6),
+  `GlossarySyncTest` (3) y `ModelSelectionTest` (5). Pasaron sin cambios en el código.
+- `:app:assembleDebug` compila el APK arm64 completo, con el C++ de llama.cpp. No se ha instalado en un teléfono.
+- `TranslationLatencyTest` usa un motor simulado: comprueba el límite de tokens, no el tiempo real de traducción.
 
 ## Pendiente
 
 1. Abrir un PR hacia `main` para que se ejecute CI (un push a `fix/*` no lo dispara).
 2. Probar en el teléfono: que traduce, que el parche queda bien colocado y si el parpadeo al
    ocultar la capa molesta.
-3. Revisar el modo OCR AUTO con inglés: la fusión acepta cualquier texto no vacío de MeikiOCR,
-   que no tiene soporte documentado de inglés. El modo de origen NA usa ML Kit.
+3. Confirmar en el teléfono el filtro de inglés del modo AUTO: si MeikiOCR solo lee letras latinas, la fusión
+   consulta PaddleOCR. Medido en escritorio con los modelos reales; falta el coste de la segunda pasada en el
+   dispositivo. Detalle y límites en `docs/OCR_ENGINE_EVALUATION.md`.
