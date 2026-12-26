@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.6.1",
+    "version": "1.7.0",
     "language": "es-419",
-    "description": "Glosario modular canon de Fate y Fate/Grand Order. Se amplía con fundamentos de Human Order, Rayshift y fases de combate; sin fanon ni spoilers argumentales. Incluye terminología contextual de Edmond Dantès y el evento Prison Tower, sin spoilers posteriores.",
-    "total_terms": 166
+    "description": "Glosario unido de main v1.6.1 (166 términos) y PR #48 v1.6.0 (172 términos) → 180 términos. Incluye terminología de Fate/Grand Order, Human Order, Rayshift, combate avanzado y conceptos transversales; sin fanon ni spoilers argumentales. Los nombres propios del juego provienen del módulo Atlas Academy.",
+    "total_terms": 180
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -30,26 +30,605 @@
   },
   "terms": [
     {
-      "id": "master",
-      "category": "summoning",
+      "id": "age_of_gods",
+      "category": "fgo_story",
       "source": [
-        "Master"
+        "神代",
+        "Age of Gods"
       ],
-      "target": "Master",
+      "target": "Age of Gods",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Periodo mítico con una relación distinta entre humanidad y fenómenos sobrenaturales."
+    },
+    {
+      "id": "age_of_man",
+      "category": "fgo_story",
+      "source": [
+        "人の時代",
+        "Age of Man"
+      ],
+      "target": "Age of Man",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Expresión para la era dominada por la humanidad; traducir según contexto."
+    },
+    {
+      "id": "alaya",
+      "category": "magecraft",
+      "source": [
+        "アラヤ",
+        "Alaya"
+      ],
+      "target": "Alaya",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Nombre propio asociado a una faceta de la defensa del mundo."
+    },
+    {
+      "id": "alchemy",
+      "category": "magecraft",
+      "source": [
+        "錬金術",
+        "Alchemy"
+      ],
+      "target": "Alchemy",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Disciplina alquímica; mantenerla diferenciada de Magecraft general."
+    },
+    {
+      "id": "alignment",
+      "category": "servant_designations",
+      "source": [
+        "アライメント",
+        "Alignment"
+      ],
+      "target": "Alignment",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Alineamiento moral o de personalidad; no confundir con atributo elemental."
+    },
+    {
+      "id": "alter_ego",
+      "category": "servant_classes",
+      "source": [
+        "Alter Ego",
+        "アルターエゴ"
+      ],
+      "target": "Alter Ego",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "anti_army",
+      "category": "servant_designations",
+      "source": [
+        "対軍宝具",
+        "Anti-Army"
+      ],
+      "target": "Anti-Army",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Clasificación de Noble Phantasm orientado a múltiples objetivos o fuerzas."
+    },
+    {
+      "id": "anti_fortress",
+      "category": "servant_designations",
+      "source": [
+        "対城宝具",
+        "Anti-Fortress"
+      ],
+      "target": "Anti-Fortress",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Clasificación de Noble Phantasm orientado a fortalezas o estructuras comparables."
+    },
+    {
+      "id": "anti_unit",
+      "category": "servant_designations",
+      "source": [
+        "対人宝具",
+        "Anti-Unit"
+      ],
+      "target": "Anti-Unit",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Clasificación del alcance o tipo de objetivo de un Noble Phantasm."
+    },
+    {
+      "id": "anti_world",
+      "category": "servant_designations",
+      "source": [
+        "対界宝具",
+        "Anti-World"
+      ],
+      "target": "Anti-World",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Clasificación técnica; no convertirla en una descripción genérica de destrucción mundial."
+    },
+    {
+      "id": "ap",
+      "category": "gameplay",
+      "source": [
+        "アクションポイント",
+        "AP"
+      ],
+      "target": "AP",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Puntos de acción consumidos para iniciar determinados quests; conservar AP cuando aparezca como indicador."
+    },
+    {
+      "id": "append_skill",
+      "category": "servant_progression",
+      "source": [
+        "アペンドスキル",
+        "Append Skill"
+      ],
+      "target": "Append Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Habilidad adicional desbloqueable con Servant Coins."
+    },
+    {
+      "id": "archer",
+      "category": "servant_classes",
+      "source": [
+        "Archer",
+        "アーチャー"
+      ],
+      "target": "Archer",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "arts_card",
+      "category": "gameplay",
+      "source": [
+        "アーツ",
+        "Arts"
+      ],
+      "target": "Arts",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card que favorece la carga del NP Gauge."
+    },
+    {
+      "id": "arts_chain",
+      "category": "gameplay",
+      "source": [
+        "アーツチェイン",
+        "Arts Chain"
+      ],
+      "target": "Arts Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al seleccionar tres Command Cards Arts; aumenta el NP Gauge."
+    },
+    {
+      "id": "ascension",
+      "category": "servant_progression",
+      "source": [
+        "霊基再臨",
+        "Ascension"
+      ],
+      "target": "Ascension",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
+    },
+    {
+      "id": "assassin",
+      "category": "servant_classes",
+      "source": [
+        "Assassin",
+        "アサシン"
+      ],
+      "target": "Assassin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "atlas_institute",
+      "category": "organizations",
+      "source": [
+        "Atlas Institute",
+        "アトラス院"
+      ],
+      "target": "Atlas Institute",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fate"
     },
     {
-      "id": "servant",
+      "id": "attack_up",
+      "category": "gameplay",
+      "source": [
+        "攻撃力アップ",
+        "Attack Up"
+      ],
+      "target": "Attack Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Efecto de aumento de ataque. El sitio oficial lo describe entre los efectos de Buster Chain y Mighty Chain."
+    },
+    {
+      "id": "avenger",
+      "category": "servant_classes",
+      "source": [
+        "Avenger",
+        "アヴェンジャー"
+      ],
+      "target": "Avenger",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "battle_continuation",
+      "category": "servant_designations",
+      "source": [
+        "戦闘続行",
+        "Battle Continuation"
+      ],
+      "target": "Battle Continuation",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Habilidad para continuar combatiendo en condiciones adversas."
+    },
+    {
+      "id": "beast",
+      "category": "servant_classes",
+      "source": [
+        "Beast",
+        "ビースト"
+      ],
+      "target": "Beast",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Categoria excepcional asociada a las Beasts. FGO la integra en Extra II para determinados sistemas de juego, aunque no pertenece a las siete clases basicas."
+    },
+    {
+      "id": "berserker",
+      "category": "servant_classes",
+      "source": [
+        "Berserker",
+        "バーサーカー"
+      ],
+      "target": "Berserker",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "bond_level",
+      "category": "servant_progression",
+      "source": [
+        "絆Lv.",
+        "Bond Level"
+      ],
+      "target": "Bond Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Nivel de vínculo entre el Master y un Servant; no confundir con nivel de Servant."
+    },
+    {
+      "id": "bounded_field",
+      "category": "magecraft",
+      "source": [
+        "Bounded Field"
+      ],
+      "target": "Bounded Field",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Campo delimitado mediante Magecraft."
+    },
+    {
+      "id": "buster_card",
+      "category": "gameplay",
+      "source": [
+        "バスター",
+        "Buster"
+      ],
+      "target": "Buster",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card orientado a aumentar el daño del ataque."
+    },
+    {
+      "id": "buster_chain",
+      "category": "gameplay",
+      "source": [
+        "バスターチェイン",
+        "Buster Chain"
+      ],
+      "target": "Buster Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al seleccionar tres Command Cards Buster; aumenta el poder de ataque."
+    },
+    {
+      "id": "caster",
+      "category": "servant_classes",
+      "source": [
+        "Caster",
+        "キャスター"
+      ],
+      "target": "Caster",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "catalyst",
       "category": "summoning",
       "source": [
-        "Servant"
+        "触媒",
+        "Catalyst"
       ],
-      "target": "Servant",
+      "target": "Catalyst",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Objeto o vínculo utilizado para influir en una invocación."
+    },
+    {
+      "id": "chain_bonus",
+      "category": "gameplay",
+      "source": [
+        "チェインボーナス",
+        "Chain Bonus"
+      ],
+      "target": "Chain Bonus",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa por la combinación de tres Command Cards. Término descrito por el sitio oficial de FGO."
+    },
+    {
+      "id": "chaldea",
+      "category": "organizations",
+      "source": [
+        "Chaldea",
+        "カルデア"
+      ],
+      "target": "Chaldea",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "chaldeas",
+      "category": "fgo_story",
+      "source": [
+        "CHALDEAS",
+        "カルデアス"
+      ],
+      "target": "CHALDEAS",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre propio de un sistema de observación; no confundir con Chaldea."
+    },
+    {
+      "id": "chateau_dif",
+      "category": "fgo_story",
+      "source": [
+        "シャトー・ディフ",
+        "シャトー・ディフ牢獄",
+        "Château d'If",
+        "Chateau d'If"
+      ],
+      "target": "Château d'If",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Prisión-fortaleza de la novela El conde de Montecristo y escenario central del evento Prison Tower."
+    },
+    {
+      "id": "clairvoyance",
+      "category": "servant_designations",
+      "source": [
+        "千里眼",
+        "Clairvoyance"
+      ],
+      "target": "Clairvoyance",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Percepción a distancia o de alcance extraordinario; sus variantes no son necesariamente iguales."
+    },
+    {
+      "id": "class_advantage",
+      "category": "gameplay",
+      "source": [
+        "有利なクラス",
+        "Class Advantage"
+      ],
+      "target": "Class Advantage",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de clase favorable: aumenta el daño infligido y reduce el daño recibido."
+    },
+    {
+      "id": "class_affinity",
+      "category": "gameplay",
+      "source": [
+        "クラス相性",
+        "Class Affinity"
+      ],
+      "target": "Class Affinity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de ventaja o desventaja entre clases que modifica el daño infligido y recibido."
+    },
+    {
+      "id": "class_disadvantage",
+      "category": "gameplay",
+      "source": [
+        "不利なクラス",
+        "Class Disadvantage"
+      ],
+      "target": "Class Disadvantage",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Relación de clase desfavorable: reduce el daño infligido y aumenta el daño recibido."
+    },
+    {
+      "id": "class_skill",
+      "category": "servant_designations",
+      "source": [
+        "クラススキル",
+        "Class Skill"
+      ],
+      "target": "Class Skill",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Habilidad vinculada a la clase del Servant."
+    },
+    {
+      "id": "clock_tower",
+      "category": "organizations",
+      "source": [
+        "Clock Tower",
+        "時計塔"
+      ],
+      "target": "Clock Tower",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fate"
+    },
+    {
+      "id": "code_opener",
+      "category": "game_items",
+      "source": [
+        "コード・オープナー",
+        "Code Opener"
+      ],
+      "target": "Code Opener",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto utilizado para desbloquear un Command Code Slot."
+    },
+    {
+      "id": "code_remover",
+      "category": "game_items",
+      "source": [
+        "コード・リムーバー",
+        "Code Remover"
+      ],
+      "target": "Code Remover",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Objeto utilizado para retirar la apertura de un Command Code Slot."
+    },
+    {
+      "id": "coffin",
+      "category": "fgo_story",
+      "source": [
+        "コフィン",
+        "Coffin"
+      ],
+      "target": "Coffin",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término técnico para una cápsula o sistema de protección; comprobar contexto."
+    },
+    {
+      "id": "command_card",
+      "category": "gameplay",
+      "source": [
+        "コマンドカード",
+        "Command Card"
+      ],
+      "target": "Command Card",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Carta seleccionada durante la fase de comandos para ordenar un ataque."
+    },
+    {
+      "id": "command_code",
+      "category": "game_systems",
+      "source": [
+        "Command Code"
+      ],
+      "target": "Command Code",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "command_code_slot",
+      "category": "gameplay",
+      "source": [
+        "コマンドコードスロット",
+        "Command Code Slot"
+      ],
+      "target": "Command Code Slot",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Espacio de una Command Card que debe desbloquearse para grabar un Command Code."
+    },
+    {
+      "id": "command_order_battle",
+      "category": "gameplay",
+      "source": [
+        "コマンドオーダーバトル",
+        "Command Order Battle"
+      ],
+      "target": "Command Order Battle",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre oficial del sistema de combate de FGO, organizado en Tactical Phase y Command Phase."
+    },
+    {
+      "id": "command_phase",
+      "category": "gameplay",
+      "source": [
+        "コマンドフェイズ",
+        "Command Phase"
+      ],
+      "target": "Command Phase",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Fase en la que el Master selecciona las Command Cards que determinan los ataques de los Servants."
     },
     {
       "id": "command_spell",
@@ -60,78 +639,6 @@
       ],
       "target": "Command Spell",
       "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "noble_phantasm",
-      "category": "summoning",
-      "source": [
-        "Noble Phantasm",
-        "宝具"
-      ],
-      "target": "Noble Phantasm",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "holy_grail_war",
-      "category": "summoning",
-      "source": [
-        "聖杯戦争",
-        "Holy Grail War"
-      ],
-      "target": "Guerra del Santo Grial",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "saint_graph",
-      "category": "summoning",
-      "source": [
-        "霊基",
-        "Saint Graph"
-      ],
-      "target": "Saint Graph",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "heroic_spirit",
-      "category": "summoning",
-      "source": [
-        "英霊",
-        "Heroic Spirit"
-      ],
-      "target": "Espíritu Heroico",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "spirit_origin",
-      "category": "summoning",
-      "source": [
-        "Spirit Origin"
-      ],
-      "target": "Spirit Origin",
-      "mode": "contextual",
-      "confidence": "medium",
-      "scope": "fate",
-      "notes": "Mantener diferenciado de Saint Graph. No asignar 霊基 automaticamente a este termino sin evidencia contextual suficiente."
-    },
-    {
-      "id": "summoning",
-      "category": "summoning",
-      "source": [
-        "Summoning",
-        "召喚"
-      ],
-      "target": "Invocación",
-      "mode": "contextual",
       "confidence": "high",
       "scope": "fate"
     },
@@ -148,136 +655,264 @@
       "scope": "fate"
     },
     {
-      "id": "saber",
-      "category": "servant_classes",
+      "id": "cosmos_in_the_lostbelt",
+      "category": "fgo_story",
       "source": [
-        "Saber",
-        "セイバー"
+        "Cosmos in the Lostbelt"
       ],
-      "target": "Saber",
+      "target": "Cosmos in the Lostbelt",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Título oficial del arco 2 (Parte 2.0); se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "counter_force",
+      "category": "magecraft",
+      "source": [
+        "抑止力",
+        "Counter Force"
+      ],
+      "target": "Counter Force",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Mecanismo de defensa del mundo; no atribuir acciones concretas si el diálogo no las especifica."
+    },
+    {
+      "id": "craft_essence",
+      "category": "game_systems",
+      "source": [
+        "Craft Essence"
+      ],
+      "target": "Craft Essence",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fgo"
     },
     {
-      "id": "archer",
-      "category": "servant_classes",
+      "id": "critical_rate_up",
+      "category": "gameplay",
       "source": [
-        "Archer",
-        "アーチャー"
+        "クリティカル発生率アップ",
+        "Critical Rate Up"
       ],
-      "target": "Archer",
+      "target": "Critical Rate Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la probabilidad de realizar golpes críticos. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "critical_star",
+      "category": "gameplay",
+      "source": [
+        "クリティカルスター",
+        "Critical Star"
+      ],
+      "target": "Critical Star",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Recurso de combate que determina la probabilidad de Critical Hit; no traducir como estrella astronómica."
+    },
+    {
+      "id": "critical_star_generation_rate_up",
+      "category": "gameplay",
+      "source": [
+        "クリティカルスター発生率アップ",
+        "Critical Star Generation Rate Up"
+      ],
+      "target": "Critical Star Generation Rate Up",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Aumento de la probabilidad de generar Critical Stars. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "crypter",
+      "category": "fgo_story",
+      "source": [
+        "Crypter",
+        "クリプター"
+      ],
+      "target": "Crypter",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fgo"
     },
     {
-      "id": "lancer",
-      "category": "servant_classes",
+      "id": "dantes_epithet",
+      "category": "servants",
       "source": [
-        "Lancer",
-        "ランサー"
+        "巌窟王",
+        "Count of Monte Cristo",
+        "The Count of Monte Cristo"
       ],
-      "target": "Lancer",
+      "target": "Conde de Montecristo",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Epíteto y referencia literaria vinculada a Edmond Dantès. Mantener diferenciado del nombre propio."
+    },
+    {
+      "id": "demi_servant",
+      "category": "summoning",
+      "source": [
+        "デミ・サーヴァント",
+        "Demi-Servant"
+      ],
+      "target": "Demi-Servant",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Designación técnica; no inferir detalles de personajes."
+    },
+    {
+      "id": "divine_spirit",
+      "category": "summoning",
+      "source": [
+        "神霊",
+        "Divine Spirit"
+      ],
+      "target": "Divine Spirit",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Designación general para una entidad divina en condición espiritual."
+    },
+    {
+      "id": "divinity",
+      "category": "servant_designations",
+      "source": [
+        "神性",
+        "Divinity"
+      ],
+      "target": "Divinity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Atributo o característica divina; distinguir de Divine Spirit."
+    },
+    {
+      "id": "edmond_dantes",
+      "category": "servants",
+      "source": [
+        "エドモン・ダンテス",
+        "エドモン・ダンテ",
+        "エドモン",
+        "Edmond Dantès",
+        "Edmond Dantes"
+      ],
+      "target": "Edmond Dantès",
       "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre propio del Servant Avenger protagonista de Prison Tower. Mantener la grafía Edmond Dantès; no traducir como Dante."
+    },
+    {
+      "id": "element",
+      "category": "magecraft",
+      "source": [
+        "属性",
+        "Element"
+      ],
+      "target": "Element",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Atributo elemental de un magus o de Magecraft; no confundir con afinidad cotidiana."
+    },
+    {
+      "id": "enforcer",
+      "category": "organizations",
+      "source": [
+        "執行者",
+        "Enforcer"
+      ],
+      "target": "Enforcer",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Agente de la Mage's Association; distinguir de Executor."
+    },
+    {
+      "id": "epic_of_remnant",
+      "category": "fgo_story",
+      "source": [
+        "Epic of Remnant"
+      ],
+      "target": "Epic of Remnant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Título oficial del arco 1.5; se conserva en inglés también en el cliente japonés."
+    },
+    {
+      "id": "executor",
+      "category": "organizations",
+      "source": [
+        "代行者",
+        "Executor"
+      ],
+      "target": "Executor",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Agente especializado de la Holy Church; no traducir como ejecutor genérico si es el cargo."
+    },
+    {
+      "id": "extra_attack",
+      "category": "gameplay",
+      "source": [
+        "エクストラアタック",
+        "Extra Attack"
+      ],
+      "target": "Extra Attack",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Ataque adicional que se activa al seleccionar las tres Command Cards del mismo Servant."
+    },
+    {
+      "id": "familiar",
+      "category": "magecraft",
+      "source": [
+        "使い魔",
+        "Familiar"
+      ],
+      "target": "Familiar",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Entidad vinculada mediante Magecraft para asistir a un magus."
+    },
+    {
+      "id": "fantasy_tree",
+      "category": "fgo_story",
+      "source": [
+        "Fantasy Tree",
+        "空想樹"
+      ],
+      "target": "Fantasy Tree",
+      "mode": "contextual",
       "confidence": "high",
       "scope": "fgo"
     },
     {
-      "id": "rider",
-      "category": "servant_classes",
+      "id": "fate_summoning_system",
+      "category": "chaldea_systems",
       "source": [
-        "Rider",
-        "ライダー"
+        "守護英霊召喚システム・フェイト",
+        "FATE Summoning System"
       ],
-      "target": "Rider",
+      "target": "FATE Summoning System",
       "mode": "preserve",
       "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "caster",
-      "category": "servant_classes",
-      "source": [
-        "Caster",
-        "キャスター"
-      ],
-      "target": "Caster",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "assassin",
-      "category": "servant_classes",
-      "source": [
-        "Assassin",
-        "アサシン"
-      ],
-      "target": "Assassin",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "berserker",
-      "category": "servant_classes",
-      "source": [
-        "Berserker",
-        "バーサーカー"
-      ],
-      "target": "Berserker",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "ruler",
-      "category": "servant_classes",
-      "source": [
-        "Ruler",
-        "ルーラー"
-      ],
-      "target": "Ruler",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "avenger",
-      "category": "servant_classes",
-      "source": [
-        "Avenger",
-        "アヴェンジャー"
-      ],
-      "target": "Avenger",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "moon_cancer",
-      "category": "servant_classes",
-      "source": [
-        "Moon Cancer",
-        "ムーンキャンサー"
-      ],
-      "target": "Moon Cancer",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "alter_ego",
-      "category": "servant_classes",
-      "source": [
-        "Alter Ego",
-        "アルターエゴ"
-      ],
-      "target": "Alter Ego",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre oficial del sistema de invocación de Espíritus Heroicos de Chaldea; FATE es un nombre propio."
     },
     {
       "id": "foreigner",
@@ -292,41 +927,69 @@
       "scope": "fgo"
     },
     {
-      "id": "pretender",
-      "category": "servant_classes",
+      "id": "free_quest",
+      "category": "gameplay",
       "source": [
-        "Pretender",
-        "プリテンダー"
+        "フリークエスト",
+        "Free Quest"
       ],
-      "target": "Pretender",
+      "target": "Free Quest",
       "mode": "preserve",
       "confidence": "high",
-      "scope": "fgo"
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Quest repetible asociado a una región o capítulo."
     },
     {
-      "id": "shielder",
-      "category": "servant_classes",
+      "id": "friend_points",
+      "category": "progression",
       "source": [
-        "Shielder",
-        "シールダー"
+        "フレンドポイント",
+        "Friend Points"
       ],
-      "target": "Shielder",
+      "target": "Friend Points",
       "mode": "preserve",
       "confidence": "high",
-      "scope": "fgo"
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Puntos obtenidos mediante apoyos y recompensas; se utilizan en Friend Point Summon."
     },
     {
-      "id": "beast",
-      "category": "servant_classes",
+      "id": "fujimaru_ritsuka",
+      "category": "fgo_story",
       "source": [
-        "Beast",
-        "ビースト"
+        "藤丸立香",
+        "Ritsuka Fujimaru",
+        "Fujimaru Ritsuka"
       ],
-      "target": "Beast",
+      "target": "Fujimaru Ritsuka",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre oficial del protagonista de FGO; aparece constantemente en pantalla y en diálogos. No está en la base de Atlas Academy (no es un Servant jugable), por lo que se cura aquí. Conservar la forma occidental del nombre."
+    },
+    {
+      "id": "gaia",
+      "category": "magecraft",
+      "source": [
+        "ガイア",
+        "Gaia"
+      ],
+      "target": "Gaia",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fate",
-      "notes": "Categoria excepcional asociada a las Beasts. FGO la integra en Extra II para determinados sistemas de juego, aunque no pertenece a las siete clases basicas."
+      "notes": "Nombre propio asociado a la voluntad de la Tierra."
+    },
+    {
+      "id": "grand_order",
+      "category": "fgo_story",
+      "source": [
+        "Grand Order"
+      ],
+      "target": "Grand Order",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre propio; no traducir literalmente."
     },
     {
       "id": "grand_servant",
@@ -339,6 +1002,302 @@
       "confidence": "high",
       "scope": "fate",
       "notes": "Designacion especial de rango Grand asociada a una clase. No constituye una clase independiente."
+    },
+    {
+      "id": "greater_grail",
+      "category": "summoning",
+      "source": [
+        "大聖杯",
+        "Greater Grail"
+      ],
+      "target": "Greater Grail",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Término técnico del sistema del Grial; distinguir de Lesser Grail."
+    },
+    {
+      "id": "heroic_spirit",
+      "category": "summoning",
+      "source": [
+        "英霊",
+        "Heroic Spirit"
+      ],
+      "target": "Espíritu Heroico",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate"
+    },
+    {
+      "id": "holy_church",
+      "category": "organizations",
+      "source": [
+        "聖堂教会",
+        "Holy Church"
+      ],
+      "target": "Holy Church",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Nombre institucional del universo TYPE-MOON."
+    },
+    {
+      "id": "holy_grail",
+      "category": "fgo_story",
+      "source": [
+        "聖杯",
+        "Holy Grail"
+      ],
+      "target": "Santo Grial",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Cuando designe el objeto buscado en las Singularidades, usar Santo Grial (coherente con Guerra del Santo Grial). Ante una referencia literal a una copa genérica, respetar el sentido literal."
+    },
+    {
+      "id": "holy_grail_war",
+      "category": "summoning",
+      "source": [
+        "聖杯戦争",
+        "Holy Grail War"
+      ],
+      "target": "Guerra del Santo Grial",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate"
+    },
+    {
+      "id": "homunculus",
+      "category": "magecraft",
+      "source": [
+        "ホムンクルス",
+        "Homunculus"
+      ],
+      "target": "Homunculus",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Ser artificial creado mediante procedimientos alquímicos o mágicos."
+    },
+    {
+      "id": "human_history",
+      "category": "fgo_story",
+      "source": [
+        "人類史",
+        "Human History"
+      ],
+      "target": "Human History",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Historia que la humanidad ha construido y continuará construyendo. Distinguir de Human Order, que designa el principio que sostiene su continuidad y prosperidad."
+    },
+    {
+      "id": "human_order",
+      "category": "fgo_story",
+      "source": [
+        "人理",
+        "Human Order"
+      ],
+      "target": "Human Order",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Orden o continuidad de la historia humana; no confundir con una organización."
+    },
+    {
+      "id": "human_order_continuation_assurance_organization",
+      "category": "chaldea_systems",
+      "source": [
+        "人理継続保障機関",
+        "Human Order Continuation Assurance Organization"
+      ],
+      "target": "Human Order Continuation Assurance Organization",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Denominación institucional completa de Chaldea; no confundir con Human Order como concepto."
+    },
+    {
+      "id": "human_order_foundation",
+      "category": "fgo_story",
+      "source": [
+        "人理定礎",
+        "Human Order Foundation"
+      ],
+      "target": "Human Order Foundation",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Fundamento que sostiene Human Order. En el glosario oficial de Babylonia se explica que su valor expresa la importancia de cada punto histórico."
+    },
+    {
+      "id": "human_order_foundation_value",
+      "category": "fgo_story",
+      "source": [
+        "人理定礎値",
+        "Human Order Foundation Value"
+      ],
+      "target": "Human Order Foundation Value",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Valor que indica la importancia de un punto de la historia para el fundamento de Human Order."
+    },
+    {
+      "id": "human_order_protection_designation",
+      "category": "fgo_story",
+      "source": [
+        "人理守護指定",
+        "Human Order Protection Designation"
+      ],
+      "target": "Human Order Protection Designation",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Denominación que aparece en el texto oficial asociado a la misión original de Chaldea. No confundir con Grand Order como término de la misión ni con Grand como rango."
+    },
+    {
+      "id": "human_order_restoration",
+      "category": "fgo_story",
+      "source": [
+        "人理修復",
+        "Human Order Restoration"
+      ],
+      "target": "Human Order Restoration",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Misión de restaurar la continuidad de la historia humana mediante la resolución de las anomalías históricas."
+    },
+    {
+      "id": "imaginary_number_dive",
+      "category": "fgo_story",
+      "source": [
+        "虚数潜航",
+        "Imaginary Number Dive"
+      ],
+      "target": "Imaginary Number Dive",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Procedimiento de navegación relacionado con Imaginary Number Space."
+    },
+    {
+      "id": "imaginary_number_space",
+      "category": "fgo_story",
+      "source": [
+        "虚数空間",
+        "Imaginary Number Space"
+      ],
+      "target": "Imaginary Number Space",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Espacio o dominio descrito mediante el concepto de números imaginarios."
+    },
+    {
+      "id": "independent_action",
+      "category": "servant_designations",
+      "source": [
+        "単独行動",
+        "Independent Action"
+      ],
+      "target": "Independent Action",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Habilidad de clase que reduce la dependencia de suministro externo."
+    },
+    {
+      "id": "item_construction",
+      "category": "servant_designations",
+      "source": [
+        "道具作成",
+        "Item Construction"
+      ],
+      "target": "Item Construction",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Habilidad para crear objetos mediante Magecraft."
+    },
+    {
+      "id": "klein_coffin",
+      "category": "chaldea_systems",
+      "source": [
+        "クラインコフィン",
+        "霊子筐体",
+        "Klein Coffin"
+      ],
+      "target": "Klein Coffin",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Contenedor de transferencia usado durante Rayshift. El sitio oficial de la serie lo identifica como una cápsula semejante a un ataúd para el procedimiento."
+    },
+    {
+      "id": "lancer",
+      "category": "servant_classes",
+      "source": [
+        "Lancer",
+        "ランサー"
+      ],
+      "target": "Lancer",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "laplace",
+      "category": "chaldea_systems",
+      "source": [
+        "ラプラス",
+        "Laplace"
+      ],
+      "target": "Laplace",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre del sistema de registro de fenómenos históricos de Chaldea."
+    },
+    {
+      "id": "lesser_grail",
+      "category": "summoning",
+      "source": [
+        "小聖杯",
+        "Lesser Grail"
+      ],
+      "target": "Lesser Grail",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Término técnico del sistema del Grial; distinguir de Holy Grail."
+    },
+    {
+      "id": "lostbelt",
+      "category": "fgo_story",
+      "source": [
+        "Lostbelt",
+        "異聞帯"
+      ],
+      "target": "Lostbelt",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "mad_enhancement",
+      "category": "servant_designations",
+      "source": [
+        "狂化",
+        "Mad Enhancement"
+      ],
+      "target": "Mad Enhancement",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Habilidad que altera o refuerza el estado mental y las capacidades."
     },
     {
       "id": "magecraft",
@@ -354,26 +1313,14 @@
       "notes": "No confundir con True Magic. No traducir automaticamente como magia."
     },
     {
-      "id": "true_magic",
-      "category": "magecraft",
+      "id": "mages_association",
+      "category": "organizations",
       "source": [
-        "魔法",
-        "True Magic"
+        "Mage's Association",
+        "Mages' Association",
+        "魔術協会"
       ],
-      "target": "True Magic",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Concepto distinto de Magecraft dentro de TYPE-MOON."
-    },
-    {
-      "id": "magus",
-      "category": "magecraft",
-      "source": [
-        "魔術師",
-        "Magus"
-      ],
-      "target": "Magus",
+      "target": "Mage's Association",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fate"
@@ -403,30 +1350,55 @@
       "scope": "fate"
     },
     {
-      "id": "reality_marble",
+      "id": "magic_resistance",
+      "category": "servant_designations",
+      "source": [
+        "対魔力",
+        "Magic Resistance"
+      ],
+      "target": "Magic Resistance",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Habilidad defensiva frente a Magecraft."
+    },
+    {
+      "id": "magical_energy",
       "category": "magecraft",
       "source": [
-        "固有結界",
-        "Reality Marble"
+        "魔力",
+        "Magical Energy"
       ],
-      "target": "Reality Marble",
+      "target": "Magical Energy",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Energía consumida para ejercer Magecraft. No traducir automáticamente como Mana: la fuente oficial distingue el Mana externo (大源) del Od interno (小源)."
+    },
+    {
+      "id": "magus",
+      "category": "magecraft",
+      "source": [
+        "魔術師",
+        "Magus"
+      ],
+      "target": "Magus",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fate"
     },
     {
-      "id": "root",
-      "category": "magecraft",
+      "id": "main_quest",
+      "category": "gameplay",
       "source": [
-        "根源",
-        "the Root",
-        "Akasha"
+        "メインクエスト",
+        "Main Quest"
       ],
-      "target": "the Root",
-      "mode": "contextual",
-      "confidence": "medium",
-      "scope": "fate",
-      "notes": "No confundir con una raiz literal. Conservar Akasha cuando sea nombre propio o forma usada en el original."
+      "target": "Main Quest",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Quest principal que desarrolla la historia del juego."
     },
     {
       "id": "mana",
@@ -443,149 +1415,157 @@
       "notes": "Fuente externa de energía mágica. La terminología oficial de Babylonia distingue 大源 (Mana, fuente externa) de 小源 (Od, fuente interna) y de 魔力 (Magical Energy, energía utilizada para Magecraft)."
     },
     {
-      "id": "chaldea",
-      "category": "organizations",
+      "id": "mana_prism",
+      "category": "game_items",
       "source": [
-        "Chaldea",
-        "カルデア"
+        "マナプリズム",
+        "Mana Prism"
       ],
-      "target": "Chaldea",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "mages_association",
-      "category": "organizations",
-      "source": [
-        "Mage's Association",
-        "Mages' Association",
-        "魔術協会"
-      ],
-      "target": "Mage's Association",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "clock_tower",
-      "category": "organizations",
-      "source": [
-        "Clock Tower",
-        "時計塔"
-      ],
-      "target": "Clock Tower",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "atlas_institute",
-      "category": "organizations",
-      "source": [
-        "Atlas Institute",
-        "アトラス院"
-      ],
-      "target": "Atlas Institute",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "wandering_sea",
-      "category": "organizations",
-      "source": [
-        "Wandering Sea",
-        "彷徨海"
-      ],
-      "target": "Wandering Sea",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fate"
-    },
-    {
-      "id": "singularity",
-      "category": "fgo_story",
-      "source": [
-        "Singularity",
-        "特異点"
-      ],
-      "target": "Singularity",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "lostbelt",
-      "category": "fgo_story",
-      "source": [
-        "Lostbelt",
-        "異聞帯"
-      ],
-      "target": "Lostbelt",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "rayshift",
-      "category": "fgo_story",
-      "source": [
-        "レイシフト",
-        "霊子転移",
-        "Rayshift"
-      ],
-      "target": "Rayshift",
+      "target": "Mana Prism",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Procedimiento de transferencia a otro espacio-tiempo mediante la conversión del sujeto a Spiritrons. El glosario oficial de Babylonia describe también el uso de Klein Coffin."
+      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop."
     },
     {
-      "id": "fantasy_tree",
-      "category": "fgo_story",
+      "id": "manifestation",
+      "category": "summoning",
       "source": [
-        "Fantasy Tree",
-        "空想樹"
+        "現界",
+        "Manifestation"
       ],
-      "target": "Fantasy Tree",
+      "target": "Manifestation",
       "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo"
+      "scope": "fgo",
+      "notes": "Aparición efectiva de una entidad espiritual en el mundo físico. Distinguir de invocación, que es el proceso de llamarla."
     },
     {
-      "id": "crypter",
-      "category": "fgo_story",
+      "id": "mash",
+      "category": "servants",
       "source": [
-        "Crypter",
-        "クリプター"
+        "マシュ",
+        "Mash"
       ],
-      "target": "Crypter",
+      "target": "Mash",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Forma corta del nombre de la Shielder de Chaldea. Usar Mash; reservar Mash Kyrielight para el nombre completo."
+    },
+    {
+      "id": "mash_kyrielight",
+      "category": "servants",
+      "source": [
+        "マシュ・キリエライト",
+        "Mash Kyrielight"
+      ],
+      "target": "Mash Kyrielight",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Demi-Servant Shielder de Chaldea. Preservar la grafía completa Mash Kyrielight cuando el original use el nombre completo."
+    },
+    {
+      "id": "master",
+      "category": "summoning",
+      "source": [
+        "Master"
+      ],
+      "target": "Master",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate"
+    },
+    {
+      "id": "master_exp",
+      "category": "progression",
+      "source": [
+        "マスターEXP",
+        "Master EXP"
+      ],
+      "target": "Master EXP",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Experiencia que aumenta el nivel del Master."
+    },
+    {
+      "id": "master_skill",
+      "category": "gameplay",
+      "source": [
+        "マスタースキル",
+        "Master Skill"
+      ],
+      "target": "Master Skill",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Habilidad activada por el Master mediante el Mystic Code equipado."
+    },
+    {
+      "id": "materialization",
+      "category": "summoning",
+      "source": [
+        "実体化",
+        "Materialization"
+      ],
+      "target": "Materialization",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Manifestación en forma física; interpretar según el sujeto y la escena."
+    },
+    {
+      "id": "merlin",
+      "category": "servants",
+      "source": [
+        "マーリン",
+        "Merlin"
+      ],
+      "target": "Merlin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Hechicero y Servant Caster vinculado a Avalon. Preservar la grafía Merlin; no escribir Marlin ni traducir el nombre."
+    },
+    {
+      "id": "mighty_chain",
+      "category": "gameplay",
+      "source": [
+        "マイティチェイン",
+        "Mighty Chain"
+      ],
+      "target": "Mighty Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al combinar una Quick, una Arts y una Buster Card, sin importar el orden."
+    },
+    {
+      "id": "moon_cancer",
+      "category": "servant_classes",
+      "source": [
+        "Moon Cancer",
+        "ムーンキャンサー"
+      ],
+      "target": "Moon Cancer",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fgo"
     },
     {
-      "id": "craft_essence",
-      "category": "game_systems",
+      "id": "mystery",
+      "category": "magecraft",
       "source": [
-        "Craft Essence"
+        "神秘",
+        "Mystery"
       ],
-      "target": "Craft Essence",
-      "mode": "preserve",
+      "target": "Mystery",
+      "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo"
-    },
-    {
-      "id": "command_code",
-      "category": "game_systems",
-      "source": [
-        "Command Code"
-      ],
-      "target": "Command Code",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo"
+      "scope": "fate",
+      "notes": "Concepto técnico de TYPE-MOON; no confundir con misterio narrativo."
     },
     {
       "id": "mystic_code",
@@ -599,28 +1579,68 @@
       "scope": "fgo"
     },
     {
-      "id": "saint_quartz",
-      "category": "game_systems",
+      "id": "mystic_eyes",
+      "category": "magecraft",
       "source": [
-        "Saint Quartz"
+        "魔眼",
+        "Mystic Eyes"
       ],
-      "target": "Saint Quartz",
-      "mode": "preserve",
+      "target": "Mystic Eyes",
+      "mode": "fixed",
       "confidence": "high",
-      "scope": "fgo"
+      "scope": "fate",
+      "notes": "Capacidad sobrenatural asociada a los ojos; mantener el término técnico."
     },
     {
-      "id": "quantum_piece",
-      "category": "game_systems",
+      "id": "noble_phantasm",
+      "category": "summoning",
       "source": [
-        "Quantum Piece",
-        "QP"
+        "Noble Phantasm",
+        "宝具"
       ],
-      "target": "QP",
+      "target": "Noble Phantasm",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate"
+    },
+    {
+      "id": "np_gain_up",
+      "category": "gameplay",
+      "source": [
+        "NP獲得量アップ",
+        "NP Gain Up"
+      ],
+      "target": "NP Gain Up",
       "mode": "contextual",
-      "confidence": "medium",
+      "confidence": "high",
       "scope": "fgo",
-      "notes": "QP es la abreviatura habitual. Quantum Piece es la expansion usada por Atlas Academy; comprobar localizacion antes de imponerla."
+      "notes": "Aumento de la cantidad de NP obtenida. Descrito oficialmente como efecto de Mighty Chain."
+    },
+    {
+      "id": "np_gauge",
+      "category": "gameplay",
+      "source": [
+        "NPゲージ",
+        "NP Gauge"
+      ],
+      "target": "NP Gauge",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Indicador de carga necesario para activar un Noble Phantasm."
+    },
+    {
+      "id": "observer_on_timeless_temple",
+      "category": "fgo_story",
+      "source": [
+        "Observer on Timeless Temple"
+      ],
+      "target": "Observer on Timeless Temple",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Subtítulo oficial del arco 1 (Parte 1.0); se conserva en inglés también en el cliente japonés."
     },
     {
       "id": "od",
@@ -637,81 +1657,34 @@
       "notes": "Fuente interna de energía mágica presente en el usuario de Magecraft. Distinguir de Mana (大源), la fuente externa, y de Magical Energy (魔力)."
     },
     {
-      "id": "prana",
-      "category": "magecraft",
+      "id": "olga_marie",
+      "category": "servants",
       "source": [
-        "プラーナ",
-        "Prana"
+        "オルガマリー",
+        "オルガ・マリー",
+        "ガマリー",
+        "Olga Marie",
+        "Olga-Marie"
       ],
-      "target": "Prana",
+      "target": "Olga Marie",
       "mode": "preserve",
       "confidence": "high",
-      "scope": "fate",
-      "notes": "Término de energía vital o mágica; distinguir de Od y Mana según el contexto."
+      "scope": "fgo",
+      "notes": "Primera directora de Chaldea (Animusphere). Preservar la grafía Olga Marie. Incluye la lectura OCR truncada ガマリー (pérdida del オ/ル inicial) para normalizarla."
     },
     {
-      "id": "mystery",
-      "category": "magecraft",
+      "id": "ordeal_call",
+      "category": "fgo_story",
       "source": [
-        "神秘",
-        "Mystery"
+        "Ordeal Call",
+        "オーディール・コール"
       ],
-      "target": "Mystery",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Concepto técnico de TYPE-MOON; no confundir con misterio narrativo."
-    },
-    {
-      "id": "thaumaturgy",
-      "category": "magecraft",
-      "source": [
-        "Thaumaturgy",
-        "Thaumaturgical"
-      ],
-      "target": "Thaumaturgy",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Término técnico relacionado con Magecraft; no equiparar automáticamente con True Magic."
-    },
-    {
-      "id": "thaumaturgical_foundation",
-      "category": "magecraft",
-      "source": [
-        "魔術基盤",
-        "Thaumaturgical Foundation"
-      ],
-      "target": "Thaumaturgical Foundation",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Sistema o tradición que sirve de base a una práctica de Magecraft."
-    },
-    {
-      "id": "bounded_field",
-      "category": "magecraft",
-      "source": [
-        "Bounded Field"
-      ],
-      "target": "Bounded Field",
+      "target": "Ordeal Call",
       "mode": "preserve",
       "confidence": "high",
-      "scope": "fate",
-      "notes": "Campo delimitado mediante Magecraft."
-    },
-    {
-      "id": "mystic_eyes",
-      "category": "magecraft",
-      "source": [
-        "魔眼",
-        "Mystic Eyes"
-      ],
-      "target": "Mystic Eyes",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Capacidad sobrenatural asociada a los ojos; mantener el término técnico."
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Título del arco posterior a la Parte 2.0. Se incluye por completitud; es un rótulo público y no revela contenido argumental."
     },
     {
       "id": "origin",
@@ -727,121 +1700,425 @@
       "notes": "Concepto metafísico de TYPE-MOON; distinguir del origen cronológico."
     },
     {
-      "id": "element",
-      "category": "magecraft",
+      "id": "parameter",
+      "category": "servant_designations",
       "source": [
-        "属性",
-        "Element"
+        "パラメーター",
+        "Parameter"
       ],
-      "target": "Element",
+      "target": "Parameter",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fate",
-      "notes": "Atributo elemental de un magus o de Magecraft; no confundir con afinidad cotidiana."
+      "notes": "Característica o parámetro de un Servant; conservar las letras de rango."
     },
     {
-      "id": "familiar",
-      "category": "magecraft",
+      "id": "personal_skill",
+      "category": "servant_designations",
       "source": [
-        "使い魔",
-        "Familiar"
+        "保有スキル",
+        "Personal Skill"
       ],
-      "target": "Familiar",
-      "mode": "contextual",
+      "target": "Personal Skill",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fate",
-      "notes": "Entidad vinculada mediante Magecraft para asistir a un magus."
+      "notes": "Habilidad individual de un Servant; distinguir de Class Skill."
     },
     {
-      "id": "homunculus",
+      "id": "phantasmal_species",
+      "category": "summoning",
+      "source": [
+        "幻想種",
+        "Phantasmal Species"
+      ],
+      "target": "Phantasmal Species",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Categoría de seres sobrenaturales o míticos; no es una clase de Servant."
+    },
+    {
+      "id": "prana",
       "category": "magecraft",
       "source": [
-        "ホムンクルス",
-        "Homunculus"
+        "プラーナ",
+        "Prana"
       ],
-      "target": "Homunculus",
+      "target": "Prana",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fate",
-      "notes": "Ser artificial creado mediante procedimientos alquímicos o mágicos."
+      "notes": "Término de energía vital o mágica; distinguir de Od y Mana según el contexto."
     },
     {
-      "id": "alchemy",
+      "id": "presence_concealment",
+      "category": "servant_designations",
+      "source": [
+        "気配遮断",
+        "Presence Concealment"
+      ],
+      "target": "Presence Concealment",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fate",
+      "notes": "Habilidad asociada al ocultamiento de la presencia."
+    },
+    {
+      "id": "pretender",
+      "category": "servant_classes",
+      "source": [
+        "Pretender",
+        "プリテンダー"
+      ],
+      "target": "Pretender",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "prison_tower_event",
+      "category": "fgo_story",
+      "source": [
+        "監獄塔に復讐鬼は哭く",
+        "監獄塔",
+        "Prison Tower",
+        "The Vengeful Demon's Wail at the Prison Tower"
+      ],
+      "target": "Prison Tower",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Evento de FGO centrado en Edmond Dantès. No confundir con una Singularidad principal ni incorporar acontecimientos posteriores a la cronología indicada."
+    },
+    {
+      "id": "pseudo_servant",
+      "category": "summoning",
+      "source": [
+        "疑似サーヴァント",
+        "Pseudo-Servant"
+      ],
+      "target": "Pseudo-Servant",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Designación general; no revelar identidades ni casos concretos."
+    },
+    {
+      "id": "pseudo_singularity",
+      "category": "fgo_story",
+      "source": [
+        "亜種特異点",
+        "Pseudo-Singularity"
+      ],
+      "target": "Pseudo-Singularity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Concepto central de Epic of Remnant (Parte 1.5): singularidades remanentes posteriores a la Parte 1. Distinguir de Singularity (特異点)."
+    },
+    {
+      "id": "quantum_piece",
+      "category": "game_systems",
+      "source": [
+        "Quantum Piece",
+        "QP"
+      ],
+      "target": "QP",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "notes": "QP es la abreviatura habitual. Quantum Piece es la expansion usada por Atlas Academy; comprobar localizacion antes de imponerla."
+    },
+    {
+      "id": "quest",
+      "category": "gameplay",
+      "source": [
+        "クエスト",
+        "Quest"
+      ],
+      "target": "Quest",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Contenido jugable que se inicia desde el mapa o la lista de quests; evitar reemplazar el verbo cotidiano 'preguntar'."
+    },
+    {
+      "id": "quick_card",
+      "category": "gameplay",
+      "source": [
+        "クイック",
+        "Quick"
+      ],
+      "target": "Quick",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Tipo de Command Card asociado a la obtención de Critical Stars."
+    },
+    {
+      "id": "quick_chain",
+      "category": "gameplay",
+      "source": [
+        "クイックチェイン",
+        "Quick Chain"
+      ],
+      "target": "Quick Chain",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Bonificación que se activa al seleccionar tres Command Cards Quick; genera Critical Stars adicionales."
+    },
+    {
+      "id": "rare_prism",
+      "category": "game_items",
+      "source": [
+        "レアプリズム",
+        "Rare Prism"
+      ],
+      "target": "Rare Prism",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop obtenida mediante condiciones específicas de conversión o recompensas."
+    },
+    {
+      "id": "rayshift",
+      "category": "fgo_story",
+      "source": [
+        "レイシフト",
+        "霊子転移",
+        "Rayshift"
+      ],
+      "target": "Rayshift",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Procedimiento de transferencia a otro espacio-tiempo mediante la conversión del sujeto a Spiritrons. El glosario oficial de Babylonia describe también el uso de Klein Coffin."
+    },
+    {
+      "id": "reality_marble",
       "category": "magecraft",
       "source": [
-        "錬金術",
-        "Alchemy"
+        "固有結界",
+        "Reality Marble"
       ],
-      "target": "Alchemy",
+      "target": "Reality Marble",
       "mode": "contextual",
       "confidence": "high",
-      "scope": "fate",
-      "notes": "Disciplina alquímica; mantenerla diferenciada de Magecraft general."
+      "scope": "fate"
     },
     {
-      "id": "catalyst",
-      "category": "summoning",
+      "id": "reverse_side_of_the_world",
+      "category": "fgo_story",
       "source": [
-        "触媒",
-        "Catalyst"
+        "世界の裏側",
+        "Reverse Side of the World"
       ],
-      "target": "Catalyst",
-      "mode": "contextual",
+      "target": "Reverse Side of the World",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fate",
-      "notes": "Objeto o vínculo utilizado para influir en una invocación."
+      "notes": "Término cosmológico; no añadir explicaciones argumentales."
     },
     {
-      "id": "summoning_circle",
-      "category": "summoning",
+      "id": "rider",
+      "category": "servant_classes",
       "source": [
-        "召喚陣",
-        "Summoning Circle"
+        "Rider",
+        "ライダー"
       ],
-      "target": "Summoning Circle",
-      "mode": "contextual",
+      "target": "Rider",
+      "mode": "preserve",
       "confidence": "high",
-      "scope": "fate",
-      "notes": "Formación ritual empleada durante una invocación."
+      "scope": "fgo"
     },
     {
-      "id": "summoning_ritual",
-      "category": "summoning",
+      "id": "riding_skill",
+      "category": "servant_designations",
       "source": [
-        "召喚儀式",
-        "Summoning Ritual"
+        "騎乗",
+        "Riding"
       ],
-      "target": "Summoning Ritual",
-      "mode": "contextual",
+      "target": "Riding",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fate",
-      "notes": "Ritual para realizar una invocación."
+      "notes": "Habilidad relacionada con montar y controlar monturas o vehículos."
     },
     {
-      "id": "spiritual_body",
-      "category": "summoning",
+      "id": "root",
+      "category": "magecraft",
       "source": [
-        "霊体",
-        "Spiritual Body"
+        "根源",
+        "the Root",
+        "Akasha"
       ],
-      "target": "Spiritual Body",
+      "target": "the Root",
       "mode": "contextual",
-      "confidence": "high",
+      "confidence": "medium",
       "scope": "fate",
-      "notes": "Forma o estado espiritual; no asumir que equivale a Saint Graph."
+      "notes": "No confundir con una raiz literal. Conservar Akasha cuando sea nombre propio o forma usada en el original."
     },
     {
-      "id": "materialization",
+      "id": "ruler",
+      "category": "servant_classes",
+      "source": [
+        "Ruler",
+        "ルーラー"
+      ],
+      "target": "Ruler",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "saber",
+      "category": "servant_classes",
+      "source": [
+        "Saber",
+        "セイバー"
+      ],
+      "target": "Saber",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "saint_graph",
       "category": "summoning",
       "source": [
-        "実体化",
-        "Materialization"
+        "霊基",
+        "Saint Graph"
       ],
-      "target": "Materialization",
+      "target": "Saint Graph",
       "mode": "contextual",
       "confidence": "high",
+      "scope": "fate"
+    },
+    {
+      "id": "saint_quartz",
+      "category": "game_systems",
+      "source": [
+        "Saint Quartz"
+      ],
+      "target": "Saint Quartz",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "sealing_designation",
+      "category": "organizations",
+      "source": [
+        "封印指定",
+        "Sealing Designation"
+      ],
+      "target": "Sealing Designation",
+      "mode": "fixed",
+      "confidence": "high",
       "scope": "fate",
-      "notes": "Manifestación en forma física; interpretar según el sujeto y la escena."
+      "notes": "Designación institucional relacionada con la supervisión o captura de magi."
+    },
+    {
+      "id": "servant",
+      "category": "summoning",
+      "source": [
+        "Servant"
+      ],
+      "target": "Servant",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fate"
+    },
+    {
+      "id": "servant_coin",
+      "category": "servant_progression",
+      "source": [
+        "サーヴァントコイン",
+        "Servant Coin"
+      ],
+      "target": "Servant Coin",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Moneda asociada a un Servant y utilizada para desbloquear Append Skills y otras mejoras."
+    },
+    {
+      "id": "servant_level",
+      "category": "servant_progression",
+      "source": [
+        "サーヴァントLv.",
+        "Servant Level"
+      ],
+      "target": "Servant Level",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término oficial de FGO. Nivel de desarrollo numérico del Servant; distinguir de Bond Level."
+    },
+    {
+      "id": "sheba",
+      "category": "fgo_story",
+      "source": [
+        "シバ",
+        "SHEBA"
+      ],
+      "target": "SHEBA",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Nombre propio de un sistema de observación/análisis."
+    },
+    {
+      "id": "shielder",
+      "category": "servant_classes",
+      "source": [
+        "Shielder",
+        "シールダー"
+      ],
+      "target": "Shielder",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "singularity",
+      "category": "fgo_story",
+      "source": [
+        "Singularity",
+        "特異点"
+      ],
+      "target": "Singularity",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo"
+    },
+    {
+      "id": "spirit_origin",
+      "category": "summoning",
+      "source": [
+        "Spirit Origin"
+      ],
+      "target": "Spirit Origin",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fate",
+      "notes": "Mantener diferenciado de Saint Graph. No asignar 霊基 automaticamente a este termino sin evidencia contextual suficiente."
+    },
+    {
+      "id": "spirit_origin_graph",
+      "category": "summoning",
+      "source": [
+        "霊基グラフ",
+        "Spirit Origin Graph"
+      ],
+      "target": "Spirit Origin Graph",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Representación o registro técnico del Spirit Origin; no fusionar automáticamente con Saint Graph."
     },
     {
       "id": "spiritron",
@@ -870,757 +2147,68 @@
       "notes": "Procedimiento de inmersión relacionado con información espiritual."
     },
     {
-      "id": "divine_spirit",
+      "id": "spiritronization",
+      "category": "chaldea_systems",
+      "source": [
+        "霊子化",
+        "Spiritronization"
+      ],
+      "target": "Spiritronization",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Término confirmado en la descripción oficial de Chaldea. Proceso de convertir al sujeto en estado de Spiritron para procedimientos de Rayshift."
+    },
+    {
+      "id": "spiritual_body",
       "category": "summoning",
       "source": [
-        "神霊",
-        "Divine Spirit"
+        "霊体",
+        "Spiritual Body"
       ],
-      "target": "Divine Spirit",
-      "mode": "fixed",
+      "target": "Spiritual Body",
+      "mode": "contextual",
       "confidence": "high",
       "scope": "fate",
-      "notes": "Designación general para una entidad divina en condición espiritual."
+      "notes": "Forma o estado espiritual; no asumir que equivale a Saint Graph."
     },
     {
-      "id": "phantasmal_species",
+      "id": "summoning",
       "category": "summoning",
       "source": [
-        "幻想種",
-        "Phantasmal Species"
+        "Summoning",
+        "召喚"
       ],
-      "target": "Phantasmal Species",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Categoría de seres sobrenaturales o míticos; no es una clase de Servant."
-    },
-    {
-      "id": "divinity",
-      "category": "servant_designations",
-      "source": [
-        "神性",
-        "Divinity"
-      ],
-      "target": "Divinity",
+      "target": "Invocación",
       "mode": "contextual",
       "confidence": "high",
-      "scope": "fate",
-      "notes": "Atributo o característica divina; distinguir de Divine Spirit."
+      "scope": "fate"
     },
     {
-      "id": "magic_resistance",
-      "category": "servant_designations",
-      "source": [
-        "対魔力",
-        "Magic Resistance"
-      ],
-      "target": "Magic Resistance",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad defensiva frente a Magecraft."
-    },
-    {
-      "id": "independent_action",
-      "category": "servant_designations",
-      "source": [
-        "単独行動",
-        "Independent Action"
-      ],
-      "target": "Independent Action",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad de clase que reduce la dependencia de suministro externo."
-    },
-    {
-      "id": "presence_concealment",
-      "category": "servant_designations",
-      "source": [
-        "気配遮断",
-        "Presence Concealment"
-      ],
-      "target": "Presence Concealment",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad asociada al ocultamiento de la presencia."
-    },
-    {
-      "id": "territory_creation",
-      "category": "servant_designations",
-      "source": [
-        "陣地作成",
-        "Territory Creation"
-      ],
-      "target": "Territory Creation",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad relacionada con establecer un territorio favorable."
-    },
-    {
-      "id": "item_construction",
-      "category": "servant_designations",
-      "source": [
-        "道具作成",
-        "Item Construction"
-      ],
-      "target": "Item Construction",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad para crear objetos mediante Magecraft."
-    },
-    {
-      "id": "mad_enhancement",
-      "category": "servant_designations",
-      "source": [
-        "狂化",
-        "Mad Enhancement"
-      ],
-      "target": "Mad Enhancement",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad que altera o refuerza el estado mental y las capacidades."
-    },
-    {
-      "id": "clairvoyance",
-      "category": "servant_designations",
-      "source": [
-        "千里眼",
-        "Clairvoyance"
-      ],
-      "target": "Clairvoyance",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Percepción a distancia o de alcance extraordinario; sus variantes no son necesariamente iguales."
-    },
-    {
-      "id": "riding_skill",
-      "category": "servant_designations",
-      "source": [
-        "騎乗",
-        "Riding"
-      ],
-      "target": "Riding",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad relacionada con montar y controlar monturas o vehículos."
-    },
-    {
-      "id": "battle_continuation",
-      "category": "servant_designations",
-      "source": [
-        "戦闘続行",
-        "Battle Continuation"
-      ],
-      "target": "Battle Continuation",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad para continuar combatiendo en condiciones adversas."
-    },
-    {
-      "id": "personal_skill",
-      "category": "servant_designations",
-      "source": [
-        "保有スキル",
-        "Personal Skill"
-      ],
-      "target": "Personal Skill",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad individual de un Servant; distinguir de Class Skill."
-    },
-    {
-      "id": "class_skill",
-      "category": "servant_designations",
-      "source": [
-        "クラススキル",
-        "Class Skill"
-      ],
-      "target": "Class Skill",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Habilidad vinculada a la clase del Servant."
-    },
-    {
-      "id": "parameter",
-      "category": "servant_designations",
-      "source": [
-        "パラメーター",
-        "Parameter"
-      ],
-      "target": "Parameter",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Característica o parámetro de un Servant; conservar las letras de rango."
-    },
-    {
-      "id": "alignment",
-      "category": "servant_designations",
-      "source": [
-        "アライメント",
-        "Alignment"
-      ],
-      "target": "Alignment",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Alineamiento moral o de personalidad; no confundir con atributo elemental."
-    },
-    {
-      "id": "anti_unit",
-      "category": "servant_designations",
-      "source": [
-        "対人宝具",
-        "Anti-Unit"
-      ],
-      "target": "Anti-Unit",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Clasificación del alcance o tipo de objetivo de un Noble Phantasm."
-    },
-    {
-      "id": "anti_army",
-      "category": "servant_designations",
-      "source": [
-        "対軍宝具",
-        "Anti-Army"
-      ],
-      "target": "Anti-Army",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Clasificación de Noble Phantasm orientado a múltiples objetivos o fuerzas."
-    },
-    {
-      "id": "anti_fortress",
-      "category": "servant_designations",
-      "source": [
-        "対城宝具",
-        "Anti-Fortress"
-      ],
-      "target": "Anti-Fortress",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Clasificación de Noble Phantasm orientado a fortalezas o estructuras comparables."
-    },
-    {
-      "id": "anti_world",
-      "category": "servant_designations",
-      "source": [
-        "対界宝具",
-        "Anti-World"
-      ],
-      "target": "Anti-World",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Clasificación técnica; no convertirla en una descripción genérica de destrucción mundial."
-    },
-    {
-      "id": "holy_church",
-      "category": "organizations",
-      "source": [
-        "聖堂教会",
-        "Holy Church"
-      ],
-      "target": "Holy Church",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Nombre institucional del universo TYPE-MOON."
-    },
-    {
-      "id": "executor",
-      "category": "organizations",
-      "source": [
-        "代行者",
-        "Executor"
-      ],
-      "target": "Executor",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Agente especializado de la Holy Church; no traducir como ejecutor genérico si es el cargo."
-    },
-    {
-      "id": "sealing_designation",
-      "category": "organizations",
-      "source": [
-        "封印指定",
-        "Sealing Designation"
-      ],
-      "target": "Sealing Designation",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Designación institucional relacionada con la supervisión o captura de magi."
-    },
-    {
-      "id": "enforcer",
-      "category": "organizations",
-      "source": [
-        "執行者",
-        "Enforcer"
-      ],
-      "target": "Enforcer",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Agente de la Mage's Association; distinguir de Executor."
-    },
-    {
-      "id": "counter_force",
-      "category": "magecraft",
-      "source": [
-        "抑止力",
-        "Counter Force"
-      ],
-      "target": "Counter Force",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Mecanismo de defensa del mundo; no atribuir acciones concretas si el diálogo no las especifica."
-    },
-    {
-      "id": "alaya",
-      "category": "magecraft",
-      "source": [
-        "アラヤ",
-        "Alaya"
-      ],
-      "target": "Alaya",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Nombre propio asociado a una faceta de la defensa del mundo."
-    },
-    {
-      "id": "gaia",
-      "category": "magecraft",
-      "source": [
-        "ガイア",
-        "Gaia"
-      ],
-      "target": "Gaia",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Nombre propio asociado a la voluntad de la Tierra."
-    },
-    {
-      "id": "human_order",
-      "category": "fgo_story",
-      "source": [
-        "人理",
-        "Human Order"
-      ],
-      "target": "Human Order",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Orden o continuidad de la historia humana; no confundir con una organización."
-    },
-    {
-      "id": "age_of_gods",
-      "category": "fgo_story",
-      "source": [
-        "神代",
-        "Age of Gods"
-      ],
-      "target": "Age of Gods",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Periodo mítico con una relación distinta entre humanidad y fenómenos sobrenaturales."
-    },
-    {
-      "id": "age_of_man",
-      "category": "fgo_story",
-      "source": [
-        "人の時代",
-        "Age of Man"
-      ],
-      "target": "Age of Man",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Expresión para la era dominada por la humanidad; traducir según contexto."
-    },
-    {
-      "id": "reverse_side_of_the_world",
-      "category": "fgo_story",
-      "source": [
-        "世界の裏側",
-        "Reverse Side of the World"
-      ],
-      "target": "Reverse Side of the World",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Término cosmológico; no añadir explicaciones argumentales."
-    },
-    {
-      "id": "texture",
-      "category": "fgo_story",
-      "source": [
-        "テクスチャ",
-        "Texture"
-      ],
-      "target": "Texture",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Capa o estructura de mundo en terminología cosmológica de TYPE-MOON."
-    },
-    {
-      "id": "imaginary_number_space",
-      "category": "fgo_story",
-      "source": [
-        "虚数空間",
-        "Imaginary Number Space"
-      ],
-      "target": "Imaginary Number Space",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Espacio o dominio descrito mediante el concepto de números imaginarios."
-    },
-    {
-      "id": "imaginary_number_dive",
-      "category": "fgo_story",
-      "source": [
-        "虚数潜航",
-        "Imaginary Number Dive"
-      ],
-      "target": "Imaginary Number Dive",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Procedimiento de navegación relacionado con Imaginary Number Space."
-    },
-    {
-      "id": "chaldeas",
-      "category": "fgo_story",
-      "source": [
-        "CHALDEAS",
-        "カルデアス"
-      ],
-      "target": "CHALDEAS",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Nombre propio de un sistema de observación; no confundir con Chaldea."
-    },
-    {
-      "id": "sheba",
-      "category": "fgo_story",
-      "source": [
-        "シバ",
-        "SHEBA"
-      ],
-      "target": "SHEBA",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Nombre propio de un sistema de observación/análisis."
-    },
-    {
-      "id": "coffin",
-      "category": "fgo_story",
-      "source": [
-        "コフィン",
-        "Coffin"
-      ],
-      "target": "Coffin",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término técnico para una cápsula o sistema de protección; comprobar contexto."
-    },
-    {
-      "id": "spirit_origin_graph",
+      "id": "summoning_circle",
       "category": "summoning",
       "source": [
-        "霊基グラフ",
-        "Spirit Origin Graph"
+        "召喚陣",
+        "Summoning Circle"
       ],
-      "target": "Spirit Origin Graph",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Representación o registro técnico del Spirit Origin; no fusionar automáticamente con Saint Graph."
-    },
-    {
-      "id": "lesser_grail",
-      "category": "summoning",
-      "source": [
-        "小聖杯",
-        "Lesser Grail"
-      ],
-      "target": "Lesser Grail",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Término técnico del sistema del Grial; distinguir de Holy Grail."
-    },
-    {
-      "id": "greater_grail",
-      "category": "summoning",
-      "source": [
-        "大聖杯",
-        "Greater Grail"
-      ],
-      "target": "Greater Grail",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fate",
-      "notes": "Término técnico del sistema del Grial; distinguir de Lesser Grail."
-    },
-    {
-      "id": "pseudo_servant",
-      "category": "summoning",
-      "source": [
-        "疑似サーヴァント",
-        "Pseudo-Servant"
-      ],
-      "target": "Pseudo-Servant",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Designación general; no revelar identidades ni casos concretos."
-    },
-    {
-      "id": "demi_servant",
-      "category": "summoning",
-      "source": [
-        "デミ・サーヴァント",
-        "Demi-Servant"
-      ],
-      "target": "Demi-Servant",
-      "mode": "fixed",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Designación técnica; no inferir detalles de personajes."
-    },
-    {
-      "id": "grand_order",
-      "category": "fgo_story",
-      "source": [
-        "Grand Order"
-      ],
-      "target": "Grand Order",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Nombre propio; no traducir literalmente."
-    },
-    {
-      "id": "ap",
-      "category": "gameplay",
-      "source": [
-        "アクションポイント",
-        "AP"
-      ],
-      "target": "AP",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Puntos de acción consumidos para iniciar determinados quests; conservar AP cuando aparezca como indicador."
-    },
-    {
-      "id": "master_exp",
-      "category": "progression",
-      "source": [
-        "マスターEXP",
-        "Master EXP"
-      ],
-      "target": "Master EXP",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Experiencia que aumenta el nivel del Master."
-    },
-    {
-      "id": "friend_points",
-      "category": "progression",
-      "source": [
-        "フレンドポイント",
-        "Friend Points"
-      ],
-      "target": "Friend Points",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Puntos obtenidos mediante apoyos y recompensas; se utilizan en Friend Point Summon."
-    },
-    {
-      "id": "command_card",
-      "category": "gameplay",
-      "source": [
-        "コマンドカード",
-        "Command Card"
-      ],
-      "target": "Command Card",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Carta seleccionada durante la fase de comandos para ordenar un ataque."
-    },
-    {
-      "id": "quick_card",
-      "category": "gameplay",
-      "source": [
-        "クイック",
-        "Quick"
-      ],
-      "target": "Quick",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Tipo de Command Card asociado a la obtención de Critical Stars."
-    },
-    {
-      "id": "arts_card",
-      "category": "gameplay",
-      "source": [
-        "アーツ",
-        "Arts"
-      ],
-      "target": "Arts",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Tipo de Command Card que favorece la carga del NP Gauge."
-    },
-    {
-      "id": "buster_card",
-      "category": "gameplay",
-      "source": [
-        "バスター",
-        "Buster"
-      ],
-      "target": "Buster",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Tipo de Command Card orientado a aumentar el daño del ataque."
-    },
-    {
-      "id": "extra_attack",
-      "category": "gameplay",
-      "source": [
-        "エクストラアタック",
-        "Extra Attack"
-      ],
-      "target": "Extra Attack",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Ataque adicional que se activa al seleccionar las tres Command Cards del mismo Servant."
-    },
-    {
-      "id": "critical_star",
-      "category": "gameplay",
-      "source": [
-        "クリティカルスター",
-        "Critical Star"
-      ],
-      "target": "Critical Star",
+      "target": "Summoning Circle",
       "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Recurso de combate que determina la probabilidad de Critical Hit; no traducir como estrella astronómica."
+      "scope": "fate",
+      "notes": "Formación ritual empleada durante una invocación."
     },
     {
-      "id": "np_gauge",
-      "category": "gameplay",
+      "id": "summoning_ritual",
+      "category": "summoning",
       "source": [
-        "NPゲージ",
-        "NP Gauge"
+        "召喚儀式",
+        "Summoning Ritual"
       ],
-      "target": "NP Gauge",
-      "mode": "preserve",
+      "target": "Summoning Ritual",
+      "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Indicador de carga necesario para activar un Noble Phantasm."
-    },
-    {
-      "id": "append_skill",
-      "category": "servant_progression",
-      "source": [
-        "アペンドスキル",
-        "Append Skill"
-      ],
-      "target": "Append Skill",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Habilidad adicional desbloqueable con Servant Coins."
-    },
-    {
-      "id": "servant_coin",
-      "category": "servant_progression",
-      "source": [
-        "サーヴァントコイン",
-        "Servant Coin"
-      ],
-      "target": "Servant Coin",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Moneda asociada a un Servant y utilizada para desbloquear Append Skills y otras mejoras."
-    },
-    {
-      "id": "bond_level",
-      "category": "servant_progression",
-      "source": [
-        "絆Lv.",
-        "Bond Level"
-      ],
-      "target": "Bond Level",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Nivel de vínculo entre el Master y un Servant; no confundir con nivel de Servant."
-    },
-    {
-      "id": "ascension",
-      "category": "servant_progression",
-      "source": [
-        "霊基再臨",
-        "Ascension"
-      ],
-      "target": "Ascension",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
-    },
-    {
-      "id": "master_skill",
-      "category": "gameplay",
-      "source": [
-        "マスタースキル",
-        "Master Skill"
-      ],
-      "target": "Master Skill",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Habilidad activada por el Master mediante el Mystic Code equipado."
+      "scope": "fate",
+      "notes": "Ritual para realizar una invocación."
     },
     {
       "id": "support_servant",
@@ -1636,147 +2224,69 @@
       "notes": "Término oficial de FGO. Servant seleccionado desde la lista de apoyo para participar en un quest."
     },
     {
-      "id": "command_code_slot",
+      "id": "tactical_phase",
       "category": "gameplay",
       "source": [
-        "コマンドコードスロット",
-        "Command Code Slot"
+        "タクティカルフェイズ",
+        "Tactical Phase"
       ],
-      "target": "Command Code Slot",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Espacio de una Command Card que debe desbloquearse para grabar un Command Code."
-    },
-    {
-      "id": "code_opener",
-      "category": "game_items",
-      "source": [
-        "コード・オープナー",
-        "Code Opener"
-      ],
-      "target": "Code Opener",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Objeto utilizado para desbloquear un Command Code Slot."
-    },
-    {
-      "id": "code_remover",
-      "category": "game_items",
-      "source": [
-        "コード・リムーバー",
-        "Code Remover"
-      ],
-      "target": "Code Remover",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Objeto utilizado para retirar la apertura de un Command Code Slot."
-    },
-    {
-      "id": "unregistered_spirit_origin",
-      "category": "game_items",
-      "source": [
-        "無記名霊基",
-        "Unregistered Spirit Origin"
-      ],
-      "target": "Unregistered Spirit Origin",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Objeto de intercambio obtenido bajo las condiciones de invocación indicadas por el juego; no confundir con Saint Graph."
-    },
-    {
-      "id": "mana_prism",
-      "category": "game_items",
-      "source": [
-        "マナプリズム",
-        "Mana Prism"
-      ],
-      "target": "Mana Prism",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop."
-    },
-    {
-      "id": "rare_prism",
-      "category": "game_items",
-      "source": [
-        "レアプリズム",
-        "Rare Prism"
-      ],
-      "target": "Rare Prism",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Moneda de intercambio de Da Vinci's Workshop obtenida mediante condiciones específicas de conversión o recompensas."
-    },
-    {
-      "id": "quest",
-      "category": "gameplay",
-      "source": [
-        "クエスト",
-        "Quest"
-      ],
-      "target": "Quest",
+      "target": "Tactical Phase",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Término oficial de FGO. Contenido jugable que se inicia desde el mapa o la lista de quests; evitar reemplazar el verbo cotidiano 'preguntar'."
+      "notes": "Fase del combate en la que se pueden activar las habilidades propias de los Servants y las habilidades del Mystic Code del Master."
     },
     {
-      "id": "main_quest",
-      "category": "gameplay",
+      "id": "territory_creation",
+      "category": "servant_designations",
       "source": [
-        "メインクエスト",
-        "Main Quest"
+        "陣地作成",
+        "Territory Creation"
       ],
-      "target": "Main Quest",
-      "mode": "preserve",
+      "target": "Territory Creation",
+      "mode": "fixed",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Quest principal que desarrolla la historia del juego."
+      "scope": "fate",
+      "notes": "Habilidad relacionada con establecer un territorio favorable."
     },
     {
-      "id": "free_quest",
-      "category": "gameplay",
+      "id": "texture",
+      "category": "fgo_story",
       "source": [
-        "フリークエスト",
-        "Free Quest"
+        "テクスチャ",
+        "Texture"
       ],
-      "target": "Free Quest",
-      "mode": "preserve",
+      "target": "Texture",
+      "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Quest repetible asociado a una región o capítulo."
+      "scope": "fate",
+      "notes": "Capa o estructura de mundo en terminología cosmológica de TYPE-MOON."
     },
     {
-      "id": "servant_level",
-      "category": "servant_progression",
+      "id": "thaumaturgical_foundation",
+      "category": "magecraft",
       "source": [
-        "サーヴァントLv.",
-        "Servant Level"
+        "魔術基盤",
+        "Thaumaturgical Foundation"
       ],
-      "target": "Servant Level",
-      "mode": "preserve",
+      "target": "Thaumaturgical Foundation",
+      "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término oficial de FGO. Nivel de desarrollo numérico del Servant; distinguir de Bond Level."
+      "scope": "fate",
+      "notes": "Sistema o tradición que sirve de base a una práctica de Magecraft."
     },
     {
-      "id": "laplace",
-      "category": "chaldea_systems",
+      "id": "thaumaturgy",
+      "category": "magecraft",
       "source": [
-        "ラプラス",
-        "Laplace"
+        "Thaumaturgy",
+        "Thaumaturgical"
       ],
-      "target": "Laplace",
-      "mode": "preserve",
+      "target": "Thaumaturgy",
+      "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre del sistema de registro de fenómenos históricos de Chaldea."
+      "scope": "fate",
+      "notes": "Término técnico relacionado con Magecraft; no equiparar automáticamente con True Magic."
     },
     {
       "id": "trismegistus",
@@ -1792,367 +2302,42 @@
       "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre del dispositivo de cálculo espiritual de Chaldea."
     },
     {
-      "id": "fate_summoning_system",
-      "category": "chaldea_systems",
-      "source": [
-        "守護英霊召喚システム・フェイト",
-        "FATE Summoning System"
-      ],
-      "target": "FATE Summoning System",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término confirmado en la descripción oficial de Chaldea. Nombre oficial del sistema de invocación de Espíritus Heroicos de Chaldea; FATE es un nombre propio."
-    },
-    {
-      "id": "human_order_continuation_assurance_organization",
-      "category": "chaldea_systems",
-      "source": [
-        "人理継続保障機関",
-        "Human Order Continuation Assurance Organization"
-      ],
-      "target": "Human Order Continuation Assurance Organization",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término confirmado en la descripción oficial de Chaldea. Denominación institucional completa de Chaldea; no confundir con Human Order como concepto."
-    },
-    {
-      "id": "spiritronization",
-      "category": "chaldea_systems",
-      "source": [
-        "霊子化",
-        "Spiritronization"
-      ],
-      "target": "Spiritronization",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Término confirmado en la descripción oficial de Chaldea. Proceso de convertir al sujeto en estado de Spiritron para procedimientos de Rayshift."
-    },
-    {
-      "id": "klein_coffin",
-      "category": "chaldea_systems",
-      "source": [
-        "クラインコフィン",
-        "霊子筐体",
-        "Klein Coffin"
-      ],
-      "target": "Klein Coffin",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Contenedor de transferencia usado durante Rayshift. El sitio oficial de la serie lo identifica como una cápsula semejante a un ataúd para el procedimiento."
-    },
-    {
-      "id": "human_history",
-      "category": "fgo_story",
-      "source": [
-        "人類史",
-        "Human History"
-      ],
-      "target": "Human History",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Historia que la humanidad ha construido y continuará construyendo. Distinguir de Human Order, que designa el principio que sostiene su continuidad y prosperidad."
-    },
-    {
-      "id": "human_order_foundation",
-      "category": "fgo_story",
-      "source": [
-        "人理定礎",
-        "Human Order Foundation"
-      ],
-      "target": "Human Order Foundation",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Fundamento que sostiene Human Order. En el glosario oficial de Babylonia se explica que su valor expresa la importancia de cada punto histórico."
-    },
-    {
-      "id": "human_order_foundation_value",
-      "category": "fgo_story",
-      "source": [
-        "人理定礎値",
-        "Human Order Foundation Value"
-      ],
-      "target": "Human Order Foundation Value",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Valor que indica la importancia de un punto de la historia para el fundamento de Human Order."
-    },
-    {
-      "id": "human_order_restoration",
-      "category": "fgo_story",
-      "source": [
-        "人理修復",
-        "Human Order Restoration"
-      ],
-      "target": "Human Order Restoration",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Misión de restaurar la continuidad de la historia humana mediante la resolución de las anomalías históricas."
-    },
-    {
-      "id": "human_order_protection_designation",
-      "category": "fgo_story",
-      "source": [
-        "人理守護指定",
-        "Human Order Protection Designation"
-      ],
-      "target": "Human Order Protection Designation",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Denominación que aparece en el texto oficial asociado a la misión original de Chaldea. No confundir con Grand Order como término de la misión ni con Grand como rango."
-    },
-    {
-      "id": "manifestation",
-      "category": "summoning",
-      "source": [
-        "現界",
-        "Manifestation"
-      ],
-      "target": "Manifestation",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Aparición efectiva de una entidad espiritual en el mundo físico. Distinguir de invocación, que es el proceso de llamarla."
-    },
-    {
-      "id": "magical_energy",
+      "id": "true_magic",
       "category": "magecraft",
       "source": [
-        "魔力",
-        "Magical Energy"
+        "魔法",
+        "True Magic"
       ],
-      "target": "Magical Energy",
+      "target": "True Magic",
       "mode": "contextual",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Energía consumida para ejercer Magecraft. No traducir automáticamente como Mana: la fuente oficial distingue el Mana externo (大源) del Od interno (小源)."
+      "scope": "fate",
+      "notes": "Concepto distinto de Magecraft dentro de TYPE-MOON."
     },
     {
-      "id": "command_order_battle",
-      "category": "gameplay",
+      "id": "unregistered_spirit_origin",
+      "category": "game_items",
       "source": [
-        "コマンドオーダーバトル",
-        "Command Order Battle"
+        "無記名霊基",
+        "Unregistered Spirit Origin"
       ],
-      "target": "Command Order Battle",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Nombre oficial del sistema de combate de FGO, organizado en Tactical Phase y Command Phase."
-    },
-    {
-      "id": "tactical_phase",
-      "category": "gameplay",
-      "source": [
-        "タクティカルフェイズ",
-        "Tactical Phase"
-      ],
-      "target": "Tactical Phase",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Fase del combate en la que se pueden activar las habilidades propias de los Servants y las habilidades del Mystic Code del Master."
-    },
-    {
-      "id": "command_phase",
-      "category": "gameplay",
-      "source": [
-        "コマンドフェイズ",
-        "Command Phase"
-      ],
-      "target": "Command Phase",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Fase en la que el Master selecciona las Command Cards que determinan los ataques de los Servants."
-    },
-    {
-      "id": "quick_chain",
-      "category": "gameplay",
-      "source": [
-        "クイックチェイン",
-        "Quick Chain"
-      ],
-      "target": "Quick Chain",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Bonificación que se activa al seleccionar tres Command Cards Quick; genera Critical Stars adicionales."
-    },
-    {
-      "id": "arts_chain",
-      "category": "gameplay",
-      "source": [
-        "アーツチェイン",
-        "Arts Chain"
-      ],
-      "target": "Arts Chain",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Bonificación que se activa al seleccionar tres Command Cards Arts; aumenta el NP Gauge."
-    },
-    {
-      "id": "buster_chain",
-      "category": "gameplay",
-      "source": [
-        "バスターチェイン",
-        "Buster Chain"
-      ],
-      "target": "Buster Chain",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Bonificación que se activa al seleccionar tres Command Cards Buster; aumenta el poder de ataque."
-    },
-    {
-      "id": "mighty_chain",
-      "category": "gameplay",
-      "source": [
-        "マイティチェイン",
-        "Mighty Chain"
-      ],
-      "target": "Mighty Chain",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Bonificación que se activa al combinar una Quick, una Arts y una Buster Card, sin importar el orden."
-    },
-    {
-      "id": "class_affinity",
-      "category": "gameplay",
-      "source": [
-        "クラス相性",
-        "Class Affinity"
-      ],
-      "target": "Class Affinity",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Relación de ventaja o desventaja entre clases que modifica el daño infligido y recibido."
-    },
-    {
-      "id": "edmond_dantes",
-      "category": "servants",
-      "source": [
-        "エドモン・ダンテス",
-        "エドモン・ダンテ",
-        "エドモン",
-        "Edmond Dantès",
-        "Edmond Dantes"
-      ],
-      "target": "Edmond Dantès",
+      "target": "Unregistered Spirit Origin",
       "mode": "preserve",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Nombre propio del Servant Avenger protagonista de Prison Tower. Mantener la grafía Edmond Dantès; no traducir como Dante."
+      "notes": "Término oficial de FGO. Objeto de intercambio obtenido bajo las condiciones de invocación indicadas por el juego; no confundir con Saint Graph."
     },
     {
-      "id": "dantes_epithet",
-      "category": "servants",
+      "id": "wandering_sea",
+      "category": "organizations",
       "source": [
-        "巌窟王",
-        "Count of Monte Cristo",
-        "The Count of Monte Cristo"
+        "Wandering Sea",
+        "彷徨海"
       ],
-      "target": "Conde de Montecristo",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Epíteto y referencia literaria vinculada a Edmond Dantès. Mantener diferenciado del nombre propio."
-    },
-    {
-      "id": "chateau_dif",
-      "category": "fgo_story",
-      "source": [
-        "シャトー・ディフ",
-        "シャトー・ディフ牢獄",
-        "Château d'If",
-        "Chateau d'If"
-      ],
-      "target": "Château d'If",
+      "target": "Wandering Sea",
       "mode": "preserve",
       "confidence": "high",
-      "scope": "fgo",
-      "notes": "Prisión-fortaleza de la novela El conde de Montecristo y escenario central del evento Prison Tower."
-    },
-    {
-      "id": "prison_tower_event",
-      "category": "fgo_story",
-      "source": [
-        "監獄塔に復讐鬼は哭く",
-        "監獄塔",
-        "Prison Tower",
-        "The Vengeful Demon's Wail at the Prison Tower"
-      ],
-      "target": "Prison Tower",
-      "mode": "contextual",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Evento de FGO centrado en Edmond Dantès. No confundir con una Singularidad principal ni incorporar acontecimientos posteriores a la cronología indicada."
-    },
-    {
-      "id": "merlin",
-      "category": "servants",
-      "source": [
-        "マーリン",
-        "Merlin"
-      ],
-      "target": "Merlin",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Hechicero y Servant Caster vinculado a Avalon. Preservar la grafía Merlin; no escribir Marlin ni traducir el nombre."
-    },
-    {
-      "id": "mash_kyrielight",
-      "category": "servants",
-      "source": [
-        "マシュ・キリエライト",
-        "Mash Kyrielight"
-      ],
-      "target": "Mash Kyrielight",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Demi-Servant Shielder de Chaldea. Preservar la grafía completa Mash Kyrielight cuando el original use el nombre completo."
-    },
-    {
-      "id": "mash",
-      "category": "servants",
-      "source": [
-        "マシュ",
-        "Mash"
-      ],
-      "target": "Mash",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Forma corta del nombre de la Shielder de Chaldea. Usar Mash; reservar Mash Kyrielight para el nombre completo."
-    },
-    {
-      "id": "olga_marie",
-      "category": "servants",
-      "source": [
-        "オルガマリー",
-        "オルガ・マリー",
-        "ガマリー",
-        "Olga Marie",
-        "Olga-Marie"
-      ],
-      "target": "Olga Marie",
-      "mode": "preserve",
-      "confidence": "high",
-      "scope": "fgo",
-      "notes": "Primera directora de Chaldea (Animusphere). Preservar la grafía Olga Marie. Incluye la lectura OCR truncada ガマリー (pérdida del オ/ル inicial) para normalizarla."
+      "scope": "fate"
     }
   ]
 }

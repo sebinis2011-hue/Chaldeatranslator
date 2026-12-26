@@ -2,7 +2,7 @@ name: Android native app
 
 on:
   push:
-    branches: [main, "feature/android-native-app", "experiment/android-ops-console-ui", "feature/android-translation-assistant", "feature/ocr-native-capture-integration", "feature/chaldea-fusion-ocr"]
+    branches: [main, "feature/android-native-app", "experiment/android-ops-console-ui", "feature/android-translation-assistant", "feature/ocr-native-capture-integration", "feature/chaldea-fusion-ocr", "test/maestro-ui-smoke", "fix/traduccion-es-ocr-terminologia"]
     paths:
       - "app/**"
       - "*.gradle.kts"
@@ -79,3 +79,46 @@ jobs:
           name: chaldeatranslator-debug-arm64
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Install Revyl CLI
+        if: github.ref == 'refs/heads/test/maestro-ui-smoke'
+        run: |
+          curl -fsSL https://revyl.com/setup | sh
+          echo "$HOME/.revyl/bin" >> "$GITHUB_PATH"
+
+      - name: Create or reuse Revyl app and upload branch build
+        if: github.ref == 'refs/heads/test/maestro-ui-smoke'
+        env:
+          REVYL_API_KEY: ${{ secrets.REVYL_API_KEY }}
+          APP_NAME: ChaldeaTranslator
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${REVYL_API_KEY:-}" ]]; then
+            echo "::error::REVYL_API_KEY repository secret is missing."
+            exit 1
+          fi
+
+          revyl app list --platform android --json > /tmp/revyl-apps.json
+          APP_ID="$(jq -r --arg name "$APP_NAME" '.. | objects | select((.name? // .app_name? // "") == $name) | (.id // .app_id // empty)' /tmp/revyl-apps.json | head -n1)"
+
+          if [[ -z "$APP_ID" ]]; then
+            revyl app create --name "$APP_NAME" --platform android --json > /tmp/revyl-create-app.json
+            APP_ID="$(jq -r '.id // .app_id // .app.id // .data.id // empty' /tmp/revyl-create-app.json)"
+          fi
+
+          if [[ -z "$APP_ID" ]]; then
+            echo "::error::Revyl did not return an app ID."
+            cat /tmp/revyl-apps.json
+            [[ ! -f /tmp/revyl-create-app.json ]] || cat /tmp/revyl-create-app.json
+            exit 1
+          fi
+
+          VERSION="ci-${GITHUB_SHA::7}"
+          revyl build upload \
+            --file app/build/outputs/apk/debug/app-debug.apk \
+            --app "$APP_ID" \
+            --branch "$BRANCH_NAME" \
+            --version "$VERSION" \
+            --yes --json

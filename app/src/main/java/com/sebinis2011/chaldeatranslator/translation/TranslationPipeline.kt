@@ -40,12 +40,25 @@ data class TranslationOutput(
  * model/context and guarantees that review runs only after translation.
  *
  * Review is advisory: it never replaces or edits the translated text.
+ *
+ * When [atlasNames] is provided, canonical FGO proper nouns found in the
+ * source (servants, craft essences, items, chapters, events, ...) are kept
+ * verbatim in the translation and their absence is reported as a warning.
  */
 class TranslationPipeline(
     private val engine: InferenceEngine,
-    private val glossary: GlossaryDocument
+    private val glossary: GlossaryDocument,
+    private val atlasNames: AtlasNamesDocument? = null
 ) {
     private val inferenceMutex = Mutex()
+
+    /**
+     * Built once per pipeline from the Atlas Academy names (thousands of
+     * entries); reused by every translation request.
+     */
+    private val atlasIndex: AtlasNamesIndex? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        atlasNames?.let { AtlasNamesIndex.from(it.entries) }
+    }
 
     /**
      * Limpia artefactos de OCR antes de traducir. Aplica la misma barrera de
@@ -74,12 +87,18 @@ class TranslationPipeline(
                     input.eventProfile?.prompt
                 ).joinToString("\n\n").ifBlank { null }
             )
+            val properNouns = atlasIndex
+                ?.find(input.text)
+                ?.map { it.display }
+                .orEmpty()
             val prompt = TranslationCore.buildPrompt(
                 text = effectiveInput.text,
                 glossary = glossary,
                 profile = effectiveInput.profile,
                 context = effectiveInput.context,
-                character = effectiveInput.character
+                character = effectiveInput.character,
+                forcedGlossaryTermIds = effectiveInput.eventProfile?.glossaryTermIds.orEmpty(),
+                properNouns = properNouns.take(AtlasNamesIndex.PROMPT_LIMIT)
             )
             val firstPass = engine.translate(prompt, maxTokens).trim()
             // Un modelo pequeño de traducción puede contestar al prompt con una
@@ -96,7 +115,7 @@ class TranslationPipeline(
             }
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
 
-            val validation = TranslationCore.validate(input.text, translated, glossary)
+            val validation = TranslationCore.validate(input.text, translated, glossary, properNouns)
             val review = if (input.requestReview) {
                 try {
                     val reviewPrompt = buildReviewPrompt(effectiveInput, translated, validation)
