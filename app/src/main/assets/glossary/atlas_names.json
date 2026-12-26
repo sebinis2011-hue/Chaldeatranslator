@@ -30,14 +30,14 @@
   "generated": "2026-12-25",
   "counts": {
    "arc": 3,
-   "chapter": 33,
+   "chapter": 40,
    "servant": 477,
    "ce": 2737,
    "command_code": 239,
    "mystic_code": 28,
    "item": 1394,
    "event": 596,
-   "total": 5507
+   "total": 5514
   }
  },
  "entries": [
@@ -371,9 +371,51 @@
    "part": "oc"
   },
   {
-   "id": "war-405",
+   "id": "war-40401",
+   "type": "chapter",
+   "ja": "奏章Ⅲ 新霊長後継戦 アーキタイプ・インセプション",
+   "part": "oc"
+  },
+  {
+   "id": "war-40501",
    "type": "chapter",
    "ja": "奏章Ⅳ 人類裁決法廷 トリニティ・メタトロニオス",
+   "part": "oc"
+  },
+  {
+   "id": "war-406",
+   "type": "chapter",
+   "ja": "終章_序",
+   "part": "oc"
+  },
+  {
+   "id": "war-40601",
+   "type": "chapter",
+   "ja": "終章_序",
+   "part": "oc"
+  },
+  {
+   "id": "war-407",
+   "type": "chapter",
+   "ja": "終章",
+   "part": "oc"
+  },
+  {
+   "id": "war-40701",
+   "type": "chapter",
+   "ja": "終章",
+   "part": "oc"
+  },
+  {
+   "id": "war-500",
+   "type": "chapter",
+   "ja": "アフタータイムのはじまり",
+   "part": "oc"
+  },
+  {
+   "id": "war-501",
+   "type": "chapter",
+   "ja": "？？？編 郷愁永巡刻盤 パスト・カルデア",
    "part": "oc"
   },
   {

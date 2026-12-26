@@ -53,7 +53,7 @@ python3 scripts/build_atlas_glossary.py --refresh  # re-descarga desde la API
 
 El script escribe el módulo `glossary/modules/fgo_atlas_academy.json`, la copia empaquetada `app/src/main/assets/glossary/atlas_names.json` y además re-sincroniza `app/src/main/assets/glossary/fate.json` con el agregado curado. Ambos pares de archivos deben permanecer idénticos.
 
-Los capítulos de la historia principal se detectan por las marcas públicas de la API (`mainScenario`, `areaBoardShortcut` y `noticeBoard`), no por rangos fijos de ids; se ignoran las entradas con `name == "-"`. El capítulo de una batalla de historia se deriva como `id // 100` cuando corresponde.
+Los capítulos de la historia principal se detectan por las marcas públicas de la API (`mainScenario`, `areaBoardShortcut` y `noticeBoard`), no por rangos fijos de ids; se ignoran las entradas con `name == "-"`. Los atajos de capítulo con `areaBoardShortcut` se resuelven a su capítulo con `id // 100`; los capítulos de historia sin atajo usan su propio `id`.
 
 ## Versionado
 

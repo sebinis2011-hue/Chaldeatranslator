@@ -59,16 +59,17 @@ SERVANT_TYPES = {"normal", "heroine"}
 EXCLUDED_ITEM_TYPES = {"svtCoin", "itemSelect", "anonymous"}
 EVENT_TYPES = {"eventQuest"}
 
-# Main-story chapters (war flags contain "mainScenario") mapped to FGO arcs.
-WAR_PART = {}
-for _id in range(100, 109):  # Singularity F .. Final Singularity (Solomon)
-    WAR_PART[_id] = "1.0"
-for _id in range(201, 205):  # Pseudo-Singularities I..IV (Epic of Remnant)
-    WAR_PART[_id] = "1.5"
-for _id in range(300, 312):  # Lostbelt prologue .. Lostbelt No.7
-    WAR_PART[_id] = "2.0"
-for _id in (400, 401, 402, 403, 404, 405, 40201, 40301):  # Ordeal Call
-    WAR_PART[_id] = "oc"
+# Main-story chapters are discovered from the war flags instead of fixed id
+# ranges, so new chapters (Ordeal Call shortcuts such as 40401/40501, the JP-only
+# 406/407 with 40601/40701, Aftertime 500/501) are picked up automatically.
+#
+# * `mainScenario` marks the chapter war itself (ids 100..., 201..., 300...).
+# * `areaBoardShortcut` marks the shortcut wars of a chapter; the chapter number
+#   is `id // 100` (40401 -> 404).
+# * `noticeBoard` wars and entries whose name is "-" are placeholders: ignored.
+# Chapter numbers map to the arc by hundreds: 1xx -> 1.0, 2xx -> 1.5, 3xx -> 2.0;
+# 4xx (Ordeal Call) and 5xx (Aftertime epilogues) are grouped under "oc".
+CHAPTER_PART_BY_HUNDREDS = {1: "1.0", 2: "1.5", 3: "2.0", 4: "oc", 5: "oc"}
 ARC_CONTAINERS = {11000: "1.0", 12000: "1.5", 13000: "2.0"}
 
 TYPE_ORDER = {
@@ -126,6 +127,25 @@ def download(region: str, key: str, refresh: bool) -> list:
         path.write_bytes(data)
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def war_chapter_part(war: dict) -> str | None:
+    """Arc tag ("1.0", "1.5", "2.0", "oc") for a main-story war, else None."""
+    flags = set(war.get("flags") or [])
+    if "noticeBoard" in flags:
+        return None
+    if clean(war.get("name")) == "" and clean(war.get("longName")) == "":
+        return None
+    war_id = war.get("id")
+    if not isinstance(war_id, int):
+        return None
+    if "areaBoardShortcut" in flags:
+        chapter = war_id // 100
+    elif "mainScenario" in flags:
+        chapter = war_id
+    else:
+        return None
+    return CHAPTER_PART_BY_HUNDREDS.get(chapter // 100)
 
 
 def clean(value) -> str:
@@ -202,11 +222,14 @@ def build_entries(refresh: bool) -> list:
     # --- Wars: arc container titles + main-story chapters ------------------
     wars_na = {w["id"]: w for w in data["war"]["NA"]}
     wars_jp = {w["id"]: w for w in data["war"]["JP"]}
-    main_ids = sorted({w["id"] for w in data["war"]["NA"] + data["war"]["JP"]
-                       if "mainScenario" in (w.get("flags") or [])})
+    all_wars = {**wars_jp, **wars_na}
+    main_ids = sorted(
+        war_id for war_id, war in all_wars.items()
+        if war_id in ARC_CONTAINERS or war_chapter_part(war) is not None
+    )
     for war_id in main_ids:
         na, jp = wars_na.get(war_id), wars_jp.get(war_id)
-        part = ARC_CONTAINERS.get(war_id) or WAR_PART.get(war_id)
+        part = ARC_CONTAINERS.get(war_id) or war_chapter_part(all_wars[war_id])
         if part is None:
             continue
         kind = "arc" if war_id in ARC_CONTAINERS else "chapter"
