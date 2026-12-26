@@ -11,7 +11,6 @@ import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.BitmapDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.Image
@@ -32,6 +31,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.widget.TextViewCompat
+import com.sebinis2011.chaldeatranslator.overlay.PatchBackgroundDrawable
 import com.sebinis2011.chaldeatranslator.screen.IntBox
 import com.sebinis2011.chaldeatranslator.screen.LanguageHeuristics
 import com.sebinis2011.chaldeatranslator.screen.OverlayLayoutSolver
@@ -197,6 +197,9 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun startProjection() {
+        sourceMode = getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
+            .getInt(PREF_SOURCE_MODE, SOURCE_AUTO)
+            .takeIf { it in SOURCE_AUTO..SOURCE_JP } ?: SOURCE_AUTO
         roiTopRatio = getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE)
             .getFloat(PREF_ROI_TOP_RATIO, DEFAULT_ROI_TOP_RATIO)
             .coerceIn(0f, 0.8f)
@@ -420,8 +423,9 @@ class FloatingTranslatorService : Service() {
                 selected != null -> selected to listOf(LANGUAGE_HINT_EN)
                 else -> null to emptyList()
             }
-            SOURCE_JP -> selected?.let { it to listOf(LANGUAGE_HINT_JA) } ?: (null to emptyList())
-            else -> selected?.let { it to emptyList<String>() } ?: (null to emptyList())
+            // AUTO and JP keep the pre-existing Japanese hint; the fusion
+            // engine still consults Paddle when MeikiOCR only reads Latin.
+            else -> selected?.let { it to listOf(LANGUAGE_HINT_JA) } ?: (null to emptyList())
         }
     }
 
@@ -445,7 +449,8 @@ class FloatingTranslatorService : Service() {
                 val extraction = extractScreenBlocks(result, frame)
                 recordDiagnostic(
                     "OCR: ${result.regions.size} regiones · ${extraction.blocks.size} bloques · " +
-                        "${result.processingTimeMillis ?: -1} ms"
+                        "${result.processingTimeMillis ?: -1} ms · " +
+                        scriptCounts(result.regions.map { it.text })
                 )
                 learnTermsFromScreen(result.regions.map { it.text })
                 withContext(Dispatchers.Main.immediate) {
@@ -479,6 +484,12 @@ class FloatingTranslatorService : Service() {
         }.getOrDefault(emptyList())
         if (candidates.isEmpty()) return
         withContext(Dispatchers.IO) { UserGlossary.recordCandidates(this@FloatingTranslatorService, candidates) }
+    }
+
+    /** Script counters only; never logs screen content. */
+    private fun scriptCounts(texts: List<String>): String {
+        val counts = texts.groupingBy { LanguageHeuristics.dominantScript(it) ?: "?" }.eachCount()
+        return counts.entries.sortedBy { it.key }.joinToString(" ") { "${it.key}=${it.value}" }
     }
 
     private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): ScreenBlockExtraction {
@@ -867,12 +878,10 @@ class FloatingTranslatorService : Service() {
             0.0722 * android.graphics.Color.blue(backgroundColor)
         view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
         val previousPatch = translatedBackgrounds[sourceText]
-        // Draw the locally reconstructed game pixels beneath the Spanish text.
-        // This keeps panel gradients, borders and nearby artwork instead of
-        // replacing the whole OCR box with a flat sampled color.
-        view.background = BitmapDrawable(resources, backgroundPatch).apply {
-            setFilterBitmap(false)
-        }
+        // Draw the locally reconstructed game pixels of the source line beneath
+        // the Spanish text; the extra room the longer translation needs is
+        // filled with the sampled panel colour so the game does not show through.
+        view.background = PatchBackgroundDrawable(backgroundPatch, backgroundColor)
         translatedBackgrounds[sourceText] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
             previousPatch.recycle()
@@ -986,7 +995,7 @@ class FloatingTranslatorService : Service() {
                 try {
                     mlKitEngine?.close()
                     mlKitEngine = MlKitLatinOcrEngine()
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                     // English mode falls back to the selected Paddle/fused engine.
                     mlKitEngine = null
                 }
@@ -1192,6 +1201,8 @@ class FloatingTranslatorService : Service() {
         // OCR engine selection (see SettingsScreen). Default is the fused engine.
         const val OCR_ENGINE_PREFS = "chaldea_ocr"
         const val PREF_OCR_ENGINE = "ocr_engine"
+        // Screen language: 0 auto, 1 English (NA), 2 Japanese.
+        const val PREF_SOURCE_MODE = "source_mode"
         const val OCR_ENGINE_FUSION = "fusion"
         const val OCR_ENGINE_PADDLE = "paddle"
     }
