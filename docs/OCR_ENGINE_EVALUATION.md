@@ -24,7 +24,10 @@ Decidir qué motor OCR lee japonés y cuál inglés en la pantalla de FGO, adopt
 
 ### 3. Fusión Meiki + Paddle (`FusionOcrEngine`, PR #43)
 
-- MeikiOCR primero; Paddle se consulta cuando Meiki no devuelve texto reconocible o falla. Mantiene cubiertas las cadenas latinas de la interfaz y los diseños inusuales.
+- MeikiOCR primero; Paddle se consulta cuando Meiki no devuelve texto reconocible, falla o **solo lee letras latinas, sin ningún carácter japonés**. En ese último caso se usa Paddle salvo que falle o devuelva menos de la mitad de las letras que vio Meiki.
+- Motivo, medido en escritorio con los modelos fijados y las capturas de `ocr-tests/`: Meiki lee inglés sin espacios y con erratas («Butwemightbeabletogetsomeinformationfomthe»), y Paddle lo lee bien («But we might be able to get some information from the»). No se filtra por confianza: el inglés sin espacios de Meiki puntúa 0,78-0,82 y el japonés bien leído desde 0,90, un margen estrecho y medido con muy pocas capturas; el alfabeto es una señal más directa.
+- Coste: una segunda pasada de OCR en pantallas sin japonés. Un diálogo japonés con SKIP/LOG/AUTO no la activa.
+- Límite: una pantalla inglesa en la que Meiki lea por error un solo carácter japonés conserva el resultado de Meiki. Para jugar en NA sigue siendo mejor elegir el modo Inglés (NA).
 - **Rol:** motor por defecto en AUTO y JP.
 
 ### 4. ML Kit Text Recognition v2 Latin (`MlKitLatinOcrEngine`)

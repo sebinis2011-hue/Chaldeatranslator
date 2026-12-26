@@ -2,6 +2,8 @@ package dev.chaldea.ocr.fusion
 
 import android.os.CancellationSignal
 import dev.chaldea.ocr.OcrEngine
+import dev.chaldea.ocr.OcrErrorCode
+import dev.chaldea.ocr.OcrException
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
@@ -75,19 +77,81 @@ class FusionOcrEngineTest {
     }
 
     @Test
-    fun nonBlankPrimaryLatinTextIsKeptWithoutFallback() {
-        // MeikiOCR reads Latin letters but drops spaces; the fusion keeps that result
-        // instead of silently swapping in the space-aware secondary engine. This test
-        // pins the current, known limitation so any future "route Latin to Paddle"
-        // change is an explicit decision.
+    fun latinOnlyPrimaryUsesTheSpaceAwareSecondary() {
+        // Real output of both pinned models on ocr-tests/fgo_en/img_1.jpg.
+        val chosen = selectFusedResult(
+            Result.success(
+                ocrResult("meiki", "SKIPY", "Jeanne", "Butwemightbeabletogetsomeinformationfomthe"),
+            ),
+        ) {
+            Result.success(
+                ocrResult("paddle", "SKIP", "Jeanne", "But we might be able to get some information from the"),
+            )
+        }
+
+        assertEquals("paddle", chosen.engineId)
+    }
+
+    @Test
+    fun japaneseDialogueWithLatinUiStaysOnPrimary() {
         var consulted = false
-        val chosen = selectFusedResult(Result.success(ocrResult("meiki", "Iaskyou!AreyoumyMaster?"))) {
+        val chosen = selectFusedResult(
+            Result.success(ocrResult("meiki", "SKIP", "LOG", "AUTO", "はい。")),
+        ) {
             consulted = true
-            Result.success(ocrResult("paddle", "I ask you! Are you my Master?"))
+            Result.success(ocrResult("paddle", "SKIP", "LOG", "AUTO", "はい。"))
         }
 
         assertEquals("meiki", chosen.engineId)
-        assertFalse(consulted)
+        assertFalse("One Japanese line is enough to skip the second pass.", consulted)
+    }
+
+    @Test
+    fun middleDotReadInsideEnglishDoesNotCountAsJapanese() {
+        // MeikiOCR reads the hyphen of ocr-tests/rendered_en.png as a katakana middle dot.
+        val chosen = selectFusedResult(
+            Result.success(ocrResult("meiki", "Fate/GrandOrder・ChaldeaTranslator")),
+        ) {
+            Result.success(ocrResult("paddle", "Fate/Grand Order - Chaldea Translator"))
+        }
+
+        assertEquals("paddle", chosen.engineId)
+    }
+
+    @Test
+    fun latinOnlyPrimaryRecoversJapaneseItMissed() {
+        val chosen = selectFusedResult(Result.success(ocrResult("meiki", "SKIP", "LOG"))) {
+            Result.success(ocrResult("paddle", "SKIP", "LOG", "『違う』"))
+        }
+
+        assertEquals("paddle", chosen.engineId)
+    }
+
+    @Test
+    fun latinOnlyPrimaryIsKeptWhenSecondaryDoesNotImproveIt() {
+        val primary = ocrResult("meiki", "Iaskyou!AreyoumyMaster?")
+
+        assertSame(primary, selectFusedResult(Result.success(primary), null))
+        assertSame(primary, selectFusedResult(Result.success(primary)) { Result.success(ocrResult("paddle", "£")) })
+        assertSame(
+            primary,
+            selectFusedResult(Result.success(primary)) {
+                Result.failure<OcrResult>(IllegalStateException("paddle failed"))
+            },
+        )
+    }
+
+    @Test
+    fun cancelledSecondaryPassIsPropagated() {
+        val cancelled = OcrException(OcrErrorCode.CANCELLED, "cancelled")
+
+        val thrown = assertThrows(OcrException::class.java) {
+            selectFusedResult(Result.success(ocrResult("meiki", "Jeanne"))) {
+                Result.failure<OcrResult>(cancelled)
+            }
+        }
+
+        assertSame(cancelled, thrown)
     }
 
     @Test
