@@ -740,10 +740,21 @@ class FloatingTranslatorService : Service() {
                     recordTranslationDiagnostic("Traducción solicitada: ${blocks.size} bloque(s). Preparando motor…")
 
                     val engine = ChaldeaRuntime.engine
+                    modelEngine = engine
                     val model = resolveModelFile()
+                    check(model.isFile && model.length() > 0L) {
+                        "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
+                    }
                     if (!engine.runtimeInfo().modelLoaded) {
-                        check(model.isFile && model.length() > 0L) {
-                            "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
+                        if (isLowMemoryDevice(this@FloatingTranslatorService) && !ocrReleasedForTranslation) {
+                            // OCR and the GGUF compete for the same small RAM pool.
+                            // translationBusy is already true, so capture is paused
+                            // while the OCR session is released and the model is loaded.
+                            val oldOcr = ocrEngine
+                            ocrEngine = null
+                            withContext(Dispatchers.IO) { oldOcr?.close() }
+                            ocrReleasedForTranslation = true
+                            ensureLowMemoryHeadroom(model)
                         }
                         recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
@@ -1054,26 +1065,9 @@ class FloatingTranslatorService : Service() {
             try {
                 ocrEngine?.close()
                 ocrEngine = createOcrEngine(selectedOcrEngine())
-                val engine = ChaldeaRuntime.engine
-                modelEngine = engine
-                if (!engine.runtimeInfo().modelLoaded) {
-                    val model = resolveModelFile()
-                    check(model.isFile && model.length() > 0L) {
-                        "Importa primero el GGUF en ChaldeaTranslator."
-                    }
-                    if (isLowMemoryDevice(this@FloatingTranslatorService) && !ocrReleasedForTranslation) {
-                        // OCR and the GGUF compete for the same small RAM pool.
-                        // translationBusy is already true, so capture is paused
-                        // while the OCR session is released and the model is loaded.
-                        val oldOcr = ocrEngine
-                        ocrEngine = null
-                        withContext(Dispatchers.IO) { oldOcr?.close() }
-                        ocrReleasedForTranslation = true
-                        ensureLowMemoryHeadroom(model)
-                    }
-                    recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
-                    withContext(Dispatchers.IO) { engine.loadModel(model) }
-                }
+                // Load the GGUF only after the first stable dialogue arrives.
+                // The translator can capture and inspect OCR without reserving
+                // the much larger language-model memory upfront.
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
                 // Instantánea de las fuentes conocidas para filtrar lo que ya
