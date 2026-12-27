@@ -1076,7 +1076,7 @@ class FloatingTranslatorService : Service() {
                     UserGlossary.knownSources(this@FloatingTranslatorService)
                 }
                 recordDiagnostic("OCR (${ocrEngine?.engineId}) y motor local listos. Captura activa.")
-                recordTranslationDiagnostic("Motor local listo: ${resolveModelFile().name}. Esperando diálogo…")
+                recordTranslationDiagnostic("OCR listo. El modelo ${resolveModelFile().name} se cargará cuando aparezca un diálogo estable.")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
                 recordDiagnostic("Error al preparar modelos: $detail")
@@ -1124,7 +1124,8 @@ class FloatingTranslatorService : Service() {
         val prefs = getSharedPreferences(ModelSelection.PREFS, MODE_PRIVATE)
         return ModelSelection.resolveModelFile(
             modelsDir = java.io.File(filesDir, "models"),
-            selectedId = prefs.getString(ModelSelection.KEY_MODEL_ID, null),
+            selectedId = prefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultIdForLowMemory(isLowMemoryDevice(this)),
             savedPath = prefs.getString(ModelSelection.KEY_MODEL_PATH, null),
         )
     }
