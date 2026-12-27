@@ -1,0 +1,40 @@
+name: Simulate translation (Hy-MT3 on CI)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download Hy-MT3 1.8B GGUF (public model, Hugging Face)
+        run: |
+          pip install -q huggingface_hub
+          python3 - <<'PY'
+          from huggingface_hub import list_repo_files, hf_hub_download
+          repo = "tencent/Hy-MT3-1.8B-GGUF"
+          files = [f for f in list_repo_files(repo) if f.endswith(".gguf")]
+          print("GGUF files:", files)
+          pick = next((f for f in files if "Q8_0" in f), None) or next((f for f in files if "Q4_K_M" in f), None) or files[0]
+          print("using", pick)
+          path = hf_hub_download(repo, pick, local_dir="model")
+          open("model_path.txt", "w").write(path)
+          PY
+      - name: Build llama.cpp server
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp
+          cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF
+          cmake --build llama.cpp/build --target llama-server -j 4
+      - name: Translate sample lines
+        run: |
+          llama.cpp/build/bin/llama-server -m "$(cat model_path.txt)" -c 2048 --port 8080 --threads 4 > server.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health && break; sleep 3; done
+          python3 scripts/sim_translate_ci.py
+      - name: Server log tail
+        if: always()
+        run: tail -n 15 server.log || true
