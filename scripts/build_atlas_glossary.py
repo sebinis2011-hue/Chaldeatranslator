@@ -53,12 +53,13 @@ EXPORTS = {
     "item": "/export/{r}/nice_item.json",
     "event": "/export/{r}/nice_event.json",
     "war": "/export/{r}/nice_war.json",
-    # Full-coverage exports (v3): skills, noble phantasms, buffs, traits.
-    "skill": "/export/{r}/nice_skill.json",
-    "td": "/export/{r}/nice_td.json",
-    "buff": "/export/{r}/nice_buff.json",
-    "trait": "/export/{r}/nice_trait.json",
+    # Full-coverage exports (v3). Skills and noble phantasms only exist nested
+    # inside the servant/CE exports; these are large, so they are optional
+    # (a failed download skips them instead of aborting the whole build).
+    "nice_servant": "/export/{r}/nice_servant.json",
+    "nice_equip": "/export/{r}/nice_equip.json",
 }
+OPTIONAL_EXPORTS = {"nice_servant", "nice_equip"}
 
 SERVANT_TYPES = {"normal", "heroine"}
 EXCLUDED_ITEM_TYPES = {"svtCoin", "itemSelect", "anonymous"}
@@ -89,8 +90,6 @@ TYPE_ORDER = {
     "event": 7,
     "skill": 8,
     "noble_phantasm": 9,
-    "buff": 10,
-    "trait": 11,
     "enemy": 12,
     "spot": 13,
     "quest": 14,
@@ -106,8 +105,6 @@ ENTRY_PREFIX = {
     "event": "event",
     "skill": "skill",
     "noble_phantasm": "np",
-    "buff": "buff",
-    "trait": "trait",
     "enemy": "enemy",
     "spot": "spot",
     "quest": "quest",
@@ -236,7 +233,15 @@ def make_entry(kind: str, numeric_id, na_obj, jp_obj, part=None, alt=()) -> dict
 
 
 def build_entries(refresh: bool) -> list:
-    data = {key: {r: download(r, key, refresh) for r in REGIONS} for key in EXPORTS}
+    data = {}
+    for key in EXPORTS:
+        try:
+            data[key] = {r: download(r, key, refresh) for r in REGIONS}
+        except Exception as error:  # noqa: BLE001 - optional exports may be absent
+            if key not in OPTIONAL_EXPORTS:
+                raise
+            print(f"WARNING: optional export {key} skipped: {error}", file=sys.stderr)
+            data[key] = {r: [] for r in REGIONS}
     entries: list[dict] = []
 
     # --- Wars: arc container titles + main-story chapters ------------------
@@ -315,31 +320,34 @@ def _dedup_add(out: list, seen: set, entry: dict | None) -> None:
     out.append(entry)
 
 
-def _trait_items(blob) -> list:
-    if isinstance(blob, dict):
-        return [{"id": int(k), "name": v} for k, v in blob.items()
-                if str(k).lstrip("-").isdigit() and isinstance(v, str)]
-    return [t for t in blob if isinstance(t, dict) and "id" in t]
-
-
 def build_extended_entries(data: dict) -> list:
-    """Skills, noble phantasms, buffs, traits, enemies, spots and quests.
+    """Skills, noble phantasms, enemies, spots and quests.
 
     Names only (never `detail`/`profile` text), de-duplicated by (en, ja).
     """
     out: list[dict] = []
     seen: set = set()
 
-    for kind, key in (("skill", "skill"), ("noble_phantasm", "td"), ("buff", "buff")):
-        merged = pair_by_id(data[key]["NA"], data[key]["JP"])
+    def nested(records: list, field: str) -> list:
+        items: dict = {}
+        for record in records:
+            for item in record.get(field) or []:
+                if isinstance(item, dict) and "id" in item:
+                    items.setdefault(item["id"], item)
+        return list(items.values())
+
+    for kind, sources in (
+        ("skill", (("nice_servant", "skills"), ("nice_equip", "skills"))),
+        ("noble_phantasm", (("nice_servant", "noblePhantasms"),)),
+    ):
+        na_all, jp_all = [], []
+        for key, field in sources:
+            na_all += nested(data[key]["NA"], field)
+            jp_all += nested(data[key]["JP"], field)
+        merged = pair_by_id(na_all, jp_all)
         for numeric_id in sorted(merged):
             na, jp = merged[numeric_id]
             _dedup_add(out, seen, make_entry(kind, numeric_id, na, jp))
-
-    merged = pair_by_id(_trait_items(data["trait"]["NA"]), _trait_items(data["trait"]["JP"]))
-    for numeric_id in sorted(merged):
-        na, jp = merged[numeric_id]
-        _dedup_add(out, seen, make_entry("trait", numeric_id, na, jp))
 
     # Enemies: the non-playable rows of basic_servant.
     na_enemies = [s for s in data["basic_servant"]["NA"] if s.get("type") in ENEMY_TYPES]

@@ -121,7 +121,7 @@ class AtlasNamesIndex private constructor(
         const val MAX_PHRASE_WORDS = 8
         private val NOISY_TYPES = setOf(
             "ce", "item", "event", "command_code", "mystic_code",
-            "skill", "noble_phantasm", "buff", "trait", "enemy", "spot", "quest",
+            "skill", "noble_phantasm", "enemy", "spot", "quest",
         )
         private val LATIN_TOKEN_SPLIT = Regex("[a-z0-9]+")
         private val CJK_RANGES = listOf(
