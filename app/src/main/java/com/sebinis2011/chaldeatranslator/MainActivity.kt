@@ -1159,8 +1159,13 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     color = ChaldeaMuted,
                     style = MaterialTheme.typography.bodySmall
                 )
+                val availableOcrOptions = if (FloatingTranslatorService.isLowMemoryDevice(context)) {
+                    listOf(OcrEngineOption.PADDLE)
+                } else {
+                    OcrEngineOption.entries
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OcrEngineOption.entries.forEach { option ->
+                    availableOcrOptions.forEach { option ->
                         FilterChip(
                             selected = ocrEngine == option.value,
                             onClick = {
@@ -1174,7 +1179,11 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 Text(
-                    "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante.",
+                    if (FloatingTranslatorService.isLowMemoryDevice(context)) {
+                        "Modo de poca memoria: se utiliza solo PaddleOCR con un hilo de inferencia para reducir el consumo. La traducción GGUF sigue necesitando memoria adicional."
+                    } else {
+                        "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante."
+                    },
                     color = ChaldeaMuted,
                     fontSize = 10.sp
                 )
