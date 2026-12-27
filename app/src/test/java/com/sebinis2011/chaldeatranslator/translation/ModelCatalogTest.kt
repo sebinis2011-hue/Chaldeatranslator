@@ -21,6 +21,13 @@ class ModelCatalogTest {
         )
     }
 
+    @Test fun lowMemoryExperimentalModelIsAvailableButNotRecommended() {
+        val profile = ModelCatalog.byId("qwen2.5-0.5b-q4")
+        assertEquals("qwen2.5-0.5b-instruct-q4_0.gguf", profile.fileName)
+        assertFalse(profile.recommended)
+        assertTrue(profile.note.contains("experimental") || profile.displayName.contains("experimental"))
+    }
+
     @Test fun defaultIsRecommendedProfile() {
         val default = ModelCatalog.byId(ModelCatalog.defaultId)
         assertTrue(default.recommended)
