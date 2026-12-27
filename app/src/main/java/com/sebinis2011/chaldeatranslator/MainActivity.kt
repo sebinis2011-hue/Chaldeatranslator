@@ -540,7 +540,6 @@ private fun TranslationDashboard(
                                 reviewFeedback = ""
                                 try {
                                     ensureModelLoaded()
-                                    modelLoaded = engine.runtimeInfo().modelLoaded
                                     status = if (review) "Traduciendo y preparando revisión auxiliar…" else "Traduciendo localmente…"
                                     val glossary = withContext(Dispatchers.IO) {
                                         UserGlossary.loadMerged(context)
