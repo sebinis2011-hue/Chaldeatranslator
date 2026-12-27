@@ -1,6 +1,11 @@
 name: Simulate translation (Hy-MT3 on CI)
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/ocr-libre-reemplazo-es]
+    paths:
+      - .github/workflows/sim-translate.yml
+      - scripts/sim_translate_ci.py
 permissions:
   contents: read
 jobs:
