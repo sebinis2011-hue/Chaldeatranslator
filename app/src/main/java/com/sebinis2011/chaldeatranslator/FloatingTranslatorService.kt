@@ -60,6 +60,7 @@ import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -724,6 +725,8 @@ class FloatingTranslatorService : Service() {
     private fun startPendingTranslation() {
         if (!translationBusy.compareAndSet(false, true)) return
         scope.launch {
+            var modelEngine: com.sebinis2011.chaldeatranslator.inference.InferenceEngine? = null
+            var ocrReleasedForTranslation = false
             try {
                 while (true) {
                     val blocks = pendingTranslation ?: break
@@ -847,6 +850,25 @@ class FloatingTranslatorService : Service() {
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
+                if (isLowMemoryDevice(this@FloatingTranslatorService)) {
+                    withContext(NonCancellable + Dispatchers.IO) {
+                        runCatching {
+                            if (modelEngine?.runtimeInfo()?.modelLoaded == true) {
+                                modelEngine?.unloadModel()
+                            }
+                        }
+                    }
+                    if (ocrReleasedForTranslation && captureEnabled.get()) {
+                        runCatching {
+                            withContext(NonCancellable) {
+                                ocrEngine = createOcrEngine(OCR_ENGINE_PADDLE)
+                            }
+                            recordDiagnostic("OCR Paddle restaurado tras liberar el GGUF (modo poca memoria).")
+                        }.onFailure { error ->
+                            recordDiagnostic("No se pudo restaurar OCR: ${error.message ?: error.javaClass.simpleName}")
+                        }
+                    }
+                }
                 translationBusy.set(false)
                 if (pendingTranslation != null) startPendingTranslation()
             }
@@ -1033,10 +1055,21 @@ class FloatingTranslatorService : Service() {
                 ocrEngine?.close()
                 ocrEngine = createOcrEngine(selectedOcrEngine())
                 val engine = ChaldeaRuntime.engine
+                modelEngine = engine
                 if (!engine.runtimeInfo().modelLoaded) {
                     val model = resolveModelFile()
                     check(model.isFile && model.length() > 0L) {
                         "Importa primero el GGUF en ChaldeaTranslator."
+                    }
+                    if (isLowMemoryDevice(this@FloatingTranslatorService) && !ocrReleasedForTranslation) {
+                        // OCR and the GGUF compete for the same small RAM pool.
+                        // translationBusy is already true, so capture is paused
+                        // while the OCR session is released and the model is loaded.
+                        val oldOcr = ocrEngine
+                        ocrEngine = null
+                        withContext(Dispatchers.IO) { oldOcr?.close() }
+                        ocrReleasedForTranslation = true
+                        ensureLowMemoryHeadroom(model)
                     }
                     recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
                     withContext(Dispatchers.IO) { engine.loadModel(model) }
@@ -1100,6 +1133,21 @@ class FloatingTranslatorService : Service() {
             selectedId = prefs.getString(ModelSelection.KEY_MODEL_ID, null),
             savedPath = prefs.getString(ModelSelection.KEY_MODEL_PATH, null),
         )
+    }
+
+    /**
+     * Prevents a low-RAM phone from asking the OS to kill the process while a
+     * large GGUF is being mapped. The OCR session has already been released
+     * when this check runs, leaving a small allowance for the context/runtime.
+     */
+    private fun ensureLowMemoryHeadroom(model: java.io.File) {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        val required = model.length() + LOW_RAM_MODEL_HEADROOM_BYTES
+        check(memory.availMem >= required) {
+            "RAM libre insuficiente para ${model.name}. Se necesitan aproximadamente " +
+                "${required / (1024 * 1024)} MB libres. Prueba Qwen2.5 0.5B Q4_0, cierra otras apps o elige un GGUF más pequeño."
+        }
     }
 
     private fun recordDiagnostic(message: String) {
@@ -1236,6 +1284,7 @@ class FloatingTranslatorService : Service() {
         const val PREF_SOURCE_MODE = "source_mode"
         const val OCR_ENGINE_FUSION = "fusion"
         const val OCR_ENGINE_PADDLE = "paddle"
+        private const val LOW_RAM_MODEL_HEADROOM_BYTES = 64L * 1024L * 1024L
 
         fun isLowMemoryDevice(context: Context): Boolean =
             (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)
