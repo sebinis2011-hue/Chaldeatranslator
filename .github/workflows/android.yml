@@ -42,8 +42,8 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.31.6" "ndk;28.2.13676358"
       - name: Run Android unit tests
         run: gradle :app:testDebugUnitTest
-      - name: Assemble debug APK with llama.cpp JNI
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Assemble debug and optimized release APKs with llama.cpp JNI
+        run: gradle :app:assembleDebug :app:assembleRelease --no-daemon --stacktrace
       - name: Verify 16 KB native ELF and APK alignment
         shell: bash
         run: |
@@ -78,4 +78,11 @@ jobs:
         with:
           name: chaldeatranslator-debug-arm64
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload optimized release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaldeatranslator-release-arm64
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
