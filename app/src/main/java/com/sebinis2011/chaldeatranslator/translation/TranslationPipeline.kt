@@ -83,13 +83,17 @@ class TranslationPipeline(
                     input.eventProfile?.prompt
                 ).joinToString("\n\n").ifBlank { null }
             )
-            val properNouns = atlasIndex
-                ?.find(input.text)
-                ?.map { it.display }
-                .orEmpty()
+            val atlasMatches = atlasIndex?.find(input.text).orEmpty()
+            val properNouns = atlasMatches
+                .map { it.display }
                 .take(AtlasNamesIndex.PROMPT_LIMIT)
+            // The model sees canonical Latin forms for fixed terms and Atlas
+            // names instead of the Japanese (see TermEnforcer).
+            val modelText = TermEnforcer.protect(
+                effectiveInput.text, glossary, atlasMatches.take(AtlasNamesIndex.PROMPT_LIMIT),
+            )
             val prompt = TranslationCore.buildPrompt(
-                text = effectiveInput.text,
+                text = modelText,
                 glossary = glossary,
                 profile = effectiveInput.profile,
                 context = effectiveInput.context,
@@ -101,15 +105,16 @@ class TranslationPipeline(
             // salida vacía o repitiendo el propio prompt (eco). Ambos casos se
             // tratan como fallo y se reintentan una vez con el disparo oficial
             // mínimo que documentan estos GGUF antes de descartar el segmento.
-            val translated = if (firstPass.isNotEmpty() && !TranslationCore.isPromptEcho(firstPass)) {
+            val rawTranslated = if (firstPass.isNotEmpty() && !TranslationCore.isPromptEcho(firstPass)) {
                 firstPass
             } else {
-                engine.translate(TranslationCore.buildFallbackPrompt(input.text), maxTokens)
+                engine.translate(TranslationCore.buildFallbackPrompt(modelText), maxTokens)
                     .trim()
                     .takeUnless { TranslationCore.isPromptEcho(it) }
                     .orEmpty()
             }
-            require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+            require(rawTranslated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+            val translated = TermEnforcer.enforce(rawTranslated, input.text, glossary)
 
             val validation = TranslationCore.validate(input.text, translated, glossary, properNouns)
             val review = if (input.requestReview) {

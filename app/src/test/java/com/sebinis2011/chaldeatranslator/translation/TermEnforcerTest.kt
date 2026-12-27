@@ -1,0 +1,68 @@
+package com.sebinis2011.chaldeatranslator.translation
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TermEnforcerTest {
+    private val glossary = GlossaryDocument(
+        terms = listOf(
+            GlossaryTerm("noble_phantasm", listOf("Noble Phantasm", "宝具"), "Noble Phantasm", "fixed"),
+            GlossaryTerm("servant", listOf("Servant"), "Servant", "preserve"),
+            GlossaryTerm("master", listOf("Master"), "Master", "preserve"),
+            GlossaryTerm("holy_grail_war", listOf("聖杯戦争", "Holy Grail War"), "Guerra del Santo Grial", "fixed"),
+        ),
+    )
+
+    @Test
+    fun protectSwapsJapaneseTermsForCanonicalLatin() {
+        val out = TermEnforcer.protect("サーヴァントは、宝具を解放する。", glossary, emptyList())
+        assertTrue(out, out.contains("Servant"))
+        assertTrue(out, out.contains("Noble Phantasm"))
+        assertFalse(out.contains("宝具"))
+    }
+
+    @Test
+    fun protectLeavesSpanishTargetsAlone() {
+        val out = TermEnforcer.protect("聖杯戦争が始まる", glossary, emptyList())
+        assertEquals("聖杯戦争が始まる", out)
+    }
+
+    @Test
+    fun protectUsesAtlasNamesButNotInsideLongerKatakanaWords() {
+        val van = AtlasNameMatch(AtlasNameEntry(id = "x", type = "servant", en = "Van", ja = "ヴァン"), "Van")
+        assertEquals("サーヴァントが戦う", TermEnforcer.protect("サーヴァントが戦う", GlossaryDocument(), listOf(van)))
+        assertTrue(TermEnforcer.protect("ヴァンは笑った", GlossaryDocument(), listOf(van)).startsWith("Van"))
+    }
+
+    @Test
+    fun enforceFixesCaseOfFixedTerms() {
+        assertEquals(
+            "Master, el Servant está lista.",
+            TermEnforcer.enforce("MASTER, el SERVANT está lista.", "Master, the Servant is ready.", glossary),
+        )
+    }
+
+    @Test
+    fun enforceReplacesKnownSpanishMistranslations() {
+        val out = TermEnforcer.enforce(
+            "Los servientes liberan su noble fantasma.", "サーヴァントは宝具を解放する。", glossary,
+        )
+        assertEquals("Los Servants liberan su Noble Phantasm.", out)
+    }
+
+    @Test
+    fun enforceDoesNotTouchTextWhenTermIsNotInTheSource() {
+        val text = "El maestro de la espada llegó."
+        assertEquals(text, TermEnforcer.enforce(text, "剣士が来た。", glossary))
+    }
+
+    @Test
+    fun enforceReplacesJapaneseLeftoverByTarget() {
+        assertEquals(
+            "Libera su Noble Phantasm.",
+            TermEnforcer.enforce("Libera su 宝具.", "宝具を解放する。", glossary),
+        )
+    }
+}
