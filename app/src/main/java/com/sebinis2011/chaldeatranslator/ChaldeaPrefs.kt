@@ -1,5 +1,6 @@
 package com.sebinis2011.chaldeatranslator
 
+import android.app.ActivityManager
 import android.content.Context
 import java.io.File
 
@@ -74,9 +75,21 @@ object ChaldeaPrefs {
         }
     }
 
-    /** Hilos efectivos para el motor: el ajuste manual o los núcleos grandes. */
+    /**
+     * Detecta equipos Android marcados como low-RAM o con una clase de memoria
+     * reducida. En ellos evitamos inicializar dos motores OCR y limitamos los
+     * hilos para contener los buffers nativos.
+     */
+    fun isLowMemoryDevice(context: Context): Boolean {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            ?: return false
+        return manager.isLowRamDevice || manager.memoryClass <= 128
+    }
+
+    /** Hilos efectivos para el motor; el perfil low-RAM fuerza un solo hilo. */
     fun effectiveThreads(context: Context): Int {
+        if (isLowMemoryDevice(context)) return 1
         val configured = threads(context)
-        return if (configured > 0) configured else detectPerformanceThreads()
+        return (if (configured > 0) configured else detectPerformanceThreads()).coerceIn(1, 6)
     }
 }

@@ -448,7 +448,9 @@ class FloatingTranslatorService : Service() {
                 null
             } else {
                 // Include the antialiased outline and a narrow context ring.
-                val padding = (minOf(bounds.width(), bounds.height()) / 8).coerceIn(3, 8)
+                // Include the anti-aliased outline and a wider ring so the
+                // restored patch covers the full Japanese glyph edge.
+                val padding = (minOf(bounds.width(), bounds.height()) / 6).coerceIn(5, 12)
                 bounds.inset(-padding, -padding)
                 bounds.intersect(Rect(0, 0, frame.screenWidth, frame.screenHeight))
                 val roiBounds = Rect(
@@ -605,15 +607,18 @@ class FloatingTranslatorService : Service() {
     private fun startPendingTranslation() {
         if (!translationBusy.compareAndSet(false, true)) return
         scope.launch {
+            var activeBlocks: List<DetectedTextBlock>? = null
             try {
                 while (true) {
                     val blocks = pendingTranslation ?: break
                     pendingTranslation = null
+                    activeBlocks = blocks
                     val fingerprint = blocks.joinToString("\n") {
                         "${it.text}|${it.bounds.left},${it.bounds.top},${it.bounds.right},${it.bounds.bottom}"
                     }
                     if (fingerprint == lastTranslatedFingerprint) {
                         releaseUnrenderedPatches(blocks)
+                        activeBlocks = null
                         continue
                     }
 
@@ -708,6 +713,7 @@ class FloatingTranslatorService : Service() {
                     lastTranslatedFingerprint = fingerprint
                     removeStaleTranslatedViews(blocks.map { it.text }.toSet())
                     releaseUnrenderedPatches(blocks)
+                    activeBlocks = null
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -715,6 +721,8 @@ class FloatingTranslatorService : Service() {
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
+                // A failed translation must not retain the pending Bitmap patches.
+                activeBlocks?.let(::releaseUnrenderedPatches)
                 translationBusy.set(false)
                 if (pendingTranslation != null) startPendingTranslation()
             }
@@ -773,12 +781,13 @@ class FloatingTranslatorService : Service() {
                 setTextColor(0xFFFFFFFF.toInt())
                 textSize = 12f
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(2), 0, dp(2), 0)
+                setPadding(dp(1), 0, dp(1), 0)
                 maxLines = MAX_TRANSLATED_LINES
                 includeFontPadding = false
+                setLineSpacing(0f, 0.94f)
                 if (Build.VERSION.SDK_INT >= 26) {
                     setAutoSizeTextTypeUniformWithConfiguration(
-                        7, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                        5, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP
                     )
                 }
             }.also { layer.addView(it) }
@@ -934,10 +943,15 @@ class FloatingTranslatorService : Service() {
         }
     }
 
-    private fun selectedOcrEngine(): String =
-        getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
-            .getString(PREF_OCR_ENGINE, OCR_ENGINE_FUSION)
-            ?: OCR_ENGINE_FUSION
+    private fun selectedOcrEngine(): String {
+        val defaultEngine = if (ChaldeaPrefs.isLowMemoryDevice(this)) {
+            OCR_ENGINE_PADDLE
+        } else {
+            OCR_ENGINE_FUSION
+        }
+        return getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
+            .getString(PREF_OCR_ENGINE, defaultEngine) ?: defaultEngine
+    }
 
     /**
      * Builds the OCR engine from the persisted selection. The fused engine runs
@@ -946,7 +960,12 @@ class FloatingTranslatorService : Service() {
      * so translation keeps working.
      */
     private suspend fun createOcrEngine(selection: String): OcrEngine {
-        if (selection == OCR_ENGINE_PADDLE) return PaddleOcrModelManager.createEngine(this)
+        if (selection == OCR_ENGINE_PADDLE || ChaldeaPrefs.isLowMemoryDevice(this)) {
+            if (selection != OCR_ENGINE_PADDLE) {
+                recordDiagnostic("Perfil de poca RAM: se usa PaddleOCR solo para evitar cargar dos motores.")
+            }
+            return PaddleOcrModelManager.createEngine(this)
+        }
         return try {
             val meiki = MeikiOcrModelManager.createEngine(this)
             try {
@@ -1064,7 +1083,7 @@ class FloatingTranslatorService : Service() {
         private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
         private const val TRANSLATION_BATCH_SIZE = 6
-        private const val MAX_TRANSLATED_LINES = 5
+        private const val MAX_TRANSLATED_LINES = 7
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
         const val DIAGNOSTICS_LAST_STATUS = "last_status"

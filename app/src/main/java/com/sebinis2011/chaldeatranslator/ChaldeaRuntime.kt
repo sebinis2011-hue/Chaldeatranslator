@@ -11,16 +11,25 @@ object ChaldeaRuntime {
     @Volatile
     private var threads: Int = ChaldeaPrefs.DEFAULT_THREADS
 
+    @Volatile
+    private var lowMemoryDevice: Boolean = false
+
     /**
      * Lee el ajuste de hilos guardado. Debe invocarse en onCreate, antes de la
      * primera lectura de [engine], porque el número de hilos se fija al cargar
      * el modelo nativo.
      */
     fun applyPreferences(context: Context) {
+        lowMemoryDevice = ChaldeaPrefs.isLowMemoryDevice(context)
         threads = ChaldeaPrefs.effectiveThreads(context)
     }
 
     val engine: LlamaCppEngine by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        LlamaCppEngine(threads = threads)
+        // Halving the context reduces the KV cache on constrained devices.
+        // Large GGUF weights still require a device with sufficient free RAM.
+        LlamaCppEngine(
+            contextSize = if (lowMemoryDevice) 1024 else 2048,
+            threads = threads
+        )
     }
 }

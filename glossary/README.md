@@ -22,7 +22,8 @@ El archivo `fate.json` es el glosario agregado que consume la aplicación. Los a
 
 ## Versionado
 
-- Glosario agregado: 1.4.0
-- Total de entradas: 158
+- Glosario agregado: 1.6.1
+- Total de entradas canónicas integradas: 166
+- Los nombres JP con alias oficiales EN de Atlas Academy se amplían mediante importación en bloque bajo demanda y se guardan localmente.
 - Módulos nuevos en esta ampliación: Human Order/Rayshift y combate avanzado.
 - Los módulos nuevos no contienen revelaciones argumentales.

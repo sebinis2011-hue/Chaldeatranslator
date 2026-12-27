@@ -29,3 +29,10 @@ backups/
 *.bak
 *.swp
 .DS_Store
+
+# Android build outputs and local tooling (never commit generated APKs)
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab

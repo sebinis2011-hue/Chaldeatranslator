@@ -99,7 +99,17 @@ object TranslationCore {
                         add("Terminología obligatoria: ${term.source.joinToString(", ")} = ${term.target}. Conserva exactamente la forma ${term.target}.")
                     }
                     "contextual" -> if (glossary.rules.respect_context) {
-                        add("Término contextual: ${term.source.joinToString(", ")}. Utiliza ${term.target} como referencia y respeta el contexto.")
+                        if (term.confidence == "atlas_academy") {
+                            add(
+                                "Alias de localización inglés de Atlas Academy: " +
+                                    "${term.source.joinToString(", ")} = ${term.target}. " +
+                                    "Úsalo para reconocer el concepto y su denominación oficial, " +
+                                    "pero redacta el resultado en español latino. Conserva el inglés " +
+                                    "solo cuando sea un nombre propio o deba mantenerse por contexto."
+                            )
+                        } else {
+                            add("Término contextual: ${term.source.joinToString(", ")}. Utiliza ${term.target} como referencia y respeta el contexto.")
+                        }
                     }
                 }
                 term.notes?.let { add("Nota terminológica: $it") }

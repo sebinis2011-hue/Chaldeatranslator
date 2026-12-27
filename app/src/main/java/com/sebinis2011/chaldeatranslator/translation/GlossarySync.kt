@@ -1,6 +1,9 @@
 package com.sebinis2011.chaldeatranslator.translation
 
 import android.content.Context
+import android.util.JsonReader
+import android.util.JsonToken
+import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +13,16 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+
+data class AtlasSyncReport(
+    val exportsRead: Int,
+    val candidateTerms: Int,
+    val addedTerms: Int,
+    val failedExports: Int,
+    val dataHash: String?
+)
+
+private data class AtlasExportSpec(val fileName: String, val category: String)
 
 /**
  * Descarga opcional de términos desde una URL que el usuario indica en Ajustes.
@@ -26,7 +39,171 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 object GlossarySync {
     private const val TIMEOUT_MS = 20_000
+    private const val ATLAS_BASE_URL = "https://api.atlasacademy.io"
     private val json = Json { ignoreUnknownKeys = true }
+
+    // Atlas Academy JP exports with English localization fields. Download one
+    // export at a time and retain only originalName/name pairs for low RAM use.
+    private val atlasExports = listOf(
+        AtlasExportSpec("nice_servant_lang_en.json", "servant"),
+        AtlasExportSpec("nice_equip_lang_en.json", "craft_essence"),
+        AtlasExportSpec("nice_war_lang_en.json", "war"),
+        AtlasExportSpec("nice_event_lang_en.json", "event"),
+        AtlasExportSpec("nice_command_code_lang_en.json", "command_code"),
+        AtlasExportSpec("nice_mystic_code_lang_en.json", "mystic_code"),
+        AtlasExportSpec("nice_item_lang_en.json", "item"),
+        AtlasExportSpec("nice_illustrator_lang_en.json", "illustrator"),
+        AtlasExportSpec("nice_cv_lang_en.json", "voice_actor"),
+        AtlasExportSpec("nice_bgm_lang_en.json", "bgm")
+    )
+
+    /**
+     * Imports every JP export that has mapped EN names. This intentionally
+     * creates contextual reference entries, not fixed English translations:
+     * the app must still produce natural Spanish, not leave English in output.
+     */
+    suspend fun importAllAtlasAcademy(context: Context): AtlasSyncReport = withContext(Dispatchers.IO) {
+        val dataHash = runCatching {
+            val info = json.parseToJsonElement(fetch("$ATLAS_BASE_URL/info")) as? JsonObject
+            val jp = info?.get("JP") as? JsonObject
+            jp?.get("hash")?.jsonPrimitive?.contentOrNull
+        }.getOrNull()
+
+        var exportsRead = 0
+        var candidateTerms = 0
+        var addedTerms = 0
+        var failedExports = 0
+        val seenPairs = HashSet<String>()
+        UserGlossary.userTerms(context).forEach { existing ->
+            existing.source.forEach { source ->
+                seenPairs.add(source.trim() + "\u0000" + existing.target.trim())
+            }
+        }
+
+        atlasExports.forEach { export ->
+            try {
+                val parsed = streamAtlasExport(
+                    "$ATLAS_BASE_URL/export/JP/${export.fileName}",
+                    export.category
+                )
+                exportsRead++
+                candidateTerms += parsed.size
+                val fresh = parsed.filter { term ->
+                    val key = term.source.firstOrNull().orEmpty().trim() +
+                        "\u0000" + term.target.trim()
+                    seenPairs.add(key)
+                }
+                addedTerms += UserGlossary.addMissing(context, fresh)
+            } catch (_: Exception) {
+                failedExports++
+            }
+        }
+
+        check(exportsRead > 0) {
+            "Atlas Academy no respondió con ninguna exportación utilizable. Comprueba tu conexión e inténtalo de nuevo."
+        }
+        AtlasSyncReport(
+            exportsRead = exportsRead,
+            candidateTerms = candidateTerms,
+            addedTerms = addedTerms,
+            failedExports = failedExports,
+            dataHash = dataHash
+        )
+    }
+
+    /**
+     * Streams a large export without constructing a full JSON tree. Nested
+     * skills, buffs and other records are visited too, so their localized
+     * originalName/name pairs are available to the terminology index.
+     */
+    private fun streamAtlasExport(url: String, category: String): List<GlossaryTerm> {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 30_000
+            readTimeout = 120_000
+            requestMethod = "GET"
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Accept-Encoding", "identity")
+        }
+        return try {
+            val code = connection.responseCode
+            check(code in 200..299) {
+                "Atlas Academy respondió HTTP $code al descargar ${url.substringAfterLast('/')}."
+            }
+            val terms = LinkedHashMap<String, GlossaryTerm>()
+            JsonReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
+                readAtlasValue(reader, category, terms)
+            }
+            terms.values.toList()
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun readAtlasValue(
+        reader: JsonReader,
+        category: String,
+        terms: MutableMap<String, GlossaryTerm>
+    ) {
+        when (reader.peek()) {
+            JsonToken.BEGIN_ARRAY -> {
+                reader.beginArray()
+                while (reader.hasNext()) readAtlasValue(reader, category, terms)
+                reader.endArray()
+            }
+            JsonToken.BEGIN_OBJECT -> {
+                var id = ""
+                var name = ""
+                var originalName = ""
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    when (reader.nextName()) {
+                        "id" -> id = readAtlasScalar(reader)
+                        "name" -> name = readAtlasScalar(reader)
+                        "originalName" -> originalName = readAtlasScalar(reader)
+                        else -> readAtlasValue(reader, category, terms)
+                    }
+                }
+                reader.endObject()
+
+                val source = originalName.trim()
+                val target = name.trim()
+                if (source.isNotBlank() && target.isNotBlank() &&
+                    source != target && containsJapanese(source)
+                ) {
+                    val stableId = id.ifBlank {
+                        Integer.toUnsignedString((source + "\u0000" + target).hashCode(), 16)
+                    }
+                    val term = GlossaryTerm(
+                        id = "atlas_${category}_${stableId}",
+                        source = listOf(source),
+                        target = target,
+                        mode = "contextual",
+                        notes = "Alias oficial en inglés de Atlas Academy; referencia para traducir al español según el contexto.",
+                        category = category,
+                        confidence = "atlas_academy",
+                        scope = "atlas_jp"
+                    )
+                    terms.putIfAbsent(term.id, term)
+                }
+            }
+            JsonToken.STRING, JsonToken.NUMBER, JsonToken.BOOLEAN -> reader.skipValue()
+            JsonToken.NULL -> reader.nextNull()
+            else -> reader.skipValue()
+        }
+    }
+
+    private fun readAtlasScalar(reader: JsonReader): String =
+        when (reader.peek()) {
+            JsonToken.STRING, JsonToken.NUMBER -> reader.nextString()
+            else -> {
+                reader.skipValue()
+                ""
+            }
+        }
+
+    private fun containsJapanese(value: String): Boolean = value.any { char ->
+        char in '\u3040'..'\u30ff' || char in '\u3400'..'\u9fff'
+    }
 
     /** Descarga [url] y fusiona los términos. Devuelve cuántos se añadieron. */
     suspend fun download(context: Context, url: String): Int = withContext(Dispatchers.IO) {

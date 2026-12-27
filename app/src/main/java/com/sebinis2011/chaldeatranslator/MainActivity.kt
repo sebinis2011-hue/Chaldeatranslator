@@ -929,12 +929,21 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             android.content.Context.MODE_PRIVATE
         )
     }
+    val defaultOcrEngine = if (ChaldeaPrefs.isLowMemoryDevice(context)) {
+        FloatingTranslatorService.OCR_ENGINE_PADDLE
+    } else {
+        FloatingTranslatorService.OCR_ENGINE_FUSION
+    }
     var ocrEngine by remember {
         mutableStateOf(
-            ocrEnginePrefs.getString(
-                FloatingTranslatorService.PREF_OCR_ENGINE,
-                FloatingTranslatorService.OCR_ENGINE_FUSION
-            ) ?: FloatingTranslatorService.OCR_ENGINE_FUSION
+            if (ChaldeaPrefs.isLowMemoryDevice(context)) {
+                FloatingTranslatorService.OCR_ENGINE_PADDLE
+            } else {
+                ocrEnginePrefs.getString(
+                    FloatingTranslatorService.PREF_OCR_ENGINE,
+                    defaultOcrEngine
+                ) ?: defaultOcrEngine
+            }
         )
     }
     LaunchedEffect(Unit) {
@@ -961,6 +970,14 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         SettingsRow("Conexión", "No se necesita Termux, API local ni clave X-API-Key")
         SettingsRow("Modelo", "$selectedModelName · GGUF local mediante llama.cpp/JNI")
         SettingsRow("Datos", "No se guardan capturas ni texto OCR en el diagnóstico")
+        SettingsRow(
+            "Perfil de memoria",
+            if (ChaldeaPrefs.isLowMemoryDevice(context)) {
+                "Modo de poca RAM activo: OCR con un solo motor, un hilo y contexto de traducción reducido."
+            } else {
+                "El modo de poca RAM se activa automáticamente en dispositivos que Android identifica como limitados."
+            }
+        )
 
         Card(
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
@@ -1077,6 +1094,40 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     )
                 ) {
                     Text(if (syncBusy) "Descargando…" else "Descargar y fusionar")
+                }
+                Text(
+                    "Importación en bloque: descarga los nombres japoneses y sus alias oficiales en inglés desde los export estáticos de Atlas Academy. Solo se guardan nombres y referencias; las descripciones y estadísticas no se meten en cada prompt.",
+                    color = ChaldeaMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Button(
+                    onClick = {
+                        scope.launch {
+                            syncBusy = true
+                            syncStatus = "Descargando los export oficiales de Atlas Academy (JP)…"
+                            try {
+                                val report = GlossarySync.importAllAtlasAcademy(context)
+                                syncStatus = "Atlas JP ${report.dataHash ?: "actual"}: " +
+                                    "${report.exportsRead} exportaciones; " +
+                                    "${report.candidateTerms} pares de nombres encontrados; " +
+                                    "${report.addedTerms} términos nuevos. " +
+                                    if (report.failedExports > 0) "${report.failedExports} exportaciones fallaron." else "Catálogo actualizado."
+                            } catch (error: Exception) {
+                                syncStatus = error.message ?: "No se pudo importar Atlas Academy."
+                            } finally {
+                                syncBusy = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !syncBusy,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChaldeaPanelRaised,
+                        contentColor = ChaldeaGold
+                    )
+                ) {
+                    Text(if (syncBusy) "Importando Atlas Academy…" else "Importar todo Atlas Academy")
                 }
                 if (syncStatus.isNotBlank()) {
                     Text(syncStatus, color = ChaldeaMuted, style = MaterialTheme.typography.bodySmall)
