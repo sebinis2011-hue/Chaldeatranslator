@@ -68,7 +68,8 @@ class TranslationCoreTest {
             "令呪を使い、宝具を解放する。",
             prisonTowerGlossary,
             context = "CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER",
-            character = "Edmond Dantès"
+            character = "Edmond Dantès",
+            forcedGlossaryTermIds = setOf("edmond_dantes")
         )
         val contextAt = prompt.indexOf("Contexto narrativo de referencia")
         val glossaryAt = prompt.indexOf("Terminología obligatoria")
