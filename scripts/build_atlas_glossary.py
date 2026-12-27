@@ -14,6 +14,8 @@ Spoiler policy (issue: "toda la terminologia, sin spoilers"):
   - Only public game metadata: the playable servant roster, the craft essence
     list, command codes, mystic codes, items, event titles and the main-story
     chapter list (the same names shown on banners and the chapter screen).
+  - Names of skills, passive skills and Noble Phantasms are read from the
+    localized JP export, retaining only id/name/originalName.
   - Enemy-only stat entries (`enemyCollectionDetail`) are excluded because
     their names can be story reveals.
   - Main-story chapters carry a `part` tag: "1.0" (Observer on Timeless
@@ -228,6 +230,50 @@ def make_entry(kind: str, numeric_id, na_obj, jp_obj, part=None, alt=()) -> dict
     return entry
 
 
+def collect_ability_entries(servants: list[dict]) -> list[dict]:
+    """Extract display names only from localized Atlas Academy servant exports.
+
+    The output deliberately drops all descriptions, functions, buffs, profiles,
+    quest references, assets and story text. IDs are deduplicated across Servant
+    variants so a single Skill is indexed only once.
+    """
+    entries: dict[tuple[str, str], dict] = {}
+
+    def add(kind: str, value: Any) -> None:
+        if not isinstance(value, dict):
+            return
+        numeric_id = value.get("id")
+        if numeric_id is None:
+            return
+        en_name = usable_name(value.get("name"))
+        ja_name = usable_name(value.get("originalName") or value.get("name"))
+        if not en_name and not ja_name:
+            return
+        key = (kind, str(numeric_id))
+        entry = entries.setdefault(key, {
+            "id": f"{ENTRY_PREFIX[kind]}-{numeric_id}",
+            "type": kind,
+        })
+        if en_name:
+            entry["en"] = en_name
+        if ja_name:
+            entry["ja"] = ja_name
+
+    for servant in servants:
+        if not isinstance(servant, dict) or servant.get("type") not in SERVANT_TYPES:
+            continue
+        for collection in ("skills", "classPassive", "extraPassive"):
+            for skill in servant.get(collection) or []:
+                add("skill", skill)
+        for append_passive in servant.get("appendPassive") or []:
+            if isinstance(append_passive, dict):
+                add("skill", append_passive.get("skill"))
+        for noble_phantasm in servant.get("noblePhantasms") or []:
+            add("noble_phantasm", noble_phantasm)
+
+    return sorted(entries.values(), key=lambda entry: (TYPE_ORDER[entry["type"]], entry["id"]))
+
+
 def build_entries(refresh: bool) -> tuple[list[dict], dict]:
     data = {key: {r: download(r, key, refresh) for r in REGIONS} for key in EXPORTS}
     # The localized JP export keeps originalName in Japanese while name contains
@@ -287,47 +333,8 @@ def build_entries(refresh: bool) -> tuple[list[dict], dict]:
                 entries.append(made)
 
     # --- Skill and Noble Phantasm names ------------------------------------
-    # The localized JP export contains the JP original and official EN display
-    # form. Keep only id/name/originalName. Never copy details, profiles, quest
-    # text, mechanics, function/buff data, or any story/lore descriptions.
-    ability_entries: dict[tuple[str, str], dict] = {}
-
-    def add_ability(kind: str, value: Any) -> None:
-        if not isinstance(value, dict):
-            return
-        numeric_id = value.get("id")
-        if numeric_id is None:
-            return
-        en_name = usable_name(value.get("name"))
-        ja_name = usable_name(value.get("originalName") or value.get("name"))
-        if not en_name and not ja_name:
-            return
-        key = (kind, str(numeric_id))
-        existing = ability_entries.get(key, {
-            "id": f"{ENTRY_PREFIX[kind]}-{numeric_id}",
-            "type": kind,
-        })
-        if en_name:
-            existing["en"] = en_name
-        if ja_name:
-            existing["ja"] = ja_name
-        ability_entries[key] = existing
-
-    for servant in jp_servants_localized:
-        if not isinstance(servant, dict) or servant.get("type") not in SERVANT_TYPES:
-            continue
-        # Standard, class, and event passive skills use the same NiceSkill schema.
-        for collection in ("skills", "classPassive", "extraPassive"):
-            for skill in servant.get(collection) or []:
-                add_ability("skill", skill)
-        # Append passives wrap the actual NiceSkill in a nested skill field.
-        for append_passive in servant.get("appendPassive") or []:
-            if isinstance(append_passive, dict):
-                add_ability("skill", append_passive.get("skill"))
-        for noble_phantasm in servant.get("noblePhantasms") or []:
-            add_ability("noble_phantasm", noble_phantasm)
-
-    entries.extend(ability_entries.values())
+    # Only the stable display-name fields are kept; no description/story data.
+    entries.extend(collect_ability_entries(jp_servants_localized))
 
     # --- Items (materials, shop currency, event items) ---------------------
     na_items = [i for i in data["item"]["NA"] if i.get("type") not in EXCLUDED_ITEM_TYPES]
