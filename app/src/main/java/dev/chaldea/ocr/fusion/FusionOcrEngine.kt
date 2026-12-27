@@ -47,6 +47,19 @@ class FusionOcrEngine(
         if (closed) throw OcrException(OcrErrorCode.ENGINE_CLOSED, "OCR engine is closed.")
 
         val started = System.nanoTime()
+        // MeikiOCR is tuned for Japanese. When the user explicitly selects the
+        // English/NA source, bypass it and send the frame straight to the
+        // multilingual Paddle reader instead of wasting a full first pass.
+        if (options.languageTags.any(::isEnglishLanguage) && fallback != null) {
+            val direct = fallback.recognize(input, options, cancellationSignal)
+            return OcrResult(
+                imageWidth = direct.imageWidth,
+                imageHeight = direct.imageHeight,
+                regions = direct.regions,
+                engineId = engineId,
+                processingTimeMillis = (System.nanoTime() - started) / 1_000_000L,
+            )
+        }
         val primaryResult = runCatching { primary.recognize(input, options, cancellationSignal) }
         val secondaryProvider: (() -> Result<OcrResult>)? = fallback?.let { engine ->
             { runCatching { engine.recognize(input, options, cancellationSignal) } }
@@ -110,6 +123,9 @@ internal fun selectFusedResult(
     secondaryValue?.let { return it }
     return primary.getOrElse { secondary.getOrThrow() }
 }
+
+internal fun isEnglishLanguage(tag: String): Boolean =
+    tag.substringBefore('-').equals("en", ignoreCase = true)
 
 private fun OcrResult.hasRecognizedText(): Boolean = regions.any { it.text.isNotBlank() }
 
