@@ -510,9 +510,7 @@ private fun TranslationDashboard(
                 }
                 Button(
                     onClick = {
-                        if (!modelLoaded) {
-                            status = "Primero importa y carga el modelo GGUF."
-                        } else if (sourceText.isBlank()) {
+                        if (sourceText.isBlank()) {
                             status = "Añade un texto para traducir."
                         } else {
                             scope.launch {
