@@ -942,11 +942,11 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         )
     }
     var ocrEngine by remember {
+        val defaultEngine = FloatingTranslatorService.defaultOcrEngine(context)
+        val savedEngine = ocrEnginePrefs.getString(FloatingTranslatorService.PREF_OCR_ENGINE, null)
         mutableStateOf(
-            ocrEnginePrefs.getString(
-                FloatingTranslatorService.PREF_OCR_ENGINE,
-                FloatingTranslatorService.OCR_ENGINE_FUSION
-            ) ?: FloatingTranslatorService.OCR_ENGINE_FUSION
+            if (FloatingTranslatorService.isLowMemoryDevice(context)) defaultEngine
+            else savedEngine ?: defaultEngine
         )
     }
     var sourceMode by remember {
