@@ -24,6 +24,14 @@ import org.junit.Test
 class FusionOcrEngineTest {
 
     @Test
+    fun explicitEnglishHintSelectsThePaddleRoute() {
+        assertEquals(true, isEnglishLanguage("en"))
+        assertEquals(true, isEnglishLanguage("en-US"))
+        assertEquals(false, isEnglishLanguage("ja"))
+        assertEquals(false, isEnglishLanguage("es-419"))
+    }
+
+    @Test
     fun engineIdComposesPrimaryAndFallback() {
         val engine = FusionOcrEngine(
             FakeEngine("meiki-ocr-onnx-android-v0") { ocrResult("meiki-ocr-onnx-android-v0") },

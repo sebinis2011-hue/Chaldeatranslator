@@ -25,4 +25,8 @@ El archivo `fate.json` es el glosario agregado que consume la aplicación. Los a
 - Glosario agregado: 1.7.0
 - Total de entradas: 180 (unión de `main` 1.6.1 y del PR #48 1.6.0)
 - `modules/fgo_atlas_academy.json` y `app/src/main/assets/glossary/atlas_names.json`: nombres de Atlas Academy generados con `scripts/build_atlas_glossary.py` (solo nombres, sin spoilers).
+- El catálogo Atlas es un índice auxiliar de nombres, no un diccionario de traducción completa ni una copia de toda la base de datos.
+- Incluye nombres JP/EN de Servants, objetos y rótulos públicos; el generador también extrae nombres de Skills, pasivas y Noble Phantasms desde el export localizado JP, solo usando id/name/originalName.
+- No incluye perfiles, descripciones, funciones, buffs, diálogos, scripts ni texto de historia. Las exportaciones completas de Atlas pueden contener lore y datos argumentales que no se deben empaquetar como terminología spoiler-free.
+- `glossary/fate.json` conserva el glosario curado de 180 términos. El catálogo de nombres Atlas se mantiene separado para no convertir miles de nombres en reglas obligatorias de traducción.
 - Los módulos no contienen revelaciones argumentales.

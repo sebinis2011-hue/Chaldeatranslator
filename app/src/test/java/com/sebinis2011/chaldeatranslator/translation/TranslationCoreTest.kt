@@ -68,7 +68,8 @@ class TranslationCoreTest {
             "令呪を使い、宝具を解放する。",
             prisonTowerGlossary,
             context = "CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER",
-            character = "Edmond Dantès"
+            character = "Edmond Dantès",
+            forcedGlossaryTermIds = setOf("edmond_dantes")
         )
         val contextAt = prompt.indexOf("Contexto narrativo de referencia")
         val glossaryAt = prompt.indexOf("Terminología obligatoria")
@@ -118,4 +119,29 @@ class TranslationCoreTest {
         assertFalse(TranslationCore.isPromptEcho("¿Alguna vez has envidiado a alguien?"))
         assertFalse(TranslationCore.isPromptEcho(""))
     }
+    @Test
+    fun forcedGlossaryIdsIncludeTermsAbsentFromTheOcrLine() {
+        val storyGlossary = GlossaryDocument(
+            terms = listOf(
+                GlossaryTerm(
+                    "edmond_dantes",
+                    listOf("エドモン・ダンテス", "Edmond Dantès"),
+                    "Edmond Dantès",
+                    "preserve"
+                )
+            )
+        )
+        val source = "死んだコトはあるか？"
+        val ordinaryPrompt = TranslationCore.buildPrompt(source, storyGlossary)
+        val profilePrompt = TranslationCore.buildPrompt(
+            source,
+            storyGlossary,
+            forcedGlossaryTermIds = setOf("edmond_dantes")
+        )
+
+        assertFalse(ordinaryPrompt.contains("Terminología obligatoria"))
+        assertTrue(profilePrompt.contains("Terminología obligatoria"))
+        assertTrue(profilePrompt.contains("Edmond Dantès"))
+    }
+
 }

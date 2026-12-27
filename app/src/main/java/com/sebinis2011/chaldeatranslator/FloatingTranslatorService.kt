@@ -1,5 +1,6 @@
 package com.sebinis2011.chaldeatranslator
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -35,11 +36,12 @@ import dev.chaldea.ocr.OcrEngine
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
-import dev.chaldea.ocr.mlkit.MlKitLatinOcrEngine
 import com.sebinis2011.chaldeatranslator.overlay.PatchBackgroundDrawable
 import com.sebinis2011.chaldeatranslator.screen.IntBox
 import com.sebinis2011.chaldeatranslator.screen.LanguageHeuristics
 import com.sebinis2011.chaldeatranslator.screen.OverlayLayoutSolver
+import com.sebinis2011.chaldeatranslator.screen.OverlayBlockIdentity
+import com.sebinis2011.chaldeatranslator.screen.OverlayBlockKey
 import com.sebinis2011.chaldeatranslator.screen.ReadingOrderSorter
 import com.sebinis2011.chaldeatranslator.capture.FrameChangeGate
 import com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssembler
@@ -52,12 +54,14 @@ import com.sebinis2011.chaldeatranslator.translation.UserGlossary
 import com.sebinis2011.chaldeatranslator.translation.TermCandidateExtractor
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
+import com.sebinis2011.chaldeatranslator.translation.ModelCatalog
 import com.sebinis2011.chaldeatranslator.translation.TranslationCore
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -95,12 +99,10 @@ class FloatingTranslatorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val ocrBusy = AtomicBoolean(false)
     private val translationBusy = AtomicBoolean(false)
-    private val translationCache = object : LruCache<String, String>(128) {}
+    private val translationCache = object : LruCache<String, String>(48) {}
     private val captureEnabled = AtomicBoolean(false)
     private val frameChangeGate = FrameChangeGate()
     @Volatile private var ocrEngine: OcrEngine? = null
-    // English (NA) screens are read by ML Kit Latin; null falls back to [ocrEngine].
-    @Volatile private var mlKitEngine: MlKitLatinOcrEngine? = null
     @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
     // Fuentes de término ya conocidas (glosario integrado + usuario). Se usan
     // para no volver a proponer lo que ya está registrado al aprender.
@@ -121,10 +123,10 @@ class FloatingTranslatorService : Service() {
     // may appear or not, lines may split/merge), and an index-keyed overlay then
     // reuses a view for a different line, making the Spanish flash back to
     // Japanese while the scene is still.
-    private val translatedViews = mutableMapOf<String, TextView>()
-    private val translatedViewBounds = mutableMapOf<String, Rect>()
-    private val translatedBackgrounds = mutableMapOf<String, Bitmap>()
-    private val translatedSeenAt = mutableMapOf<String, Long>()
+    private val translatedViews = mutableMapOf<OverlayBlockKey, TextView>()
+    private val translatedViewBounds = mutableMapOf<OverlayBlockKey, Rect>()
+    private val translatedBackgrounds = mutableMapOf<OverlayBlockKey, Bitmap>()
+    private val translatedSeenAt = mutableMapOf<OverlayBlockKey, Long>()
     @Volatile private var overlayBoundsSnapshot: List<Rect> = emptyList()
     @Volatile private var bubbleBoundsSnapshot: List<Rect> = emptyList()
     @Volatile private var overlayActive = false
@@ -168,6 +170,9 @@ class FloatingTranslatorService : Service() {
             return START_NOT_STICKY
         }
         startAsForeground()
+        getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
+            .putBoolean(PREF_SERVICE_ACTIVE, true)
+            .apply()
         try {
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, data)
@@ -278,13 +283,13 @@ class FloatingTranslatorService : Service() {
         } catch (_: Exception) {
             // A damaged tick must not terminate the capture loop.
         } finally {
-            worker.postDelayed(captureTick, FRAME_INTERVAL_MS)
+            worker.postDelayed(captureTick, captureIntervalMs())
         }
     }
 
     private fun shouldCaptureCleanFrame(reader: ImageReader): Boolean {
         val now = SystemClock.elapsedRealtime()
-        val peekDue = overlayActive && now - lastCleanCaptureAt >= PEEK_INTERVAL_MS
+        val peekDue = overlayActive && now - lastCleanCaptureAt >= peekIntervalMs()
         val image = reader.acquireLatestImage()
             // A static screen produces no new frames: confirmations and peeks must
             // still run, and hiding the layer itself produces a fresh frame.
@@ -461,16 +466,13 @@ class FloatingTranslatorService : Service() {
     }
 
     /**
-     * Hybrid OCR router. ML Kit Latin reads English UI text best and ships with
-     * the APK; Japanese (horizontal and vertical) and AUTO stay on the project's
-     * own engine (MeikiOCR + Paddle fusion, or Paddle alone).
+     * All language routes use the same open-source, on-device OCR stack.
+     * The fusion engine falls back to PaddleOCR for Latin-only text; low-RAM
+     * devices select PaddleOCR alone so only one OCR session stays resident.
      */
     private fun engineFor(mode: Int): Pair<OcrEngine?, List<String>> {
-        val main = ocrEngine
-        return when (mode) {
-            SOURCE_NA -> (mlKitEngine ?: main) to listOf(LANGUAGE_HINT_EN)
-            else -> main to listOf(LANGUAGE_HINT_JA)
-        }
+        val language = if (mode == SOURCE_NA) LANGUAGE_HINT_EN else LANGUAGE_HINT_JA
+        return ocrEngine to listOf(language)
     }
 
     private fun runOcr(frame: CaptureFrame) {
@@ -486,7 +488,7 @@ class FloatingTranslatorService : Service() {
                     OcrInput(frame.bitmap),
                     OcrOptions(
                         languageTags = languageTags,
-                        maxRegions = MAX_BLOCKS_PER_FRAME,
+                        maxRegions = maxBlocksPerFrame(),
                         writingDirection = dev.chaldea.ocr.OcrWritingDirection.AUTO,
                     )
                 )
@@ -667,7 +669,7 @@ class FloatingTranslatorService : Service() {
             stabilityConfirmationNeeded = false
             return
         }
-        val fingerprint = blocks.joinToString("\n") { it.text.filterNot(Char::isWhitespace) }
+        val fingerprint = blocks.joinToString("\n") { overlayKey(it).toString() }
         if (fingerprint == candidateFingerprint) {
             candidateCount++
             candidateBlocks = blocks
@@ -727,11 +729,13 @@ class FloatingTranslatorService : Service() {
     private fun startPendingTranslation() {
         if (!translationBusy.compareAndSet(false, true)) return
         scope.launch {
+            var modelEngine: com.sebinis2011.chaldeatranslator.inference.InferenceEngine? = null
+            var ocrReleasedForTranslation = false
             try {
                 while (true) {
                     val blocks = pendingTranslation ?: break
                     pendingTranslation = null
-                    val fingerprint = blocks.joinToString("\n") { it.text.filterNot(Char::isWhitespace) }
+                    val fingerprint = blocks.joinToString("\n") { overlayKey(it).toString() }
                     if (fingerprint == lastTranslatedFingerprint) {
                         releaseUnrenderedPatches(blocks)
                         continue
@@ -740,10 +744,21 @@ class FloatingTranslatorService : Service() {
                     recordTranslationDiagnostic("Traducción solicitada: ${blocks.size} bloque(s). Preparando motor…")
 
                     val engine = ChaldeaRuntime.engine
+                    modelEngine = engine
                     val model = resolveModelFile()
+                    check(model.isFile && model.length() > 0L) {
+                        "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
+                    }
                     if (!engine.runtimeInfo().modelLoaded) {
-                        check(model.isFile && model.length() > 0L) {
-                            "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
+                        if (!ocrReleasedForTranslation) {
+                            // FGO is still running underneath this overlay. Release
+                            // OCR before mapping the GGUF so two inference engines
+                            // are never resident together.
+                            val oldOcr = ocrEngine
+                            ocrEngine = null
+                            withContext(Dispatchers.IO) { oldOcr?.close() }
+                            ocrReleasedForTranslation = true
+                            if (isLowMemoryDevice(this@FloatingTranslatorService)) ensureLowMemoryHeadroom(model)
                         }
                         recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
@@ -774,8 +789,7 @@ class FloatingTranslatorService : Service() {
                         blocks
                     }
                     var renderedTranslations = 0
-                    var sampleTranslation = ""
-                    translationBlocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
+                    translationBlocks.withIndex().toList().chunked(translationBatchSize()).forEach { batch ->
                         val uncached = batch.filter { (_, block) ->
                             translationCache.get(sourceMode.toString() + "|" + block.text) == null
                         }
@@ -822,16 +836,15 @@ class FloatingTranslatorService : Service() {
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (translated.isNotBlank()) {
                                 renderedTranslations++
-                                if (sampleTranslation.isEmpty()) sampleTranslation = translated
                                 block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(block.text, block.bounds, translated, block.backgroundColor, patch)
+                                    showTranslatedBlock(blocks[index], translated, patch)
                                 }
                             }
                         }
                     }
                     if (renderedTranslations > 0) {
                         recordTranslationDiagnostic(
-                            "Traducción OK: $renderedTranslations de ${translationBlocks.size} bloque(s) · «${sampleTranslation.take(60)}»"
+                            "Traducción OK: $renderedTranslations de ${translationBlocks.size} bloque(s)."
                         )
                     } else {
                         recordTranslationDiagnostic(
@@ -843,7 +856,7 @@ class FloatingTranslatorService : Service() {
                     // these views, so it is safe to finish the whole dialogue here
                     // instead of aborting mid-batch when the scene keeps animating.
                     lastTranslatedFingerprint = fingerprint
-                    removeStaleTranslatedViews(blocks.map { it.text }.toSet())
+                    removeStaleTranslatedViews(blocks)
                     releaseUnrenderedPatches(blocks)
                 }
             } catch (error: Exception) {
@@ -852,6 +865,23 @@ class FloatingTranslatorService : Service() {
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
+                // Keep the foreground game responsive: the GGUF is resident only
+                // during translation. Recreate OCR after the model is unloaded.
+                withContext(NonCancellable + Dispatchers.IO) {
+                    runCatching {
+                        if (modelEngine?.runtimeInfo()?.modelLoaded == true) modelEngine?.unloadModel()
+                    }
+                }
+                if (ocrReleasedForTranslation && captureEnabled.get()) {
+                    runCatching {
+                        withContext(NonCancellable) {
+                            ocrEngine = createOcrEngine(selectedOcrEngine())
+                        }
+                        recordDiagnostic("OCR restaurado tras liberar el GGUF para ahorrar memoria.")
+                    }.onFailure { error ->
+                        recordDiagnostic("No se pudo restaurar OCR: ${error.message ?: error.javaClass.simpleName}")
+                    }
+                }
                 translationBusy.set(false)
                 if (pendingTranslation != null) startPendingTranslation()
             }
@@ -868,14 +898,19 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun showTranslatedBlock(
-        sourceText: String,
-        sourceBounds: Rect,
+        sourceBlock: DetectedTextBlock,
         translated: String,
-        backgroundColor: Int,
         backgroundPatch: Bitmap,
     ) {
         val layer = translationLayer ?: return
-        val view = translatedViews.getOrPut(sourceText) {
+        // Overlay identity must use the original OCR text, not the optional
+        // corrected text sent to the translator. Stale-view cleanup uses the
+        // original blocks too; mixing the two identities makes a valid overlay
+        // look stale and removes it after the grace period.
+        val sourceBounds = sourceBlock.bounds
+        val backgroundColor = sourceBlock.backgroundColor
+        val key = overlayKey(sourceBlock)
+        val view = translatedViews.getOrPut(key) {
             TextView(this).apply {
                 setTextColor(0xFFFFFFFF.toInt())
                 gravity = Gravity.TOP or Gravity.START
@@ -913,12 +948,12 @@ class FloatingTranslatorService : Service() {
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
         view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
-        val previousPatch = translatedBackgrounds[sourceText]
+        val previousPatch = translatedBackgrounds[key]
         // Draw the locally reconstructed game pixels of the source line beneath
         // the Spanish text; the room the longer translation needs is filled with
         // the sampled panel colour so nothing of the game shows through it.
         view.background = PatchBackgroundDrawable(backgroundPatch, backgroundColor)
-        translatedBackgrounds[sourceText] = backgroundPatch
+        translatedBackgrounds[key] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
             previousPatch.recycle()
         }
@@ -927,23 +962,30 @@ class FloatingTranslatorService : Service() {
             topMargin = top
         }
         view.layoutParams = params
-        translatedViewBounds[sourceText] = Rect(left, top, left + width, top + height)
+        translatedViewBounds[key] = Rect(left, top, left + width, top + height)
         // Remember when this overlay was last refreshed so a single failed OCR
         // reading cannot tear it down while the underlying dialogue is still.
-        translatedSeenAt[sourceText] = SystemClock.elapsedRealtime()
+        translatedSeenAt[key] = SystemClock.elapsedRealtime()
         refreshOverlayBounds()
     }
 
-    private fun removeStaleTranslatedViews(validTexts: Set<String>) {
+    private fun overlayKey(block: DetectedTextBlock): OverlayBlockKey =
+        OverlayBlockIdentity.key(
+            block.text,
+            IntBox(block.bounds.left, block.bounds.top, block.bounds.right, block.bounds.bottom),
+        )
+
+    private fun removeStaleTranslatedViews(validBlocks: List<DetectedTextBlock>) {
+        val validKeys = validBlocks.mapTo(HashSet(), ::overlayKey)
         val now = SystemClock.elapsedRealtime()
         // Keep an overlay whose source line was not read this pass until it has
         // been missing for longer than the grace window: a single dropped OCR
         // reading must not make the Spanish flash back to Japanese.
-        val staleTexts = translatedViews.keys.filter { key ->
-            key !in validTexts &&
+        val staleKeys = translatedViews.keys.filter { key ->
+            key !in validKeys &&
                 now - (translatedSeenAt[key] ?: now) >= TRANSLATED_OVERLAY_GRACE_MS
         }
-        staleTexts.forEach { key ->
+        staleKeys.forEach { key ->
             translatedViews.remove(key)?.let { view -> translationLayer?.removeView(view) }
             translatedViewBounds.remove(key)
             translatedBackgrounds.remove(key)?.let { if (!it.isRecycled) it.recycle() }
@@ -1024,25 +1066,15 @@ class FloatingTranslatorService : Service() {
     private fun ensureModelReady() {
         scope.launch {
             try {
+                val sharedEngine = ChaldeaRuntime.engine
+                if (sharedEngine.runtimeInfo().modelLoaded) {
+                    withContext(Dispatchers.IO) { sharedEngine.unloadModel() }
+                }
                 ocrEngine?.close()
                 ocrEngine = createOcrEngine(selectedOcrEngine())
-                mlKitEngine?.close()
-                mlKitEngine = try {
-                    MlKitLatinOcrEngine()
-                } catch (_: Throwable) {
-                    // English falls back to the main engine when ML Kit is unavailable.
-                    null
-                }
-
-                val engine = ChaldeaRuntime.engine
-                if (!engine.runtimeInfo().modelLoaded) {
-                    val model = resolveModelFile()
-                    check(model.isFile && model.length() > 0L) {
-                        "Importa primero el GGUF en ChaldeaTranslator."
-                    }
-                    recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
-                    withContext(Dispatchers.IO) { engine.loadModel(model) }
-                }
+                // Load the GGUF only after the first stable dialogue arrives.
+                // The translator can capture and inspect OCR without reserving
+                // the much larger language-model memory upfront.
                 captureEnabled.set(true)
                 controlBubble?.text = "CC"
                 // Instantánea de las fuentes conocidas para filtrar lo que ya
@@ -1051,7 +1083,7 @@ class FloatingTranslatorService : Service() {
                     UserGlossary.knownSources(this@FloatingTranslatorService)
                 }
                 recordDiagnostic("OCR (${ocrEngine?.engineId}) y motor local listos. Captura activa.")
-                recordTranslationDiagnostic("Motor local listo: ${resolveModelFile().name}. Esperando diálogo…")
+                recordTranslationDiagnostic("OCR listo. El modelo ${resolveModelFile().name} se cargará cuando aparezca un diálogo estable.")
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
                 recordDiagnostic("Error al preparar modelos: $detail")
@@ -1062,10 +1094,13 @@ class FloatingTranslatorService : Service() {
         }
     }
 
-    private fun selectedOcrEngine(): String =
-        getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
-            .getString(PREF_OCR_ENGINE, OCR_ENGINE_FUSION)
-            ?: OCR_ENGINE_FUSION
+    private fun selectedOcrEngine(): String {
+        // Avoid keeping Meiki and Paddle sessions resident on Android Go / low-RAM.
+        if (isLowMemoryDevice(this)) return OCR_ENGINE_PADDLE
+        return getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
+            .getString(PREF_OCR_ENGINE, defaultOcrEngine(this))
+            ?: defaultOcrEngine(this)
+    }
 
     /**
      * Builds the OCR engine from the persisted selection. The fused engine runs
@@ -1096,9 +1131,25 @@ class FloatingTranslatorService : Service() {
         val prefs = getSharedPreferences(ModelSelection.PREFS, MODE_PRIVATE)
         return ModelSelection.resolveModelFile(
             modelsDir = java.io.File(filesDir, "models"),
-            selectedId = prefs.getString(ModelSelection.KEY_MODEL_ID, null),
+            selectedId = prefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultIdForLowMemory(isLowMemoryDevice(this)),
             savedPath = prefs.getString(ModelSelection.KEY_MODEL_PATH, null),
         )
+    }
+
+    /**
+     * Prevents a low-RAM phone from asking the OS to kill the process while a
+     * large GGUF is being mapped. The OCR session has already been released
+     * when this check runs, leaving a small allowance for the context/runtime.
+     */
+    private fun ensureLowMemoryHeadroom(model: java.io.File) {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        val required = model.length() + LOW_RAM_MODEL_HEADROOM_BYTES
+        check(memory.availMem >= required) {
+            "RAM libre insuficiente para ${model.name}. Se necesitan aproximadamente " +
+                "${required / (1024 * 1024)} MB libres. Prueba Qwen2.5 0.5B Q4_0, cierra otras apps o elige un GGUF más pequeño."
+        }
     }
 
     private fun recordDiagnostic(message: String) {
@@ -1130,6 +1181,9 @@ class FloatingTranslatorService : Service() {
 
     override fun onDestroy() {
         captureEnabled.set(false)
+        getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
+            .putBoolean(PREF_SERVICE_ACTIVE, false)
+            .apply()
         worker.removeCallbacksAndMessages(null)
         mainHandler.removeCallbacksAndMessages(null)
         ocrBusy.set(false)
@@ -1156,14 +1210,9 @@ class FloatingTranslatorService : Service() {
         // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
         val engineToClose = ocrEngine
-        val latinToClose = mlKitEngine
         ocrEngine = null
-        mlKitEngine = null
-        if (engineToClose != null || latinToClose != null) {
-            worker.post {
-                runCatching { engineToClose?.close() }
-                runCatching { latinToClose?.close() }
-            }
+        if (engineToClose != null) {
+            worker.post { runCatching { engineToClose.close() } }
         }
         workerThread.quitSafely()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -1183,6 +1232,18 @@ class FloatingTranslatorService : Service() {
         }
     }
 
+    private fun captureIntervalMs(): Long =
+        if (isLowMemoryDevice(this)) LOW_RAM_FRAME_INTERVAL_MS else FRAME_INTERVAL_MS
+
+    private fun peekIntervalMs(): Long =
+        if (isLowMemoryDevice(this)) LOW_RAM_PEEK_INTERVAL_MS else PEEK_INTERVAL_MS
+
+    private fun maxBlocksPerFrame(): Int =
+        if (isLowMemoryDevice(this)) LOW_RAM_MAX_BLOCKS_PER_FRAME else MAX_BLOCKS_PER_FRAME
+
+    private fun translationBatchSize(): Int =
+        if (isLowMemoryDevice(this)) LOW_RAM_TRANSLATION_BATCH_SIZE else TRANSLATION_BATCH_SIZE
+
     companion object {
         const val ACTION_STOP = "com.sebinis2011.chaldeatranslator.STOP_FLOATING_TRANSLATOR"
         const val EXTRA_RESULT_CODE = "projection_result_code"
@@ -1190,6 +1251,7 @@ class FloatingTranslatorService : Service() {
         private const val CHANNEL_ID = "chaldea_floating_translator"
         private const val NOTIFICATION_ID = 7312
         private const val FRAME_INTERVAL_MS = 400L
+        private const val LOW_RAM_FRAME_INTERVAL_MS = 900L
         private const val FIRST_FRAME_DELAY_MS = 600L
         // Compositor settle time after hiding the translation layer, before the
         // frame that is sent to OCR is read.
@@ -1198,6 +1260,7 @@ class FloatingTranslatorService : Service() {
         // While a translation is visible, force a clean capture at this interval
         // to notice that the dialogue underneath changed.
         private const val PEEK_INTERVAL_MS = 1500L
+        private const val LOW_RAM_PEEK_INTERVAL_MS = 3500L
         private const val LANGUAGE_HINT_EN = "en"
         private const val LANGUAGE_HINT_JA = "ja"
         private const val AUTOSIZE_MIN_SP = 9
@@ -1223,7 +1286,9 @@ class FloatingTranslatorService : Service() {
         private const val SOURCE_JP = 2
         private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
+        private const val LOW_RAM_MAX_BLOCKS_PER_FRAME = 20
         private const val TRANSLATION_BATCH_SIZE = 6
+        private const val LOW_RAM_TRANSLATION_BATCH_SIZE = 2
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
@@ -1233,12 +1298,21 @@ class FloatingTranslatorService : Service() {
         // el aviso de OCR (reescrito en cada fotograma) no lo tape.
         const val DIAGNOSTICS_LAST_TRANSLATION = "last_translation"
         const val DIAGNOSTICS_TRANSLATION_UPDATED_AT = "translation_updated_at"
-        // OCR engine selection (see SettingsScreen). Default is the fused engine.
+        const val PREF_SERVICE_ACTIVE = "floating_service_active"
+        // OCR engine selection (see SettingsScreen). Low-RAM defaults to Paddle-only.
         const val OCR_ENGINE_PREFS = "chaldea_ocr"
         const val PREF_OCR_ENGINE = "ocr_engine"
         // Screen language: 0 auto, 1 English (NA), 2 Japanese.
         const val PREF_SOURCE_MODE = "source_mode"
         const val OCR_ENGINE_FUSION = "fusion"
         const val OCR_ENGINE_PADDLE = "paddle"
+        private const val LOW_RAM_MODEL_HEADROOM_BYTES = 64L * 1024L * 1024L
+
+        fun isLowMemoryDevice(context: Context): Boolean =
+            (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)
+                ?.isLowRamDevice == true
+
+        fun defaultOcrEngine(context: Context): String =
+            if (isLowMemoryDevice(context)) OCR_ENGINE_PADDLE else OCR_ENGINE_FUSION
     }
 }

@@ -18,6 +18,7 @@ llama_model * g_model = nullptr;
 llama_context * g_context = nullptr;
 int32_t g_context_size = 2048;
 int32_t g_threads = 4;
+bool g_use_chat_template = false;
 bool g_backend_initialized = false;
 
 // Tokens of the prompt whose key/value pairs are currently resident in the
@@ -171,19 +172,32 @@ int decode_tokens(const std::vector<llama_token> & tokens, int32_t start) {
 }
 
 std::string apply_chat_template(const std::string & prompt) {
-    // The supported translation GGUFs (HY-MT / Index-Translate) are
-    // completion-style models: their documented usage is `-p "Translate the
-    // following segment into <lang>, without additional explanation.\n\n<text>"`
-    // with NO chat wrapping. Wrapping these prompts in a chat template (or
-    // letting llama.cpp apply its default framing) makes the model repeat the
-    // prompt back instead of translating it. Feed the prompt verbatim.
-    return prompt;
+    // HY-MT / Index-Translate are completion-style and require the raw prompt.
+    // Qwen2.5 Instruct uses its model-declared chat template and assistant
+    // generation prompt. Never guess a template when the GGUF has none.
+    if (!g_use_chat_template || !g_model) return prompt;
+    const char * tmpl = llama_model_chat_template(g_model, nullptr);
+    if (!tmpl) return prompt;
+    llama_chat_message message = {"user", prompt.c_str()};
+    std::vector<char> formatted(std::max<size_t>(4096, prompt.size() * 4 + 1024));
+    int32_t length = llama_chat_apply_template(
+        tmpl, &message, 1, true, formatted.data(), static_cast<int32_t>(formatted.size())
+    );
+    if (length < 0) return prompt;
+    if (static_cast<size_t>(length) >= formatted.size()) {
+        formatted.resize(static_cast<size_t>(length) + 1);
+        length = llama_chat_apply_template(
+            tmpl, &message, 1, true, formatted.data(), static_cast<int32_t>(formatted.size())
+        );
+    }
+    if (length < 0 || static_cast<size_t>(length) >= formatted.size()) return prompt;
+    return std::string(formatted.data(), static_cast<size_t>(length));
 }
 }
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeLoadModel(
-    JNIEnv * env, jobject, jstring jpath, jint context_size, jint threads
+    JNIEnv * env, jobject, jstring jpath, jint context_size, jint threads, jboolean use_chat_template
 ) {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (g_model || g_context) {
@@ -210,6 +224,7 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeLoadModel(
     }
     g_context_size = std::clamp(static_cast<int32_t>(context_size), 512, 8192);
     g_threads = std::clamp(static_cast<int32_t>(threads), 1, 8);
+    g_use_chat_template = use_chat_template == JNI_TRUE;
 
     llama_model_params model_params = llama_model_default_params();
     model_params.n_gpu_layers = 0; // Portable CPU baseline; backend acceleration is a separate tested step.
@@ -378,4 +393,5 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeUnloadMode
         g_model = nullptr;
     }
     g_cached_prompt_tokens.clear();
+    g_use_chat_template = false;
 }

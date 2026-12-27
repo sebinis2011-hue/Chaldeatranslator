@@ -40,5 +40,87 @@ class WarChapterPartTest(unittest.TestCase):
         self.assertIsNone(atlas.war_chapter_part(war(8000, [])))
 
 
+class AtlasAbilityNameTest(unittest.TestCase):
+    def test_extracts_only_skill_and_noble_phantasm_display_names(self):
+        servants = [
+            {
+                "id": 800100,
+                "type": "heroine",
+                "skills": [{
+                    "id": 10,
+                    "name": "Faithful Promise",
+                    "originalName": "忠誠の誓い",
+                    "detail": "DO NOT COPY THIS DESCRIPTION",
+                    "functions": [{"buffs": [{"name": "DO NOT COPY BUFF"}]}],
+                }],
+                "classPassive": [{
+                    "id": 11,
+                    "name": "Magic Resistance",
+                    "originalName": "対魔力",
+                }],
+                "extraPassive": [{
+                    "id": 12,
+                    "name": "Bond Bonus",
+                    "originalName": "絆ボーナス",
+                }],
+                "appendPassive": [{
+                    "skill": {
+                        "id": 13,
+                        "name": "Append Skill",
+                        "originalName": "追加スキル",
+                        "detail": "DO NOT COPY",
+                    }
+                }],
+                "noblePhantasms": [{
+                    "id": 20,
+                    "name": "Lord Chaldeas",
+                    "originalName": "いまは遙か理想の城",
+                    "detail": "DO NOT COPY NP DESCRIPTION",
+                    "functions": [],
+                }],
+                "profile": {"comments": [{"comment": "DO NOT COPY STORY"}]},
+            },
+            {
+                "id": 999,
+                "type": "enemy",
+                "skills": [{"id": 99, "name": "Enemy Skill", "originalName": "敵スキル"}],
+                "noblePhantasms": [{"id": 98, "name": "Enemy NP", "originalName": "敵宝具"}],
+            },
+        ]
+
+        entries = atlas.collect_ability_entries(servants)
+        by_id = {entry["id"]: entry for entry in entries}
+
+        self.assertEqual(4, sum(entry["type"] == "skill" for entry in entries))
+        self.assertEqual(1, sum(entry["type"] == "noble_phantasm" for entry in entries))
+        self.assertEqual("Faithful Promise", by_id["skill-10"]["en"])
+        self.assertEqual("忠誠の誓い", by_id["skill-10"]["ja"])
+        self.assertEqual("Lord Chaldeas", by_id["np-20"]["en"])
+        self.assertNotIn("skill-99", by_id)
+        self.assertNotIn("np-98", by_id)
+
+        for entry in entries:
+            self.assertLessEqual(set(entry), {"id", "type", "en", "ja"})
+            self.assertNotIn("detail", entry)
+            self.assertNotIn("functions", entry)
+            self.assertNotIn("profile", entry)
+
+    def test_deduplicates_reused_skill_ids_across_servant_variants(self):
+        servants = [
+            {
+                "type": "normal",
+                "skills": [{"id": 300, "name": "Shared Skill", "originalName": "共有スキル"}],
+            },
+            {
+                "type": "normal",
+                "skills": [{"id": 300, "name": "Shared Skill", "originalName": "共有スキル"}],
+            },
+        ]
+
+        entries = atlas.collect_ability_entries(servants)
+        self.assertEqual(1, len(entries))
+        self.assertEqual("skill-300", entries[0]["id"])
+
+
 if __name__ == "__main__":
     unittest.main()

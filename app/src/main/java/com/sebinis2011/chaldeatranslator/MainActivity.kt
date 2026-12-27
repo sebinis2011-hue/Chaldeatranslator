@@ -130,8 +130,8 @@ private enum class OcrEngineOption(val label: String, val value: String) {
 }
 
 /**
- * Language of the game screen. English (NA) is read by ML Kit Latin with the
- * main engine as fallback; Japanese and automatic use the main engine.
+ * Language of the game screen. English (NA) goes directly to PaddleOCR;
+ * Japanese and automatic use MeikiOCR with Paddle fallback unless low-RAM.
  */
 private enum class SourceModeOption(val label: String, val value: Int) {
     AUTO("Automático", 0),
@@ -160,7 +160,8 @@ private fun ChaldeaApp() {
     }
     var selectedModelId by remember {
         mutableStateOf(
-            modelPrefs.getString(ModelSelection.KEY_MODEL_ID, null) ?: ModelCatalog.defaultId
+            modelPrefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultIdForLowMemory(FloatingTranslatorService.isLowMemoryDevice(context))
         )
     }
     var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
@@ -200,7 +201,8 @@ private fun ChaldeaApp() {
                 )
             }
             if (resolved.isFile && resolved.length() > 0L) {
-                activate(resolved, profile.displayName)
+                modelLoaded = engine.runtimeInfo().modelLoaded
+                modelStatus = "${profile.displayName} disponible. Se cargará al traducir para ahorrar RAM."
             } else if (announceMissing) {
                 modelLoaded = false
                 modelStatus = "Importa el GGUF de ${profile.displayName}."
@@ -267,7 +269,8 @@ private fun ChaldeaApp() {
                         .putString(ModelSelection.KEY_MODEL_ID, profile.id)
                         .apply()
                     selectedModelId = profile.id
-                    activate(imported, profile.displayName)
+                    modelLoaded = false
+                    modelStatus = "${profile.displayName} importado. Se cargará al traducir para ahorrar RAM."
                 } catch (error: Exception) {
                     modelLoaded = false
                     modelStatus = error.message ?: "No se pudo cargar el modelo."
@@ -325,6 +328,25 @@ private fun ChaldeaApp() {
                     modelLoaded = modelLoaded,
                     modelBusy = modelBusy,
                     modelStatus = modelStatus,
+                    ensureModelLoaded = {
+                        val modelProfile = ModelCatalog.byId(selectedModelId)
+                        val modelFile = withContext(Dispatchers.IO) {
+                            ModelSelection.resolveModelFile(
+                                modelsDir(),
+                                selectedModelId,
+                                modelPrefs.getString(ModelSelection.KEY_MODEL_PATH, null)
+                            )
+                        }
+                        check(modelFile.isFile && modelFile.length() > 0L) {
+                            "Importa el GGUF de ${modelProfile.displayName} antes de traducir."
+                        }
+                        if (!engine.runtimeInfo().modelLoaded) {
+                            activate(modelFile, modelProfile.displayName)
+                        }
+                        check(engine.runtimeInfo().modelLoaded) {
+                            "No se pudo cargar el modelo GGUF."
+                        }
+                    },
                     profiles = ModelCatalog.profiles,
                     selectedModelId = selectedModelId,
                     onSelectProfile = onSelectProfile,
@@ -359,6 +381,7 @@ private fun TranslationDashboard(
     modelLoaded: Boolean,
     modelBusy: Boolean,
     modelStatus: String,
+    ensureModelLoaded: suspend () -> Unit,
     profiles: List<TranslationModelProfile>,
     selectedModelId: String,
     onSelectProfile: (String) -> Unit,
@@ -507,9 +530,7 @@ private fun TranslationDashboard(
                 }
                 Button(
                     onClick = {
-                        if (!modelLoaded) {
-                            status = "Primero importa y carga el modelo GGUF."
-                        } else if (sourceText.isBlank()) {
+                        if (sourceText.isBlank()) {
                             status = "Añade un texto para traducir."
                         } else {
                             scope.launch {
@@ -518,6 +539,8 @@ private fun TranslationDashboard(
                                 translation = ""
                                 reviewFeedback = ""
                                 try {
+                                    ensureModelLoaded()
+                                    status = if (review) "Traduciendo y preparando revisión auxiliar…" else "Traduciendo localmente…"
                                     val glossary = withContext(Dispatchers.IO) {
                                         UserGlossary.loadMerged(context)
                                     }
@@ -932,7 +955,8 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
     val selectedModelName = remember {
         val prefs = context.getSharedPreferences(ModelSelection.PREFS, android.content.Context.MODE_PRIVATE)
         ModelCatalog.byId(
-            prefs.getString(ModelSelection.KEY_MODEL_ID, null) ?: ModelCatalog.defaultId
+            prefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultIdForLowMemory(FloatingTranslatorService.isLowMemoryDevice(context))
         ).displayName
     }
     val ocrEnginePrefs = remember {
@@ -942,11 +966,11 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         )
     }
     var ocrEngine by remember {
+        val defaultEngine = FloatingTranslatorService.defaultOcrEngine(context)
+        val savedEngine = ocrEnginePrefs.getString(FloatingTranslatorService.PREF_OCR_ENGINE, null)
         mutableStateOf(
-            ocrEnginePrefs.getString(
-                FloatingTranslatorService.PREF_OCR_ENGINE,
-                FloatingTranslatorService.OCR_ENGINE_FUSION
-            ) ?: FloatingTranslatorService.OCR_ENGINE_FUSION
+            if (FloatingTranslatorService.isLowMemoryDevice(context)) defaultEngine
+            else savedEngine ?: defaultEngine
         )
     }
     var sourceMode by remember {
@@ -1159,8 +1183,13 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     color = ChaldeaMuted,
                     style = MaterialTheme.typography.bodySmall
                 )
+                val availableOcrOptions = if (FloatingTranslatorService.isLowMemoryDevice(context)) {
+                    listOf(OcrEngineOption.PADDLE)
+                } else {
+                    OcrEngineOption.entries
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OcrEngineOption.entries.forEach { option ->
+                    availableOcrOptions.forEach { option ->
                         FilterChip(
                             selected = ocrEngine == option.value,
                             onClick = {
@@ -1174,7 +1203,11 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 Text(
-                    "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante.",
+                    if (FloatingTranslatorService.isLowMemoryDevice(context)) {
+                        "Modo de poca memoria: se utiliza solo PaddleOCR con un hilo de inferencia para reducir el consumo. La traducción GGUF sigue necesitando memoria adicional."
+                    } else {
+                        "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante."
+                    },
                     color = ChaldeaMuted,
                     fontSize = 10.sp
                 )

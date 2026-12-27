@@ -36,9 +36,23 @@ object ModelCatalog {
             fileName = "index-translate-2b.gguf",
             note = "Modelo literario de mayor tamaño, algo más lento.",
         ),
+        TranslationModelProfile(
+            id = "qwen2.5-0.5b-q4",
+            displayName = "Qwen2.5 0.5B Q4_0 (experimental)",
+            fileName = "qwen2.5-0.5b-instruct-q4_0.gguf",
+            note = "Opción compacta para Android de poca RAM. Multilingüe general, no afinada específicamente para traducir Fate; comprueba la calidad antes de usarla en diálogos importantes.",
+        ),
     )
 
     val defaultId: String = profiles.first { it.recommended }.id
+    const val LOW_MEMORY_ID = "qwen2.5-0.5b-q4"
+
+    fun defaultIdForLowMemory(lowMemory: Boolean): String =
+        if (lowMemory) LOW_MEMORY_ID else defaultId
+
+    fun requiresChatTemplate(fileName: String): Boolean =
+        fileName.contains("qwen", ignoreCase = true) ||
+            fileName.contains("instruct", ignoreCase = true)
 
     fun byId(id: String?): TranslationModelProfile =
         profiles.firstOrNull { it.id == id } ?: profiles.first { it.id == defaultId }

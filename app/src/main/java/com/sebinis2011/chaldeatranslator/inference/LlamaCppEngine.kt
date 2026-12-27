@@ -37,7 +37,12 @@ class LlamaCppEngine(
                     "No se puede leer el archivo GGUF: ${modelFile.absolutePath}"
                 }
                 check(!loaded) { "Ya hay un modelo cargado. Descárgalo antes de cargar otro." }
-                backendInfo = nativeLoadModel(modelFile.absolutePath, contextSize, threads)
+                backendInfo = nativeLoadModel(
+                    modelFile.absolutePath,
+                    contextSize,
+                    threads,
+                    com.sebinis2011.chaldeatranslator.translation.ModelCatalog.requiresChatTemplate(modelFile.name),
+                )
                 loaded = true
                 // La primera inferencia tras mapear el GGUF es la que paga el
                 // page-in de los pesos (el modelo se abre con mmap) y la
@@ -84,7 +89,12 @@ class LlamaCppEngine(
         detail = "Inferencia local JNI · contexto $contextSize · $threads hilos"
     )
 
-    private external fun nativeLoadModel(path: String, contextSize: Int, threads: Int): String
+    private external fun nativeLoadModel(
+        path: String,
+        contextSize: Int,
+        threads: Int,
+        useChatTemplate: Boolean,
+    ): String
     private external fun nativeGenerate(prompt: String, maxTokens: Int): String
     private external fun nativeUnloadModel()
 

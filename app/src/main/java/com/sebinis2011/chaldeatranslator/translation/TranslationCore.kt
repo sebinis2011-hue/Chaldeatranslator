@@ -97,9 +97,8 @@ object TranslationCore {
                 )
             }
             glossary.terms.filter { term ->
-                term.source.any { containsTerm(text, it) } ||
-                    (context?.contains("CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER") == true &&
-                        term.id in setOf("edmond_dantes", "dantes_epithet", "chateau_dif", "prison_tower_event", "avenger"))
+                term.id in forcedGlossaryTermIds ||
+                    term.source.any { containsTerm(text, it) }
             }.forEach { term ->
                 when (term.mode) {
                     "fixed", "preserve" -> if (glossary.rules.preserve_fixed_terms) {
