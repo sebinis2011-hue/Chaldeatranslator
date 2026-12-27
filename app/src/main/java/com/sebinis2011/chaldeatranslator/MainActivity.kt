@@ -160,7 +160,8 @@ private fun ChaldeaApp() {
     }
     var selectedModelId by remember {
         mutableStateOf(
-            modelPrefs.getString(ModelSelection.KEY_MODEL_ID, null) ?: ModelCatalog.defaultId
+            modelPrefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultIdForLowMemory(FloatingTranslatorService.isLowMemoryDevice(context))
         )
     }
     var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
@@ -200,7 +201,8 @@ private fun ChaldeaApp() {
                 )
             }
             if (resolved.isFile && resolved.length() > 0L) {
-                activate(resolved, profile.displayName)
+                modelLoaded = engine.runtimeInfo().modelLoaded
+                modelStatus = "${profile.displayName} disponible. Se cargará al traducir para ahorrar RAM."
             } else if (announceMissing) {
                 modelLoaded = false
                 modelStatus = "Importa el GGUF de ${profile.displayName}."
@@ -267,7 +269,8 @@ private fun ChaldeaApp() {
                         .putString(ModelSelection.KEY_MODEL_ID, profile.id)
                         .apply()
                     selectedModelId = profile.id
-                    activate(imported, profile.displayName)
+                    modelLoaded = false
+                    modelStatus = "${profile.displayName} importado. Se cargará al traducir para ahorrar RAM."
                 } catch (error: Exception) {
                     modelLoaded = false
                     modelStatus = error.message ?: "No se pudo cargar el modelo."
