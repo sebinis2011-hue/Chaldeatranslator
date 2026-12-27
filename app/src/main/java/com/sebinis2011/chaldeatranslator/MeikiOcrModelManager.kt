@@ -50,7 +50,8 @@ object MeikiOcrModelManager {
             File(root, "vrec.onnx"),
             VERTICAL_SHA,
         )
-        MeikiOnnxOcrEngine(MeikiModelFiles(root, expectedSha256 = expected), numThreads = 2)
+        val ocrThreads = if (ChaldeaPrefs.isLowMemoryDevice(context)) 1 else 2
+        MeikiOnnxOcrEngine(MeikiModelFiles(root, expectedSha256 = expected), numThreads = ocrThreads)
     }
 
     private fun downloadVerified(url: String, destination: File, expectedSha: String) {
