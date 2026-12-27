@@ -130,8 +130,8 @@ private enum class OcrEngineOption(val label: String, val value: String) {
 }
 
 /**
- * Language of the game screen. English (NA) is read by ML Kit Latin with the
- * main engine as fallback; Japanese and automatic use the main engine.
+ * Language of the game screen. English (NA) goes directly to PaddleOCR;
+ * Japanese and automatic use MeikiOCR with Paddle fallback unless low-RAM.
  */
 private enum class SourceModeOption(val label: String, val value: Int) {
     AUTO("Automático", 0),
@@ -932,7 +932,8 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
     val selectedModelName = remember {
         val prefs = context.getSharedPreferences(ModelSelection.PREFS, android.content.Context.MODE_PRIVATE)
         ModelCatalog.byId(
-            prefs.getString(ModelSelection.KEY_MODEL_ID, null) ?: ModelCatalog.defaultId
+            prefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultIdForLowMemory(FloatingTranslatorService.isLowMemoryDevice(context))
         ).displayName
     }
     val ocrEnginePrefs = remember {
