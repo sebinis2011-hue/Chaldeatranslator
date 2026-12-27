@@ -64,6 +64,8 @@ class AtlasNamesIndex private constructor(
     private val latinPhrases: Map<Int, Map<String, List<String>>>,
     private val maxPhraseWords: Int,
     private val cjkByFirstChar: Map<Char, List<Pair<String, String>>>,
+    /** Given-name aliases: only valid as a standalone katakana word. */
+    private val aliasKeys: Set<String> = emptySet(),
 ) {
     fun find(text: String, limit: Int = DEFAULT_LIMIT): List<AtlasNameMatch> {
         if (text.isBlank() || displays.isEmpty()) return emptyList()
@@ -88,8 +90,9 @@ class AtlasNamesIndex private constructor(
         for (char in lowered) {
             val bucket = cjkByFirstChar[char] ?: continue
             for ((key, display) in bucket) {
-                if (display !in matched && lowered.contains(key)) {
-                    matched[display] = true
+                if (display !in matched) {
+                    val hit = if (key in aliasKeys) containsStandalone(lowered, key) else lowered.contains(key)
+                    if (hit) matched[display] = true
                 }
             }
         }
@@ -99,6 +102,22 @@ class AtlasNamesIndex private constructor(
             .take(limit.coerceAtLeast(0))
             .map { display -> AtlasNameMatch(displays.getValue(display), display) }
     }
+
+    /** True when [key] occurs without katakana (or ー) glued to either side:
+     *  ヴァン must not match inside サーヴァント. */
+    private fun containsStandalone(text: String, key: String): Boolean {
+        var from = 0
+        while (true) {
+            val at = text.indexOf(key, from)
+            if (at < 0) return false
+            val before = text.getOrNull(at - 1)
+            val after = text.getOrNull(at + key.length)
+            if (!isKatakana(before) && !isKatakana(after)) return true
+            from = at + 1
+        }
+    }
+
+    private fun isKatakana(c: Char?): Boolean = c != null && c.code in 0x30A0..0x30FF
 
     private fun buildJoined(tokens: List<String>, start: Int, end: Int): String {
         val sb = StringBuilder()
@@ -140,6 +159,7 @@ class AtlasNamesIndex private constructor(
             // Excalibur Morgan): keep the shortest English form so the prompt
             // carries one canonical name instead of two competing ones.
             val noisyCjk = HashMap<String, String>()
+            val aliasKeys = HashSet<String>()
 
             fun addVariant(entry: AtlasNameEntry, raw: String) {
                 val display = entry.en ?: entry.ja ?: return
@@ -197,6 +217,7 @@ class AtlasNamesIndex private constructor(
                 if (ja.length < NOISY_CJK_MIN_LEN || en.length < 2) return@forEach
                 if (displays.putIfAbsent(en, entry.copy(id = entry.id + "#given", en = en, ja = jaParts.first())) == null) {
                     cjkByFirstChar.getOrPut(ja.first()) { mutableListOf() }.add(ja to en)
+                    aliasKeys += ja
                 }
             }
             return AtlasNamesIndex(
@@ -204,6 +225,7 @@ class AtlasNamesIndex private constructor(
                 latinPhrases = latinPhrases,
                 maxPhraseWords = maxOf(maxWords, 1),
                 cjkByFirstChar = cjkByFirstChar,
+                aliasKeys = aliasKeys,
             )
         }
 

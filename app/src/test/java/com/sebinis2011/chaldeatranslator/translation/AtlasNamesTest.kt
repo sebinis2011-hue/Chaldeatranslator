@@ -107,6 +107,15 @@ class AtlasNamesTest {
     }
 
     @Test
+    fun `given name alias does not match inside a longer katakana word`() {
+        val index = AtlasNamesIndex.from(
+            listOf(AtlasNameEntry(id = "svt-7", type = "servant", en = "Van Gogh", ja = "ヴァン・ゴッホ")),
+        )
+        assertTrue(index.find("聖杯戦争に召喚されたサーヴァントは戦う").isEmpty())
+        assertEquals(listOf("Van"), index.find("ヴァンは絵を描いた").map { it.display })
+    }
+
+    @Test
     fun `matches chapter aliases`() {
         val matches = index.find("Flame Contaminated City: Fuyuki")
         assertTrue(matches.any { it.display == "Singularity F" })
