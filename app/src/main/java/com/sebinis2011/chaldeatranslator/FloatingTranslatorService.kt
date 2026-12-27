@@ -169,6 +169,9 @@ class FloatingTranslatorService : Service() {
             return START_NOT_STICKY
         }
         startAsForeground()
+        getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
+            .putBoolean(PREF_SERVICE_ACTIVE, true)
+            .apply()
         try {
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, data)
@@ -1063,6 +1066,12 @@ class FloatingTranslatorService : Service() {
     private fun ensureModelReady() {
         scope.launch {
             try {
+                if (isLowMemoryDevice(this@FloatingTranslatorService)) {
+                    val sharedEngine = ChaldeaRuntime.engine
+                    if (sharedEngine.runtimeInfo().modelLoaded) {
+                        withContext(Dispatchers.IO) { sharedEngine.unloadModel() }
+                    }
+                }
                 ocrEngine?.close()
                 ocrEngine = createOcrEngine(selectedOcrEngine())
                 // Load the GGUF only after the first stable dialogue arrives.
@@ -1174,6 +1183,9 @@ class FloatingTranslatorService : Service() {
 
     override fun onDestroy() {
         captureEnabled.set(false)
+        getSharedPreferences(DIAGNOSTICS_PREFS, MODE_PRIVATE).edit()
+            .putBoolean(PREF_SERVICE_ACTIVE, false)
+            .apply()
         worker.removeCallbacksAndMessages(null)
         mainHandler.removeCallbacksAndMessages(null)
         ocrBusy.set(false)
@@ -1272,6 +1284,7 @@ class FloatingTranslatorService : Service() {
         // el aviso de OCR (reescrito en cada fotograma) no lo tape.
         const val DIAGNOSTICS_LAST_TRANSLATION = "last_translation"
         const val DIAGNOSTICS_TRANSLATION_UPDATED_AT = "translation_updated_at"
+        const val PREF_SERVICE_ACTIVE = "floating_service_active"
         // OCR engine selection (see SettingsScreen). Low-RAM defaults to Paddle-only.
         const val OCR_ENGINE_PREFS = "chaldea_ocr"
         const val PREF_OCR_ENGINE = "ocr_engine"
