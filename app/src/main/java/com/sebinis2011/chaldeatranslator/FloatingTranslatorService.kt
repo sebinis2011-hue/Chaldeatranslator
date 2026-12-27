@@ -837,7 +837,7 @@ class FloatingTranslatorService : Service() {
                             if (translated.isNotBlank()) {
                                 renderedTranslations++
                                 block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(block.text, block.bounds, translated, block.backgroundColor, patch)
+                                    showTranslatedBlock(blocks[index], translated, patch)
                                 }
                             }
                         }
@@ -898,17 +898,18 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun showTranslatedBlock(
-        sourceText: String,
-        sourceBounds: Rect,
+        sourceBlock: DetectedTextBlock,
         translated: String,
-        backgroundColor: Int,
         backgroundPatch: Bitmap,
     ) {
         val layer = translationLayer ?: return
-        val key = OverlayBlockIdentity.key(
-            sourceText,
-            IntBox(sourceBounds.left, sourceBounds.top, sourceBounds.right, sourceBounds.bottom),
-        )
+        // Overlay identity must use the original OCR text, not the optional
+        // corrected text sent to the translator. Stale-view cleanup uses the
+        // original blocks too; mixing the two identities makes a valid overlay
+        // look stale and removes it after the grace period.
+        val sourceBounds = sourceBlock.bounds
+        val backgroundColor = sourceBlock.backgroundColor
+        val key = overlayKey(sourceBlock)
         val view = translatedViews.getOrPut(key) {
             TextView(this).apply {
                 setTextColor(0xFFFFFFFF.toInt())
