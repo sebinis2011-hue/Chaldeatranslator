@@ -141,7 +141,9 @@ class FloatingTranslatorService : Service() {
     // Read on the capture (worker) thread and written on the main thread.
     @Volatile private var stabilityConfirmationNeeded = false
     private var lastStabilityConfirmAt = 0L
-    @Volatile private var pendingTranslation: List<DetectedTextBlock>? = null
+    // Written by the OCR worker, consumed on the main thread: every hand-off goes
+    // through getAndSet so a patch is recycled only by whoever owns the list.
+    private val pendingTranslationRef = java.util.concurrent.atomic.AtomicReference<List<DetectedTextBlock>?>(null)
     @Volatile private var sourceMode = SOURCE_AUTO
     @Volatile private var captureLoopStarted = false
     // Fraction of the screen height skipped before the OCR crop. Loaded from
@@ -706,10 +708,7 @@ class FloatingTranslatorService : Service() {
             stabilityConfirmationNeeded = false
             // Keep the previous overlay until replacement translations arrive.
             // This avoids blanking the whole dialogue on every small scene update.
-            pendingTranslation?.forEach { block ->
-                block.backgroundPatch?.let { if (!it.isRecycled) it.recycle() }
-            }
-            pendingTranslation = candidateBlocks.map { block ->
+            val newPending = candidateBlocks.map { block ->
                 DetectedTextBlock(
                     text = block.text,
                     bounds = Rect(block.bounds),
@@ -722,6 +721,9 @@ class FloatingTranslatorService : Service() {
                         sourceBitmap, block.roiBounds, block.backgroundColor
                     ),
                 )
+            }
+            pendingTranslationRef.getAndSet(newPending)?.forEach { block ->
+                block.backgroundPatch?.let { if (!it.isRecycled) it.recycle() }
             }
             startPendingTranslation()
         } else if (blocks.isNotEmpty() && fingerprint != lastTranslatedFingerprint) {
@@ -756,8 +758,7 @@ class FloatingTranslatorService : Service() {
         scope.launch {
             try {
                 while (true) {
-                    val blocks = pendingTranslation ?: break
-                    pendingTranslation = null
+                    val blocks = pendingTranslationRef.getAndSet(null) ?: break
                     val fingerprint = blocks.joinToString("\n") { it.text.filterNot(Char::isWhitespace) }
                     if (fingerprint == lastTranslatedFingerprint) {
                         releaseUnrenderedPatches(blocks)
@@ -880,7 +881,7 @@ class FloatingTranslatorService : Service() {
                 controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
                 translationBusy.set(false)
-                if (pendingTranslation != null) startPendingTranslation()
+                if (pendingTranslationRef.get() != null) startPendingTranslation()
             }
         }
     }
