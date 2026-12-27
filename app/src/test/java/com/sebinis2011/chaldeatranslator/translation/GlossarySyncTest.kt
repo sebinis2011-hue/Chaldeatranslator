@@ -43,6 +43,18 @@ class GlossarySyncTest {
     }
 
     @Test
+    fun counterpartUrlIsCaseInsensitiveLikeRegionDetection() {
+        assertEquals(
+            "https://api.atlasacademy.io/export/NA/nice_servant.json",
+            GlossarySync.counterpart(
+                "https://api.atlasacademy.io/export/jp/nice_servant.json",
+                "JP",
+                "NA"
+            )
+        )
+    }
+
+    @Test
     fun returnsEmptyForInvalidJson() {
         assertTrue(GlossarySync.servantTermsFromExports("no-json", na).isEmpty())
     }
