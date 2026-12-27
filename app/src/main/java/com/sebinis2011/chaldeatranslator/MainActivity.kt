@@ -328,6 +328,25 @@ private fun ChaldeaApp() {
                     modelLoaded = modelLoaded,
                     modelBusy = modelBusy,
                     modelStatus = modelStatus,
+                    ensureModelLoaded = {
+                        val modelProfile = ModelCatalog.byId(selectedModelId)
+                        val modelFile = withContext(Dispatchers.IO) {
+                            ModelSelection.resolveModelFile(
+                                modelsDir(),
+                                selectedModelId,
+                                modelPrefs.getString(ModelSelection.KEY_MODEL_PATH, null)
+                            )
+                        }
+                        check(modelFile.isFile && modelFile.length() > 0L) {
+                            "Importa el GGUF de ${modelProfile.displayName} antes de traducir."
+                        }
+                        if (!engine.runtimeInfo().modelLoaded) {
+                            activate(modelFile, modelProfile.displayName)
+                        }
+                        check(engine.runtimeInfo().modelLoaded) {
+                            "No se pudo cargar el modelo GGUF."
+                        }
+                    },
                     profiles = ModelCatalog.profiles,
                     selectedModelId = selectedModelId,
                     onSelectProfile = onSelectProfile,
@@ -362,6 +381,7 @@ private fun TranslationDashboard(
     modelLoaded: Boolean,
     modelBusy: Boolean,
     modelStatus: String,
+    ensureModelLoaded: suspend () -> Unit,
     profiles: List<TranslationModelProfile>,
     selectedModelId: String,
     onSelectProfile: (String) -> Unit,
@@ -519,24 +539,8 @@ private fun TranslationDashboard(
                                 translation = ""
                                 reviewFeedback = ""
                                 try {
-                                    val selectedProfile = ModelCatalog.byId(selectedModelId)
-                                    val modelFile = withContext(Dispatchers.IO) {
-                                        ModelSelection.resolveModelFile(
-                                            modelsDir(),
-                                            selectedModelId,
-                                            modelPrefs.getString(ModelSelection.KEY_MODEL_PATH, null)
-                                        )
-                                    }
-                                    check(modelFile.isFile && modelFile.length() > 0L) {
-                                        "Importa el GGUF de ${selectedProfile.displayName} antes de traducir."
-                                    }
-                                    if (!engine.runtimeInfo().modelLoaded) {
-                                        activate(modelFile, selectedProfile.displayName)
-                                    }
-                                    check(engine.runtimeInfo().modelLoaded) {
-                                        "No se pudo cargar el modelo GGUF."
-                                    }
-                                    modelLoaded = true
+                                    ensureModelLoaded()
+                                    modelLoaded = engine.runtimeInfo().modelLoaded
                                     status = if (review) "Traduciendo y preparando revisión auxiliar…" else "Traduciendo localmente…"
                                     val glossary = withContext(Dispatchers.IO) {
                                         UserGlossary.loadMerged(context)
