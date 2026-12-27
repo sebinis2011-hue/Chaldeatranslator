@@ -94,6 +94,7 @@ class TranslationPipeline(
                 profile = effectiveInput.profile,
                 context = effectiveInput.context,
                 character = effectiveInput.character,
+                forcedGlossaryTermIds = effectiveInput.eventProfile?.glossaryTermIds.orEmpty(),
                 properNouns = properNouns
             )
             val firstPass = engine.translate(prompt, maxTokens).trim()
