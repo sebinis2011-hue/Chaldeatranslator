@@ -62,6 +62,26 @@ class AtlasNamesTest {
     }
 
     @Test
+    fun `short japanese names of noisy types do not match ordinary words`() {
+        val index = AtlasNamesIndex.from(
+            listOf(
+                AtlasNameEntry(id = "skill-1", type = "skill", en = "Concentration", ja = "集中"),
+                AtlasNameEntry(id = "np-1", type = "noble_phantasm", en = "Excalibur", ja = "約束された勝利の剣"),
+            ),
+        )
+        assertTrue(index.find("彼は集中して戦った。").isEmpty())
+        assertEquals(listOf("Excalibur"), index.find("約束された勝利の剣を放つ").map { it.display })
+    }
+
+    @Test
+    fun `noisy entries without english are not indexed`() {
+        val index = AtlasNamesIndex.from(
+            listOf(AtlasNameEntry(id = "quest-1", type = "quest", ja = "冬木の聖杯戦争")),
+        )
+        assertTrue(index.find("冬木の聖杯戦争が始まる").isEmpty())
+    }
+
+    @Test
     fun `matches chapter aliases`() {
         val matches = index.find("Flame Contaminated City: Fuyuki")
         assertTrue(matches.any { it.display == "Singularity F" })

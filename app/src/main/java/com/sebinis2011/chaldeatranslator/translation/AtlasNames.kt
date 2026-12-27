@@ -116,6 +116,7 @@ class AtlasNamesIndex private constructor(
         const val DEFAULT_LIMIT = 24
         const val SINGLE_WORD_MIN_LEN = 3
         const val NOISY_SINGLE_WORD_MIN_LEN = 8
+        const val NOISY_CJK_MIN_LEN = 3
         /** Latin names longer than this many words are skipped: they cannot
          *  match OCR text reliably and would slow down the window scan. */
         const val MAX_PHRASE_WORDS = 8
@@ -138,12 +139,18 @@ class AtlasNamesIndex private constructor(
 
             fun addVariant(entry: AtlasNameEntry, raw: String) {
                 val display = entry.en ?: entry.ja ?: return
+                val noisy = entry.type in NOISY_TYPES
+                // A noisy-type name with no English gives the model nothing to
+                // map to (it would only echo the Japanese), so it is not indexed.
+                if (noisy && entry.en == null) return
                 displays[display] = entry
                 val normalized = Normalizer.normalize(raw, Normalizer.Form.NFKC)
                 if (normalized.isBlank()) return
                 if (normalized.any { char -> CJK_RANGES.any { char.code in it } }) {
                     val key = normalized.lowercase()
-                    if (key.length >= 2) {
+                    // Two-character skill/quest names (集中, 破壊...) are ordinary
+                    // dialogue words: noisy types need three or more characters.
+                    if (key.length >= if (noisy) NOISY_CJK_MIN_LEN else 2) {
                         cjkByFirstChar.getOrPut(key.first()) { mutableListOf() }
                             .add(key to display)
                     }
