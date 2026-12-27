@@ -749,15 +749,15 @@ class FloatingTranslatorService : Service() {
                         "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
                     }
                     if (!engine.runtimeInfo().modelLoaded) {
-                        if (isLowMemoryDevice(this@FloatingTranslatorService) && !ocrReleasedForTranslation) {
-                            // OCR and the GGUF compete for the same small RAM pool.
-                            // translationBusy is already true, so capture is paused
-                            // while the OCR session is released and the model is loaded.
+                        if (!ocrReleasedForTranslation) {
+                            // FGO is still running underneath this overlay. Release
+                            // OCR before mapping the GGUF so two inference engines
+                            // are never resident together.
                             val oldOcr = ocrEngine
                             ocrEngine = null
                             withContext(Dispatchers.IO) { oldOcr?.close() }
                             ocrReleasedForTranslation = true
-                            ensureLowMemoryHeadroom(model)
+                            if (isLowMemoryDevice(this@FloatingTranslatorService)) ensureLowMemoryHeadroom(model)
                         }
                         recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
@@ -864,23 +864,21 @@ class FloatingTranslatorService : Service() {
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
-                if (isLowMemoryDevice(this@FloatingTranslatorService)) {
-                    withContext(NonCancellable + Dispatchers.IO) {
-                        runCatching {
-                            if (modelEngine?.runtimeInfo()?.modelLoaded == true) {
-                                modelEngine?.unloadModel()
-                            }
-                        }
+                // Keep the foreground game responsive: the GGUF is resident only
+                // during translation. Recreate OCR after the model is unloaded.
+                withContext(NonCancellable + Dispatchers.IO) {
+                    runCatching {
+                        if (modelEngine?.runtimeInfo()?.modelLoaded == true) modelEngine?.unloadModel()
                     }
-                    if (ocrReleasedForTranslation && captureEnabled.get()) {
-                        runCatching {
-                            withContext(NonCancellable) {
-                                ocrEngine = createOcrEngine(OCR_ENGINE_PADDLE)
-                            }
-                            recordDiagnostic("OCR Paddle restaurado tras liberar el GGUF (modo poca memoria).")
-                        }.onFailure { error ->
-                            recordDiagnostic("No se pudo restaurar OCR: ${error.message ?: error.javaClass.simpleName}")
+                }
+                if (ocrReleasedForTranslation && captureEnabled.get()) {
+                    runCatching {
+                        withContext(NonCancellable) {
+                            ocrEngine = createOcrEngine(selectedOcrEngine())
                         }
+                        recordDiagnostic("OCR restaurado tras liberar el GGUF para ahorrar memoria.")
+                    }.onFailure { error ->
+                        recordDiagnostic("No se pudo restaurar OCR: ${error.message ?: error.javaClass.simpleName}")
                     }
                 }
                 translationBusy.set(false)
@@ -1066,11 +1064,9 @@ class FloatingTranslatorService : Service() {
     private fun ensureModelReady() {
         scope.launch {
             try {
-                if (isLowMemoryDevice(this@FloatingTranslatorService)) {
-                    val sharedEngine = ChaldeaRuntime.engine
-                    if (sharedEngine.runtimeInfo().modelLoaded) {
-                        withContext(Dispatchers.IO) { sharedEngine.unloadModel() }
-                    }
+                val sharedEngine = ChaldeaRuntime.engine
+                if (sharedEngine.runtimeInfo().modelLoaded) {
+                    withContext(Dispatchers.IO) { sharedEngine.unloadModel() }
                 }
                 ocrEngine?.close()
                 ocrEngine = createOcrEngine(selectedOcrEngine())
