@@ -31,7 +31,7 @@ object PaddleOcrModelManager {
         downloadVerified(base + "PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/$DETECTOR_REVISION/inference.onnx", File(root, "det/inference.onnx"), DETECTOR_SHA)
         downloadVerified(base + "PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/$RECOGNIZER_REVISION/inference.onnx", File(root, "rec/inference.onnx"), RECOGNIZER_SHA)
         downloadVerified(base + "PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/$RECOGNIZER_REVISION/inference.yml", File(root, "rec/inference.yml"), DICTIONARY_SHA)
-        PaddleOcrEngine(PaddleModelFiles(root, expectedSha256 = expected), numThreads = 2)
+        PaddleOcrEngine(PaddleModelFiles(root, expectedSha256 = expected), numThreads = MemoryProfile.detect(context).ocrThreads)
     }
 
     private fun downloadVerified(url: String, destination: File, expectedSha: String) {

@@ -1097,7 +1097,10 @@ class FloatingTranslatorService : Service() {
      */
     private suspend fun createOcrEngine(selection: String): OcrEngine {
         // MeikiOCR only reads Japanese; English screens go to PaddleOCR alone.
-        if (selection == OCR_ENGINE_PADDLE || sourceMode == SOURCE_NA) {
+        // Low-RAM devices keep a single ONNX engine in memory.
+        if (selection == OCR_ENGINE_PADDLE || sourceMode == SOURCE_NA ||
+            MemoryProfile.detect(this).singleOcrEngine
+        ) {
             return PaddleOcrModelManager.createEngine(this)
         }
         return try {

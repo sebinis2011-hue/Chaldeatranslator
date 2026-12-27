@@ -36,6 +36,17 @@ android {
         }
     }
 
+    buildTypes {
+        release {
+            // R8 + resource shrinking: smaller dex/resources, same behaviour.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Personal sideload build; F-Droid re-signs with its own key.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     buildFeatures { compose = true }
     externalNativeBuild {
         cmake {
@@ -48,6 +59,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    androidResources { localeFilters += listOf("es", "en") }
     packaging {
         jniLibs { useLegacyPackaging = false }
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES")

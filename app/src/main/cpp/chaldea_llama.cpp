@@ -17,6 +17,8 @@ std::mutex g_mutex;
 llama_model * g_model = nullptr;
 llama_context * g_context = nullptr;
 int32_t g_context_size = 2048;
+// Physical batch; smaller on low-memory devices to shrink the compute buffers.
+int32_t g_batch_size = 512;
 int32_t g_threads = 4;
 bool g_backend_initialized = false;
 
@@ -140,7 +142,7 @@ int decode_tokens(const std::vector<llama_token> & tokens, int32_t start) {
 
     // llama_decode cannot accept more than ctx_params.n_batch tokens per call.
     // Long translation prompts must be prefilled in bounded chunks.
-    constexpr int32_t kDecodeBatch = 512;
+    const int32_t kDecodeBatch = g_batch_size;
     const int32_t total = static_cast<int32_t>(tokens.size());
     if (start >= total) return 0;
     for (int32_t offset = start; offset < total; offset += kDecodeBatch) {
@@ -223,8 +225,9 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeLoadModel(
     ctx_params.n_ctx = static_cast<uint32_t>(g_context_size);
     // Larger physical batches shorten prompt prefill, which dominates latency
     // on CPU-only devices.
-    ctx_params.n_batch = 512;
-    ctx_params.n_ubatch = 512;
+    g_batch_size = g_context_size <= 1024 ? 256 : 512;
+    ctx_params.n_batch = static_cast<uint32_t>(g_batch_size);
+    ctx_params.n_ubatch = static_cast<uint32_t>(g_batch_size);
     ctx_params.n_threads = g_threads;
     ctx_params.n_threads_batch = g_threads;
     g_context = llama_init_from_model(g_model, ctx_params);

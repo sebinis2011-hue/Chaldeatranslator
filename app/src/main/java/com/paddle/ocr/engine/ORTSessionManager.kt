@@ -39,6 +39,10 @@ class ORTSessionManager(
         val opts = OrtSession.SessionOptions().apply {
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             setIntraOpNumThreads(config.numThreads)
+            // Dynamic input shapes make the default arena keep its peak size
+            // forever; freeing buffers after each run cuts resident RAM.
+            setCPUArenaAllocator(false)
+            setMemoryPatternOptimization(false)
         }
         try {
             val ortEnv = env ?: throw OCRError.ModelLoadFailed("OCR", Exception("Environment not initialized"))
