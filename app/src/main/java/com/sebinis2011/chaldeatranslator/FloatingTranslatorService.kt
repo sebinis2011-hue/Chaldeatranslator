@@ -54,6 +54,7 @@ import com.sebinis2011.chaldeatranslator.translation.UserGlossary
 import com.sebinis2011.chaldeatranslator.translation.TermCandidateExtractor
 import com.sebinis2011.chaldeatranslator.translation.GlossaryLoader
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
+import com.sebinis2011.chaldeatranslator.translation.ModelCatalog
 import com.sebinis2011.chaldeatranslator.translation.TranslationCore
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
