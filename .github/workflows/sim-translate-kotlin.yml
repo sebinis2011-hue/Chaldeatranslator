@@ -1,0 +1,53 @@
+name: Simulate translation (Kotlin pipeline + Hy-MT3)
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/ocr-libre-reemplazo-es]
+    paths:
+      - .github/workflows/sim-translate-kotlin.yml
+      - app/src/test/java/com/sebinis2011/chaldeatranslator/translation/LiveModelSimulationTest.kt
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ""
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.31.6" "ndk;28.2.13676358"
+      - name: Download Hy-MT3 1.8B GGUF (public model, Hugging Face)
+        run: |
+          pip install -q huggingface_hub
+          python3 - <<'PY'
+          from huggingface_hub import hf_hub_download
+          path = hf_hub_download("tencent/Hy-MT3-1.8B-GGUF", "Hy-MT3-1.8B-Q8_0.gguf", local_dir="model")
+          open("model_path.txt", "w").write(path)
+          PY
+      - name: Build llama.cpp server
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp
+          cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF
+          cmake --build llama.cpp/build --target llama-server -j 4
+      - name: Start server and run the app's real TranslationPipeline
+        run: |
+          llama.cpp/build/bin/llama-server -m "$(cat model_path.txt)" -c 2048 --port 8080 --threads 4 > server.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health && break; sleep 3; done
+          CHALDEA_LLAMA_URL=http://127.0.0.1:8080 gradle :app:testDebugUnitTest --tests '*LiveModelSimulationTest' --no-daemon
+          echo "=== RESULTADO ==="
+          cat app/sim_kotlin_output.txt
