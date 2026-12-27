@@ -29,7 +29,7 @@ class LiveModelSimulationTest {
         override suspend fun loadModel(modelFile: File) = Unit
         override suspend fun cancel() = Unit
         override suspend fun unloadModel() = Unit
-        override fun runtimeInfo() = RuntimeInfo("http-sim", true, "", 0, 0)
+        override fun runtimeInfo() = RuntimeInfo(backend = "http-sim", modelLoaded = true)
         override suspend fun translate(prompt: String, maxTokens: Int): String {
             lastPrompt = prompt
             val body = buildJsonObject {
