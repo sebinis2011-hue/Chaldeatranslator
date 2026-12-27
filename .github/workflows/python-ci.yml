@@ -49,7 +49,10 @@ jobs:
         run: python -m pip check
 
       - name: Verify Python syntax
-        run: python -m compileall -q api core tests
+        run: python -m compileall -q api core tests scripts
+
+      - name: Validate canonical and Atlas Academy glossary bundles
+        run: python scripts/validate_glossary.py
 
       - name: Verify Termux shell script syntax
         run: |
