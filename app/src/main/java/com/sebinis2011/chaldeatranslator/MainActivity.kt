@@ -970,6 +970,14 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         SettingsRow("Conexión", "No se necesita Termux, API local ni clave X-API-Key")
         SettingsRow("Modelo", "$selectedModelName · GGUF local mediante llama.cpp/JNI")
         SettingsRow("Datos", "No se guardan capturas ni texto OCR en el diagnóstico")
+        SettingsRow(
+            "Perfil de memoria",
+            if (ChaldeaPrefs.isLowMemoryDevice(context)) {
+                "Modo de poca RAM activo: OCR con un solo motor, un hilo y contexto de traducción reducido."
+            } else {
+                "El modo de poca RAM se activa automáticamente en dispositivos que Android identifica como limitados."
+            }
+        )
 
         Card(
             colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
