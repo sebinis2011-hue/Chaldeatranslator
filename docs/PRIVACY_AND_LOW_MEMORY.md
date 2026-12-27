@@ -14,6 +14,18 @@ The OCR frame, recognized dialogue and translated dialogue are processed locally
 
 This is a static source/dependency review, not a packet-capture audit of every device and OS build. A future release should still include a reproducible network audit.
 
+## FGO gameplay mode and memory handoff
+
+The floating translator is designed to leave Fate/Grand Order in the foreground:
+
+- The screen capture loop uses a change gate and reads only the dialogue ROI rather than running OCR on every full-screen frame.
+- On Android devices flagged as low-RAM, capture polling is relaxed to about 0.9 seconds, forced dialogue refreshes to about 3.5 seconds, OCR output is capped at 20 regions per frame and translation batches at two segments.
+- While a dialogue is translated, capture pauses, the OCR session is closed, and only then is the GGUF mapped. After the batch, the GGUF is unloaded before the selected OCR engine is recreated.
+- The main screen no longer loads the GGUF just because the app opens or a model is imported. Manual translation loads it only when the user presses Translate.
+- A small translated overlay remains visible while the game continues. New dialogue is picked up by the next clean capture; on low-RAM devices this trades some reaction speed for a smaller memory footprint.
+
+This is sequential memory use, not simultaneous OCR + LLM inference. It reduces ChaldeaTranslator's peak memory pressure while FGO is running, but cannot force Android to reserve RAM for the game or prevent the OS from killing either app. A 1 GB Android device may not have enough memory to run FGO itself, Android's screen-capture service, OCR and even a 0.5B quantized model. The app should show the available-memory guard error rather than pretend that every 1 GB phone is supported.
+
 ## Low-memory operation
 
 On devices Android marks as low-RAM:
