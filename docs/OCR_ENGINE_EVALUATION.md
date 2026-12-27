@@ -30,12 +30,11 @@ Decidir qué motor OCR lee japonés y cuál inglés en la pantalla de FGO, adopt
 - Límite: una pantalla inglesa en la que Meiki lea por error un solo carácter japonés conserva el resultado de Meiki. Para jugar en NA sigue siendo mejor elegir el modo Inglés (NA).
 - **Rol:** motor por defecto en AUTO y JP.
 
-### 4. ML Kit Text Recognition v2 Latin (`MlKitLatinOcrEngine`)
+### 4. ML Kit Text Recognition v2 Latin (RETIRADO)
 
-- El mejor lector on-device de texto latino de interfaz: rápido, líneas nítidas y modelo incluido en el APK.
-- **Licencia y distribución:** ML Kit es **software propietario de Google**; no es de código abierto y por eso **la compilación no es apta para F-Droid** mientras la dependencia esté presente.
-- No soporta japonés ni texto vertical. Con una pista explícita ja/zh/ko lanza `INVALID_INPUT` en lugar de devolver texto ilegible. No expone confianza (`TextRegion.confidence` queda `null`).
-- **Rol:** motor del modo EN (`SOURCE_NA`), con respaldo al motor principal si no se puede inicializar.
+- Se retiró en la rama `fix/ocr-libre-reemplazo-es`. ML Kit es **software propietario de Google** y envía métricas de uso, datos del dispositivo e identificadores por instalación a Google (lo dicen sus propios términos). IzzySoft lo clasifica como NonFreeComp + Tracking: «la biblioteca no debe incluirse en absoluto». Por eso la compilación no era apta para F-Droid.
+- Sustituto: **PaddleOCR PP-OCRv6-small (Apache-2.0) sobre ONNX Runtime**, que el proyecto ya incluía y que cubre japonés e inglés. Sin dependencia nueva.
+- Evidencia externa (no medida en este proyecto): Ente sustituyó ML Kit por PaddleOCR v5 sobre ONNX Runtime; MakeACopy y Sheet (F-Droid, sin telemetría) usan PaddleOCR vía NCNN. En un estudio de 2026 (Uzhhorod) PaddleOCR bajó el WER latino de 38,07 % (ML Kit) a 22,68 %, pero ML Kit es más rápido (≈200-240 ms frente a ≈1550 ms) y más ligero en memoria. Es decir: más preciso, más lento. No se ha medido en el Vivo Y39.
 
 ### 5. ML Kit v2 Japanese (descartado)
 
@@ -51,11 +50,11 @@ Decidir qué motor OCR lee japonés y cuál inglés en la pantalla de FGO, adopt
 | --- | --- | --- |
 | Automático | Fusión Meiki + Paddle (o Paddle solo) | `ja` |
 | Japonés (JP) | Fusión Meiki + Paddle (o Paddle solo) | `ja` |
-| Inglés (NA) | ML Kit Latin → respaldo al motor principal | `en` |
+| Inglés (NA) | PaddleOCR solo (Meiki solo lee japonés) | `en` |
 
 - El orden de lectura (filas arriba→abajo, izquierda→derecha; columnas verticales derecha→izquierda) lo resuelve `ReadingOrderSorter`.
 - `LanguageHeuristics` solo cuenta scripts (ja/en) para el diagnóstico; no registra contenido de pantalla.
-- La inserción del español la resuelve `OverlayLayoutSolver` con autosize de 9 a 14 sp: el parche crece con la longitud traducida, reserva el doble de altura y se recorta a la pantalla. La zona ampliada se rellena con el color del panel.
+- La inserción del español la resuelve `OverlayLayoutSolver` con autosize de 9 a 14 sp: el parche crece con la longitud traducida, reserva el doble de altura y se recorta a la pantalla. La zona ampliada se rellena con un degradado vertical (color justo encima y justo debajo del texto, mediana por canal, `PanelColorModel`) que continúa el parche reconstruido sin costura.
 
 ## Auto-captura
 
@@ -67,8 +66,14 @@ La precisión, el parpadeo de la capa y los tiempos reales no se pueden medir en
 
 ## Referencias
 
-- ML Kit Text Recognition v2 (Android): https://developers.google.com/ml-kit/vision/text-recognition/v2/android
+- ML Kit Text Recognition v2 (Android, retirado): https://developers.google.com/ml-kit/vision/text-recognition/v2/android
 - Idiomas soportados por ML Kit v2: https://developers.google.com/ml-kit/vision/text-recognition/v2/languages
 - PP-OCRv5/v6 multilingüe (PaddlePaddle): https://paddlepaddle.github.io/PaddleOCR/main/en/version3.x/algorithm/PP-OCRv5/PP-OCRv5.html
 - MeikiOCR (OCR japonés para videojuegos): https://github.com/rtr46/meikiocr
 - Técnica de ocultar el overlay antes de capturar (referencia externa): https://github.com/ciddwd/overlay-translator
+
+## Estado F-Droid y telemetría
+
+- Sin ML Kit, Firebase ni `play-services` en el APK; un paso de CI falla si reaparecen (`scripts/check_no_telemetry.sh`).
+- El permiso `INTERNET` solo se usa para descargar modelos desde Hugging Face (con SHA-256 fijado); no hay analítica.
+- **Pendiente de revisión para F-Droid:** `onnxruntime-android` y `org.opencv:opencv` son binarios Maven precompilados; F-Droid exige compilar desde fuente. No está verificado que pasen.

@@ -40,10 +40,17 @@ jobs:
           packages: ""
       - name: Install Android SDK
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.31.6" "ndk;28.2.13676358"
+      - name: Check no telemetry or proprietary libraries
+        run: scripts/check_no_telemetry.sh
       - name: Run Android unit tests
         run: gradle :app:testDebugUnitTest
       - name: Assemble debug APK with llama.cpp JNI
         run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Check merged manifest has no ML Kit or Firebase
+        run: |
+          if grep -rEl 'mlkit|firebase|gms\.|datatransport' app/build/intermediates/merged_manifests/debug 2>/dev/null; then
+            echo "telemetry component in merged manifest" >&2; exit 1
+          fi
       - name: Verify 16 KB native ELF and APK alignment
         shell: bash
         run: |

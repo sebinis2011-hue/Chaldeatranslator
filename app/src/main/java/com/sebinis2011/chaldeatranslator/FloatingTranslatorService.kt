@@ -35,11 +35,11 @@ import dev.chaldea.ocr.OcrEngine
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
-import dev.chaldea.ocr.mlkit.MlKitLatinOcrEngine
 import com.sebinis2011.chaldeatranslator.overlay.PatchBackgroundDrawable
 import com.sebinis2011.chaldeatranslator.screen.IntBox
 import com.sebinis2011.chaldeatranslator.screen.LanguageHeuristics
 import com.sebinis2011.chaldeatranslator.screen.OverlayLayoutSolver
+import com.sebinis2011.chaldeatranslator.screen.PanelColorModel
 import com.sebinis2011.chaldeatranslator.screen.ReadingOrderSorter
 import com.sebinis2011.chaldeatranslator.capture.FrameChangeGate
 import com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssembler
@@ -77,6 +77,8 @@ private data class DetectedTextBlock(
     val backgroundColor: Int,
     val roiBounds: Rect,
     val backgroundPatch: Bitmap? = null,
+    val panelTop: Int = backgroundColor,
+    val panelBottom: Int = backgroundColor,
 )
 
 private data class ScreenBlockExtraction(
@@ -99,8 +101,6 @@ class FloatingTranslatorService : Service() {
     private val captureEnabled = AtomicBoolean(false)
     private val frameChangeGate = FrameChangeGate()
     @Volatile private var ocrEngine: OcrEngine? = null
-    // English (NA) screens are read by ML Kit Latin; null falls back to [ocrEngine].
-    @Volatile private var mlKitEngine: MlKitLatinOcrEngine? = null
     @Volatile private var cachedTranslationPipeline: TranslationPipeline? = null
     // Fuentes de término ya conocidas (glosario integrado + usuario). Se usan
     // para no volver a proponer lo que ya está registrado al aprender.
@@ -461,14 +461,15 @@ class FloatingTranslatorService : Service() {
     }
 
     /**
-     * Hybrid OCR router. ML Kit Latin reads English UI text best and ships with
-     * the APK; Japanese (horizontal and vertical) and AUTO stay on the project's
-     * own engine (MeikiOCR + Paddle fusion, or Paddle alone).
+     * OCR router. Every mode runs on the project's own open-source engines
+     * (no Google ML Kit, so no telemetry and F-Droid friendly). English (NA)
+     * uses PaddleOCR alone (see [createOcrEngine]); Japanese and AUTO use the
+     * MeikiOCR + Paddle fusion, or Paddle alone.
      */
     private fun engineFor(mode: Int): Pair<OcrEngine?, List<String>> {
         val main = ocrEngine
         return when (mode) {
-            SOURCE_NA -> (mlKitEngine ?: main) to listOf(LANGUAGE_HINT_EN)
+            SOURCE_NA -> main to listOf(LANGUAGE_HINT_EN)
             else -> main to listOf(LANGUAGE_HINT_JA)
         }
     }
@@ -576,11 +577,15 @@ class FloatingTranslatorService : Service() {
                     (bounds.right - frame.roiLeft).coerceAtMost(frame.bitmap.width),
                     (bounds.bottom - frame.roiTop).coerceAtMost(frame.bitmap.height),
                 )
+                val flat = sampleOverlayBackground(frame.bitmap, roiBounds)
+                val panel = samplePanelModel(frame.bitmap, roiBounds, flat)
                 DetectedTextBlock(
                     text = region.text,
                     bounds = bounds,
-                    backgroundColor = sampleOverlayBackground(frame.bitmap, roiBounds),
+                    backgroundColor = panel.average,
                     roiBounds = roiBounds,
+                    panelTop = panel.top,
+                    panelBottom = panel.bottom,
                 )
             }
         }.let { detected ->
@@ -612,6 +617,26 @@ class FloatingTranslatorService : Service() {
     }
 
     /** Estimates the dialogue panel color from a thin ring around the OCR box. */
+    /** Vertical gradient model of the panel around [bounds] (see [PanelColorModel]). */
+    private fun samplePanelModel(bitmap: Bitmap, bounds: Rect, fallback: Int): PanelColorModel {
+        if (bounds.isEmpty || bitmap.isRecycled) return PanelColorModel(fallback, fallback)
+        val reach = ((bounds.height() / 6).coerceIn(2, 6))
+        val x0 = bounds.left.coerceIn(0, bitmap.width - 1)
+        val x1 = bounds.right.coerceIn(x0 + 1, bitmap.width)
+        val y0 = (bounds.top - reach).coerceAtLeast(0)
+        val y1 = (bounds.bottom + reach).coerceAtMost(bitmap.height)
+        if (y1 <= y0) return PanelColorModel(fallback, fallback)
+        val w = x1 - x0
+        val h = y1 - y0
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, x0, y0, w, h)
+        return PanelColorModel.estimate(
+            pixels, w, h,
+            left = 0, top = bounds.top - y0, right = w, bottom = bounds.bottom - y0,
+            fallback = fallback,
+        )
+    }
+
     private fun sampleOverlayBackground(bitmap: Bitmap, bounds: Rect): Int {
         if (bounds.isEmpty || bitmap.isRecycled) return 0xE61B2432.toInt()
         val margin = (minOf(bounds.width(), bounds.height()) / 3).coerceAtLeast(3)
@@ -690,6 +715,8 @@ class FloatingTranslatorService : Service() {
                     bounds = Rect(block.bounds),
                     backgroundColor = block.backgroundColor,
                     roiBounds = Rect(block.roiBounds),
+                    panelTop = block.panelTop,
+                    panelBottom = block.panelBottom,
                     // Reconstruct only after the same OCR layout is stable.
                     backgroundPatch = TextBackgroundRestorer.restore(
                         sourceBitmap, block.roiBounds, block.backgroundColor
@@ -824,7 +851,7 @@ class FloatingTranslatorService : Service() {
                                 renderedTranslations++
                                 if (sampleTranslation.isEmpty()) sampleTranslation = translated
                                 block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(block.text, block.bounds, translated, block.backgroundColor, patch)
+                                    showTranslatedBlock(block.text, block.bounds, translated, block.backgroundColor, patch, block.panelTop, block.panelBottom)
                                 }
                             }
                         }
@@ -873,6 +900,8 @@ class FloatingTranslatorService : Service() {
         translated: String,
         backgroundColor: Int,
         backgroundPatch: Bitmap,
+        panelTop: Int = backgroundColor,
+        panelBottom: Int = backgroundColor,
     ) {
         val layer = translationLayer ?: return
         val view = translatedViews.getOrPut(sourceText) {
@@ -917,7 +946,7 @@ class FloatingTranslatorService : Service() {
         // Draw the locally reconstructed game pixels of the source line beneath
         // the Spanish text; the room the longer translation needs is filled with
         // the sampled panel colour so nothing of the game shows through it.
-        view.background = PatchBackgroundDrawable(backgroundPatch, backgroundColor)
+        view.background = PatchBackgroundDrawable(backgroundPatch, panelTop, panelBottom)
         translatedBackgrounds[sourceText] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
             previousPatch.recycle()
@@ -1026,13 +1055,6 @@ class FloatingTranslatorService : Service() {
             try {
                 ocrEngine?.close()
                 ocrEngine = createOcrEngine(selectedOcrEngine())
-                mlKitEngine?.close()
-                mlKitEngine = try {
-                    MlKitLatinOcrEngine()
-                } catch (_: Throwable) {
-                    // English falls back to the main engine when ML Kit is unavailable.
-                    null
-                }
 
                 val engine = ChaldeaRuntime.engine
                 if (!engine.runtimeInfo().modelLoaded) {
@@ -1074,7 +1096,10 @@ class FloatingTranslatorService : Service() {
      * so translation keeps working.
      */
     private suspend fun createOcrEngine(selection: String): OcrEngine {
-        if (selection == OCR_ENGINE_PADDLE) return PaddleOcrModelManager.createEngine(this)
+        // MeikiOCR only reads Japanese; English screens go to PaddleOCR alone.
+        if (selection == OCR_ENGINE_PADDLE || sourceMode == SOURCE_NA) {
+            return PaddleOcrModelManager.createEngine(this)
+        }
         return try {
             val meiki = MeikiOcrModelManager.createEngine(this)
             try {
@@ -1156,14 +1181,9 @@ class FloatingTranslatorService : Service() {
         // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
         val engineToClose = ocrEngine
-        val latinToClose = mlKitEngine
         ocrEngine = null
-        mlKitEngine = null
-        if (engineToClose != null || latinToClose != null) {
-            worker.post {
-                runCatching { engineToClose?.close() }
-                runCatching { latinToClose?.close() }
-            }
+        if (engineToClose != null) {
+            worker.post { runCatching { engineToClose.close() } }
         }
         workerThread.quitSafely()
         stopForeground(STOP_FOREGROUND_REMOVE)

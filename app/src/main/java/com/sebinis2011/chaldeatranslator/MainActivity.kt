@@ -130,8 +130,8 @@ private enum class OcrEngineOption(val label: String, val value: String) {
 }
 
 /**
- * Language of the game screen. English (NA) is read by ML Kit Latin with the
- * main engine as fallback; Japanese and automatic use the main engine.
+ * Language of the game screen. English (NA) is read by PaddleOCR alone;
+ * Japanese and automatic use the main engine (Meiki + Paddle by default).
  */
 private enum class SourceModeOption(val label: String, val value: Int) {
     AUTO("Automático", 0),
@@ -1187,7 +1187,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("IDIOMA DE LA PANTALLA", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(
-                    "Inglés usa ML Kit (Google, propietario) con respaldo al motor principal; japonés y automático usan el motor principal.",
+                    "Inglés usa solo PaddleOCR (código abierto, sin telemetría); japonés y automático usan el motor principal.",
                     color = ChaldeaMuted,
                     style = MaterialTheme.typography.bodySmall
                 )

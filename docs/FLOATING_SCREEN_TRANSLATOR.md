@@ -13,7 +13,7 @@
 
 - `FloatingTranslatorService`: foreground service with the `mediaProjection` service type.
 - `MediaProjection` + `ImageReader`: continuous screen sampling, with a frame interval limit and only one OCR task in flight.
-- Bundled ML Kit Latin and Japanese recognizers: no OCR model download is required.
+- Open-source OCR (MeikiOCR + PaddleOCR PP-OCRv6 on ONNX Runtime); the models are downloaded once with pinned SHA-256. No Google ML Kit and no telemetry.
 - `ChaldeaRuntime`: one process-wide llama.cpp engine shared by the activity and service to avoid loading a second GGUF copy.
 - `TranslationPipeline`: local translation with the bundled Fate glossary.
 - OCR output is deduplicated and stabilized; if a translation is already running, only the latest changed screen text is queued.
