@@ -282,13 +282,13 @@ class FloatingTranslatorService : Service() {
         } catch (_: Exception) {
             // A damaged tick must not terminate the capture loop.
         } finally {
-            worker.postDelayed(captureTick, FRAME_INTERVAL_MS)
+            worker.postDelayed(captureTick, captureIntervalMs())
         }
     }
 
     private fun shouldCaptureCleanFrame(reader: ImageReader): Boolean {
         val now = SystemClock.elapsedRealtime()
-        val peekDue = overlayActive && now - lastCleanCaptureAt >= PEEK_INTERVAL_MS
+        val peekDue = overlayActive && now - lastCleanCaptureAt >= peekIntervalMs()
         val image = reader.acquireLatestImage()
             // A static screen produces no new frames: confirmations and peeks must
             // still run, and hiding the layer itself produces a fresh frame.
@@ -487,7 +487,7 @@ class FloatingTranslatorService : Service() {
                     OcrInput(frame.bitmap),
                     OcrOptions(
                         languageTags = languageTags,
-                        maxRegions = MAX_BLOCKS_PER_FRAME,
+                        maxRegions = maxBlocksPerFrame(),
                         writingDirection = dev.chaldea.ocr.OcrWritingDirection.AUTO,
                     )
                 )
@@ -788,7 +788,7 @@ class FloatingTranslatorService : Service() {
                         blocks
                     }
                     var renderedTranslations = 0
-                    translationBlocks.withIndex().toList().chunked(TRANSLATION_BATCH_SIZE).forEach { batch ->
+                    translationBlocks.withIndex().toList().chunked(translationBatchSize()).forEach { batch ->
                         val uncached = batch.filter { (_, block) ->
                             translationCache.get(sourceMode.toString() + "|" + block.text) == null
                         }
@@ -1234,6 +1234,18 @@ class FloatingTranslatorService : Service() {
         }
     }
 
+    private fun captureIntervalMs(): Long =
+        if (isLowMemoryDevice(this)) LOW_RAM_FRAME_INTERVAL_MS else FRAME_INTERVAL_MS
+
+    private fun peekIntervalMs(): Long =
+        if (isLowMemoryDevice(this)) LOW_RAM_PEEK_INTERVAL_MS else PEEK_INTERVAL_MS
+
+    private fun maxBlocksPerFrame(): Int =
+        if (isLowMemoryDevice(this)) LOW_RAM_MAX_BLOCKS_PER_FRAME else MAX_BLOCKS_PER_FRAME
+
+    private fun translationBatchSize(): Int =
+        if (isLowMemoryDevice(this)) LOW_RAM_TRANSLATION_BATCH_SIZE else TRANSLATION_BATCH_SIZE
+
     companion object {
         const val ACTION_STOP = "com.sebinis2011.chaldeatranslator.STOP_FLOATING_TRANSLATOR"
         const val EXTRA_RESULT_CODE = "projection_result_code"
@@ -1241,6 +1253,7 @@ class FloatingTranslatorService : Service() {
         private const val CHANNEL_ID = "chaldea_floating_translator"
         private const val NOTIFICATION_ID = 7312
         private const val FRAME_INTERVAL_MS = 400L
+        private const val LOW_RAM_FRAME_INTERVAL_MS = 900L
         private const val FIRST_FRAME_DELAY_MS = 600L
         // Compositor settle time after hiding the translation layer, before the
         // frame that is sent to OCR is read.
@@ -1249,6 +1262,7 @@ class FloatingTranslatorService : Service() {
         // While a translation is visible, force a clean capture at this interval
         // to notice that the dialogue underneath changed.
         private const val PEEK_INTERVAL_MS = 1500L
+        private const val LOW_RAM_PEEK_INTERVAL_MS = 3500L
         private const val LANGUAGE_HINT_EN = "en"
         private const val LANGUAGE_HINT_JA = "ja"
         private const val AUTOSIZE_MIN_SP = 9
@@ -1274,7 +1288,9 @@ class FloatingTranslatorService : Service() {
         private const val SOURCE_JP = 2
         private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
+        private const val LOW_RAM_MAX_BLOCKS_PER_FRAME = 20
         private const val TRANSLATION_BATCH_SIZE = 6
+        private const val LOW_RAM_TRANSLATION_BATCH_SIZE = 2
         private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
