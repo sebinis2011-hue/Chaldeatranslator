@@ -82,6 +82,31 @@ class AtlasNamesTest {
     }
 
     @Test
+    fun `one canonical name when several noisy entries share a japanese name`() {
+        val index = AtlasNamesIndex.from(
+            listOf(
+                AtlasNameEntry(id = "np-2", type = "noble_phantasm", en = "Excalibur Morgan", ja = "約束された勝利の剣"),
+                AtlasNameEntry(id = "np-1", type = "noble_phantasm", en = "Excalibur", ja = "約束された勝利の剣"),
+            ),
+        )
+        assertEquals(listOf("Excalibur"), index.find("約束された勝利の剣を放った").map { it.display })
+    }
+
+    @Test
+    fun `given name alone maps to the english given name`() {
+        val index = AtlasNamesIndex.from(
+            listOf(
+                AtlasNameEntry(id = "svt-5", type = "servant", en = "Artoria Pendragon", ja = "アルトリア・ペンドラゴン"),
+                AtlasNameEntry(id = "svt-6", type = "servant", en = "Nero Claudius", ja = "ネロ・クラウディウス"),
+            ),
+        )
+        assertEquals(listOf("Artoria"), index.find("アルトリアは剣を抜いた").map { it.display })
+        // "ネロ" has only two characters: too ambiguous to alias.
+        assertTrue(index.find("ネロは笑った").isEmpty())
+        assertEquals(listOf("Artoria Pendragon"), index.find("アルトリア・ペンドラゴン").map { it.display }.take(1))
+    }
+
+    @Test
     fun `matches chapter aliases`() {
         val matches = index.find("Flame Contaminated City: Fuyuki")
         assertTrue(matches.any { it.display == "Singularity F" })

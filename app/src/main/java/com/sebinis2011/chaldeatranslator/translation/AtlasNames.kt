@@ -136,6 +136,10 @@ class AtlasNamesIndex private constructor(
             val latinPhrases = HashMap<Int, HashMap<String, MutableList<String>>>()
             val cjkByFirstChar = HashMap<Char, MutableList<Pair<String, String>>>()
             var maxWords = 1
+            // Several noisy entries can share one Japanese name (Excalibur and
+            // Excalibur Morgan): keep the shortest English form so the prompt
+            // carries one canonical name instead of two competing ones.
+            val noisyCjk = HashMap<String, String>()
 
             fun addVariant(entry: AtlasNameEntry, raw: String) {
                 val display = entry.en ?: entry.ja ?: return
@@ -151,8 +155,13 @@ class AtlasNamesIndex private constructor(
                     // Two-character skill/quest names (集中, 破壊...) are ordinary
                     // dialogue words: noisy types need three or more characters.
                     if (key.length >= if (noisy) NOISY_CJK_MIN_LEN else 2) {
-                        cjkByFirstChar.getOrPut(key.first()) { mutableListOf() }
-                            .add(key to display)
+                        if (noisy) {
+                            val current = noisyCjk[key]
+                            if (current == null || display.length < current.length) noisyCjk[key] = display
+                        } else {
+                            cjkByFirstChar.getOrPut(key.first()) { mutableListOf() }
+                                .add(key to display)
+                        }
                     }
                     return
                 }
@@ -171,6 +180,24 @@ class AtlasNamesIndex private constructor(
                 entry.en?.let { addVariant(entry, it) }
                 entry.ja?.let { addVariant(entry, it) }
                 entry.alt.forEach { addVariant(entry, it) }
+            }
+            noisyCjk.forEach { (key, display) ->
+                cjkByFirstChar.getOrPut(key.first()) { mutableListOf() }.add(key to display)
+            }
+            // Characters are usually mentioned by given name only (アルトリア, not
+            // アルトリア・ペンドラゴン). Map the first part of an aligned
+            // "A・B" / "A B" pair so the model gets "Artoria" instead of guessing.
+            entries.forEach { entry ->
+                if (entry.type != "servant") return@forEach
+                val jaParts = entry.ja?.split('・')?.map { it.trim() } ?: return@forEach
+                val enParts = entry.en?.split(' ')?.filter { it.isNotBlank() } ?: return@forEach
+                if (jaParts.size < 2 || jaParts.size != enParts.size) return@forEach
+                val ja = Normalizer.normalize(jaParts.first(), Normalizer.Form.NFKC).lowercase()
+                val en = enParts.first()
+                if (ja.length < NOISY_CJK_MIN_LEN || en.length < 2) return@forEach
+                if (displays.putIfAbsent(en, entry.copy(id = entry.id + "#given", en = en, ja = jaParts.first())) == null) {
+                    cjkByFirstChar.getOrPut(ja.first()) { mutableListOf() }.add(ja to en)
+                }
             }
             return AtlasNamesIndex(
                 displays = displays,
