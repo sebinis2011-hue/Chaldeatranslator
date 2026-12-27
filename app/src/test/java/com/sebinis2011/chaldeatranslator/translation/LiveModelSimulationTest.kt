@@ -7,7 +7,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -25,21 +24,20 @@ import org.junit.Test
  */
 class LiveModelSimulationTest {
     private class HttpEngine(private val baseUrl: String, val log: StringBuilder) : InferenceEngine {
-        var lastPrompt: String = ""
+        val prompts = mutableListOf<String>()
         override suspend fun loadModel(modelFile: File) = Unit
         override suspend fun cancel() = Unit
         override suspend fun unloadModel() = Unit
         override fun runtimeInfo() = RuntimeInfo(backend = "http-sim", modelLoaded = true)
         override suspend fun translate(prompt: String, maxTokens: Int): String {
-            lastPrompt = prompt
+            prompts += prompt
+            // The app feeds the prompt verbatim (no chat template): use raw /completion.
             val body = buildJsonObject {
-                put("messages", buildJsonArray {
-                    add(buildJsonObject { put("role", "user"); put("content", prompt) })
-                })
+                put("prompt", prompt)
                 put("temperature", 0)
-                put("max_tokens", maxTokens)
+                put("n_predict", maxTokens)
             }.toString()
-            val conn = URL("$baseUrl/v1/chat/completions").openConnection() as HttpURLConnection
+            val conn = URL("$baseUrl/completion").openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
             conn.doOutput = true
             conn.readTimeout = 300_000
@@ -47,8 +45,7 @@ class LiveModelSimulationTest {
             conn.outputStream.use { it.write(body.toByteArray()) }
             val text = conn.inputStream.bufferedReader().readText()
             val root: JsonObject = Json.parseToJsonElement(text).jsonObject
-            val choices: JsonArray = root["choices"]!!.jsonArray
-            return choices[0].jsonObject["message"]!!.jsonObject["content"]!!.jsonPrimitive.content
+            return root["content"]!!.jsonPrimitive.content
         }
     }
 
@@ -84,10 +81,12 @@ class LiveModelSimulationTest {
                 val started = System.currentTimeMillis()
                 val out = pipeline.translate(TranslationInput(text = line))
                 val seconds = (System.currentTimeMillis() - started) / 1000.0
-                val nouns = engine.lastPrompt.lineSequence()
-                    .filter { it.contains("Excalibur") || it.contains("Artoria") || it.contains("Mash") || it.contains("Chaldea") }
-                    .take(4).joinToString(" | ")
-                log.append("ORIGEN : $line\nESPAÑOL: ${out.translation}\n(%.1f s)\nNOMBRES EN PROMPT: %s\n\n".format(seconds, nouns))
+                val first = engine.prompts.first()
+                val injected = first.lineSequence()
+                    .filter { it.contains("Nombres propios") || it.contains("Terminología obligatoria") }
+                    .joinToString(" || ")
+                log.append("ORIGEN : $line\nESPAÑOL: ${out.translation}\n(%.1f s, %d llamada(s))\nINYECTADO: %s\n\n".format(seconds, engine.prompts.size, injected))
+                engine.prompts.clear()
             }
         }
         File("sim_kotlin_output.txt").writeText(log.toString())
