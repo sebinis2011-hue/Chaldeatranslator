@@ -39,6 +39,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from typing import Any
 
 API = "https://api.atlasacademy.io"
 REGIONS = ("NA", "JP")
@@ -53,6 +54,7 @@ EXPORTS = {
     "item": "/export/{r}/nice_item.json",
     "event": "/export/{r}/nice_event.json",
     "war": "/export/{r}/nice_war.json",
+    "info": "/export/{r}/info.json",
 }
 
 SERVANT_TYPES = {"normal", "heroine"}
@@ -81,6 +83,8 @@ TYPE_ORDER = {
     "mystic_code": 5,
     "item": 6,
     "event": 7,
+    "skill": 8,
+    "noble_phantasm": 9,
 }
 ENTRY_PREFIX = {
     "arc": "war",
@@ -91,8 +95,10 @@ ENTRY_PREFIX = {
     "mystic_code": "mc",
     "item": "item",
     "event": "event",
+    "skill": "skill",
+    "noble_phantasm": "np",
 }
-MODULE_VERSION = "2.0.0"
+MODULE_VERSION = "3.0.0"
 
 # Leading arc markers in war long names: "1/", "1.5/", "２/" (full width).
 _ARC_MARKER = re.compile("^[0-9０-９.．]{1,4}[/／]")
@@ -113,20 +119,27 @@ REQUEST_DELAY_S = 1.0
 _last_request = 0.0
 
 
-def download(region: str, key: str, refresh: bool) -> list:
+def download_url(cache_key: str, url: str, refresh: bool) -> Any:
+    """Download one Atlas export, keeping a local cache between generator runs."""
     global _last_request
-    path = cache_dir() / f"{region}_{key}.json"
+    path = cache_dir() / f"{cache_key}.json"
     if refresh or not path.exists():
         waited = time.monotonic() - _last_request
         if _last_request and waited < REQUEST_DELAY_S:
             time.sleep(REQUEST_DELAY_S - waited)
-        url = API + EXPORTS[key].format(r=region)
-        with urllib.request.urlopen(url, timeout=300) as resp:
+        with urllib.request.urlopen(url, timeout=600) as resp:
             data = resp.read()
         _last_request = time.monotonic()
-        path.write_bytes(data)
+        temporary = path.with_suffix(".json.download")
+        temporary.write_bytes(data)
+        temporary.replace(path)
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def download(region: str, key: str, refresh: bool) -> Any:
+    url = API + EXPORTS[key].format(r=region)
+    return download_url(f"{region}_{key}", url, refresh)
 
 
 def war_chapter_part(war: dict) -> str | None:
@@ -215,8 +228,22 @@ def make_entry(kind: str, numeric_id, na_obj, jp_obj, part=None, alt=()) -> dict
     return entry
 
 
-def build_entries(refresh: bool) -> list:
+def build_entries(refresh: bool) -> tuple[list[dict], dict]:
     data = {key: {r: download(r, key, refresh) for r in REGIONS} for key in EXPORTS}
+    # The localized JP export keeps originalName in Japanese while name contains
+    # the official English localization. Only name fields enter the local index.
+    jp_servants_localized = download_url(
+        "JP_nice_servant_lang_en",
+        API + "/export/JP/nice_servant_lang_en.json",
+        refresh,
+    )
+    source_versions = {
+        region: {
+            "dataVer": data["info"][region].get("dataVer"),
+            "timestamp": data["info"][region].get("timestamp"),
+        }
+        for region in REGIONS
+    }
     entries: list[dict] = []
 
     # --- Wars: arc container titles + main-story chapters ------------------
@@ -259,6 +286,49 @@ def build_entries(refresh: bool) -> list:
             if made:
                 entries.append(made)
 
+    # --- Skill and Noble Phantasm names ------------------------------------
+    # The localized JP export contains the JP original and official EN display
+    # form. Keep only id/name/originalName. Never copy details, profiles, quest
+    # text, mechanics, function/buff data, or any story/lore descriptions.
+    ability_entries: dict[tuple[str, str], dict] = {}
+
+    def add_ability(kind: str, value: Any) -> None:
+        if not isinstance(value, dict):
+            return
+        numeric_id = value.get("id")
+        if numeric_id is None:
+            return
+        en_name = usable_name(value.get("name"))
+        ja_name = usable_name(value.get("originalName") or value.get("name"))
+        if not en_name and not ja_name:
+            return
+        key = (kind, str(numeric_id))
+        existing = ability_entries.get(key, {
+            "id": f"{ENTRY_PREFIX[kind]}-{numeric_id}",
+            "type": kind,
+        })
+        if en_name:
+            existing["en"] = en_name
+        if ja_name:
+            existing["ja"] = ja_name
+        ability_entries[key] = existing
+
+    for servant in jp_servants_localized:
+        if not isinstance(servant, dict) or servant.get("type") not in SERVANT_TYPES:
+            continue
+        # Standard, class, and event passive skills use the same NiceSkill schema.
+        for collection in ("skills", "classPassive", "extraPassive"):
+            for skill in servant.get(collection) or []:
+                add_ability("skill", skill)
+        # Append passives wrap the actual NiceSkill in a nested skill field.
+        for append_passive in servant.get("appendPassive") or []:
+            if isinstance(append_passive, dict):
+                add_ability("skill", append_passive.get("skill"))
+        for noble_phantasm in servant.get("noblePhantasms") or []:
+            add_ability("noble_phantasm", noble_phantasm)
+
+    entries.extend(ability_entries.values())
+
     # --- Items (materials, shop currency, event items) ---------------------
     na_items = [i for i in data["item"]["NA"] if i.get("type") not in EXCLUDED_ITEM_TYPES]
     jp_items = [i for i in data["item"]["JP"] if i.get("type") not in EXCLUDED_ITEM_TYPES]
@@ -279,7 +349,7 @@ def build_entries(refresh: bool) -> list:
                 entries.append(made)
 
     entries.sort(key=lambda e: (TYPE_ORDER[e["type"]], e["id"]))
-    return entries
+    return entries, source_versions
 
 
 def counts(entries: list) -> dict:
@@ -320,7 +390,7 @@ def main() -> int:
     module_path = repo / "glossary" / "modules" / "fgo_atlas_academy.json"
     asset_path = repo / "app" / "src" / "main" / "assets" / "glossary" / "atlas_names.json"
 
-    entries = build_entries(args.refresh)
+    entries, source_versions = build_entries(args.refresh)
     if not entries:
         print("ERROR: no entries extracted", file=sys.stderr)
         return 1
@@ -342,6 +412,12 @@ def main() -> int:
                 "names_only": True,
                 "no_profiles": True,
                 "no_story_text": True,
+                "included": [
+                    "nombres de Servants y alias de interfaz",
+                    "nombres de Craft Essences, Command Codes, Mystic Codes, objetos y eventos",
+                    "títulos públicos de arcos y capítulos",
+                    "nombres oficiales de Skills, pasivas y Noble Phantasms",
+                ],
                 "excluded": [
                     "enemyCollectionDetail (nombres de enemigos ligados a revelaciones)",
                     "svtCoin/itemSelect (nombres derivados o transitorios)",
@@ -354,7 +430,8 @@ def main() -> int:
                     "oc": "Ordeal Call",
                 },
             },
-            "generated": _dt.date.today().isoformat(),
+            "generated": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+            "source_versions": source_versions,
             "counts": counts(entries),
         },
         "entries": entries,
