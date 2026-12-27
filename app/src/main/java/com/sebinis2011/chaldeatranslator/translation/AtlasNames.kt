@@ -119,7 +119,10 @@ class AtlasNamesIndex private constructor(
         /** Latin names longer than this many words are skipped: they cannot
          *  match OCR text reliably and would slow down the window scan. */
         const val MAX_PHRASE_WORDS = 8
-        private val NOISY_TYPES = setOf("ce", "item", "event", "command_code", "mystic_code")
+        private val NOISY_TYPES = setOf(
+            "ce", "item", "event", "command_code", "mystic_code",
+            "skill", "noble_phantasm", "buff", "trait", "enemy", "spot", "quest",
+        )
         private val LATIN_TOKEN_SPLIT = Regex("[a-z0-9]+")
         private val CJK_RANGES = listOf(
             0x2E80..0x9FFF,   // CJK radicals, kana, CJK unified ideographs

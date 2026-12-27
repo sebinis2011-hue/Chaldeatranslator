@@ -53,11 +53,17 @@ EXPORTS = {
     "item": "/export/{r}/nice_item.json",
     "event": "/export/{r}/nice_event.json",
     "war": "/export/{r}/nice_war.json",
+    # Full-coverage exports (v3): skills, noble phantasms, buffs, traits.
+    "skill": "/export/{r}/nice_skill.json",
+    "td": "/export/{r}/nice_td.json",
+    "buff": "/export/{r}/nice_buff.json",
+    "trait": "/export/{r}/nice_trait.json",
 }
 
 SERVANT_TYPES = {"normal", "heroine"}
 EXCLUDED_ITEM_TYPES = {"svtCoin", "itemSelect", "anonymous"}
 EVENT_TYPES = {"eventQuest"}
+ENEMY_TYPES = {"enemy", "enemyCollection", "enemyCollectionDetail"}
 
 # Main-story chapters are discovered from the war flags instead of fixed id
 # ranges, so new chapters (Ordeal Call shortcuts such as 40401/40501, the JP-only
@@ -81,6 +87,13 @@ TYPE_ORDER = {
     "mystic_code": 5,
     "item": 6,
     "event": 7,
+    "skill": 8,
+    "noble_phantasm": 9,
+    "buff": 10,
+    "trait": 11,
+    "enemy": 12,
+    "spot": 13,
+    "quest": 14,
 }
 ENTRY_PREFIX = {
     "arc": "war",
@@ -91,8 +104,15 @@ ENTRY_PREFIX = {
     "mystic_code": "mc",
     "item": "item",
     "event": "event",
+    "skill": "skill",
+    "noble_phantasm": "np",
+    "buff": "buff",
+    "trait": "trait",
+    "enemy": "enemy",
+    "spot": "spot",
+    "quest": "quest",
 }
-MODULE_VERSION = "2.0.0"
+MODULE_VERSION = "3.0.0"
 
 # Leading arc markers in war long names: "1/", "1.5/", "２/" (full width).
 _ARC_MARKER = re.compile("^[0-9０-９.．]{1,4}[/／]")
@@ -278,8 +298,69 @@ def build_entries(refresh: bool) -> list:
             if made:
                 entries.append(made)
 
+    entries.extend(build_extended_entries(data))
+
     entries.sort(key=lambda e: (TYPE_ORDER[e["type"]], e["id"]))
     return entries
+
+
+def _dedup_add(out: list, seen: set, entry: dict | None) -> None:
+    """Many skills/quests share one name (e.g. "Charisma A"): keep it once."""
+    if not entry:
+        return
+    key = (entry["type"], entry.get("en"), entry.get("ja"))
+    if key in seen:
+        return
+    seen.add(key)
+    out.append(entry)
+
+
+def _trait_items(blob) -> list:
+    if isinstance(blob, dict):
+        return [{"id": int(k), "name": v} for k, v in blob.items()
+                if str(k).lstrip("-").isdigit() and isinstance(v, str)]
+    return [t for t in blob if isinstance(t, dict) and "id" in t]
+
+
+def build_extended_entries(data: dict) -> list:
+    """Skills, noble phantasms, buffs, traits, enemies, spots and quests.
+
+    Names only (never `detail`/`profile` text), de-duplicated by (en, ja).
+    """
+    out: list[dict] = []
+    seen: set = set()
+
+    for kind, key in (("skill", "skill"), ("noble_phantasm", "td"), ("buff", "buff")):
+        merged = pair_by_id(data[key]["NA"], data[key]["JP"])
+        for numeric_id in sorted(merged):
+            na, jp = merged[numeric_id]
+            _dedup_add(out, seen, make_entry(kind, numeric_id, na, jp))
+
+    merged = pair_by_id(_trait_items(data["trait"]["NA"]), _trait_items(data["trait"]["JP"]))
+    for numeric_id in sorted(merged):
+        na, jp = merged[numeric_id]
+        _dedup_add(out, seen, make_entry("trait", numeric_id, na, jp))
+
+    # Enemies: the non-playable rows of basic_servant.
+    na_enemies = [s for s in data["basic_servant"]["NA"] if s.get("type") in ENEMY_TYPES]
+    jp_enemies = [s for s in data["basic_servant"]["JP"] if s.get("type") in ENEMY_TYPES]
+    for numeric_id, (na, jp) in sorted(pair_by_id(na_enemies, jp_enemies).items()):
+        _dedup_add(out, seen, make_entry("enemy", numeric_id, na, jp))
+
+    # Spots and quests inside every war.
+    wars_na = {w["id"]: w for w in data["war"]["NA"]}
+    wars_jp = {w["id"]: w for w in data["war"]["JP"]}
+    for war_id in sorted(set(wars_na) | set(wars_jp)):
+        spots_na = {sp["id"]: sp for sp in (wars_na.get(war_id) or {}).get("spots", [])}
+        spots_jp = {sp["id"]: sp for sp in (wars_jp.get(war_id) or {}).get("spots", [])}
+        for spot_id in sorted(set(spots_na) | set(spots_jp)):
+            sn, sj = spots_na.get(spot_id), spots_jp.get(spot_id)
+            _dedup_add(out, seen, make_entry("spot", spot_id, sn, sj))
+            qn = {q["id"]: q for q in (sn or {}).get("quests", [])}
+            qj = {q["id"]: q for q in (sj or {}).get("quests", [])}
+            for quest_id in sorted(set(qn) | set(qj)):
+                _dedup_add(out, seen, make_entry("quest", quest_id, qn.get(quest_id), qj.get(quest_id)))
+    return out
 
 
 def counts(entries: list) -> dict:
@@ -330,7 +411,7 @@ def main() -> int:
             "id": "fgo_atlas_academy",
             "name": "Nombres y terminología de Fate/Grand Order (Atlas Academy)",
             "canon_status": "official_confirmed",
-            "spoiler_level": "none",
+            "spoiler_level": "full",
             "version": MODULE_VERSION,
             "format": "atlas-bulk-v1",
             "generator": "scripts/build_atlas_glossary.py",
@@ -342,8 +423,8 @@ def main() -> int:
                 "names_only": True,
                 "no_profiles": True,
                 "no_story_text": True,
+                "contains_spoilers": True,
                 "excluded": [
-                    "enemyCollectionDetail (nombres de enemigos ligados a revelaciones)",
                     "svtCoin/itemSelect (nombres derivados o transitorios)",
                     "perfiles, detalles y textos de historia",
                 ],
@@ -360,7 +441,7 @@ def main() -> int:
         "entries": entries,
     }
 
-    payload = json.dumps(module, ensure_ascii=False, indent=1) + chr(10)
+    payload = json.dumps(module, ensure_ascii=False, separators=(",", ":")) + chr(10)
     for path in (module_path, asset_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(payload, encoding="utf-8")

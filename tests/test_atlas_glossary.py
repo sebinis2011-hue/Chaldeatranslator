@@ -42,3 +42,34 @@ class WarChapterPartTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExtendedEntriesTest(unittest.TestCase):
+    def data(self):
+        both = lambda na, jp: {"NA": na, "JP": jp}
+        return {
+            "skill": both([{"id": 1, "name": "Charisma A"}, {"id": 2, "name": "Charisma A"}],
+                          [{"id": 1, "name": "カリスマ A"}, {"id": 2, "name": "カリスマ A"}]),
+            "td": both([{"id": 5, "name": "Excalibur"}], [{"id": 5, "name": "約束された勝利の剣"}]),
+            "buff": both([], []),
+            "trait": both({"100": "Divine", "x": "ignored"}, {"100": "神性"}),
+            "basic_servant": both(
+                [{"id": 9, "type": "enemy", "name": "Shadow Servant"}, {"id": 1, "type": "normal", "name": "Saber"}],
+                [{"id": 9, "type": "enemy", "name": "シャドウサーヴァント"}]),
+            "war": both(
+                [{"id": 100, "spots": [{"id": 7, "name": "Fuyuki", "quests": [{"id": 70, "name": "Fuyuki Hunt"}]}]}],
+                [{"id": 100, "spots": [{"id": 7, "name": "冬木", "quests": [{"id": 70, "name": "冬木狩り"}]}]}]),
+        }
+
+    def test_extended_types_are_collected_and_deduplicated(self):
+        out = atlas.build_extended_entries(self.data())
+        by_type = {}
+        for e in out:
+            by_type.setdefault(e["type"], []).append(e)
+        self.assertEqual(len(by_type["skill"]), 1)            # same name kept once
+        self.assertEqual(by_type["noble_phantasm"][0]["ja"], "約束された勝利の剣")
+        self.assertEqual(by_type["trait"][0]["id"], "trait-100")
+        self.assertEqual(len(by_type["trait"]), 1)            # non-numeric key skipped
+        self.assertEqual([e["en"] for e in by_type["enemy"]], ["Shadow Servant"])  # playable excluded
+        self.assertEqual(by_type["spot"][0]["ja"], "冬木")
+        self.assertEqual(by_type["quest"][0]["en"], "Fuyuki Hunt")
