@@ -3,7 +3,7 @@
   "id": "fgo_atlas_academy",
   "name": "Nombres y terminología de Fate/Grand Order (Atlas Academy)",
   "canon_status": "official_confirmed",
-  "spoiler_level": "none",
+  "spoiler_level": "jp_metadata",
   "version": "2.1.0",
   "format": "atlas-bulk-v1",
   "generator": "scripts/build_atlas_glossary.py",
