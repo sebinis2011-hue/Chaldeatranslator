@@ -40,6 +40,31 @@ class WarChapterPartTest(unittest.TestCase):
         self.assertIsNone(atlas.war_chapter_part(war(8000, [])))
 
 
+class AtlasLocalizedEventTest(unittest.TestCase):
+    def test_japanese_and_english_event_names_keep_their_language_fields(self):
+        entry = atlas.make_localized_entry(
+            "event",
+            "jp-80000",
+            {"id": 80000, "name": "Nero Fest", "originalName": "ネロ祭"},
+        )
+        self.assertEqual("Nero Fest", entry["en"])
+        self.assertEqual("ネロ祭", entry["ja"])
+
+    def test_unlocalized_jp_event_fallback_never_fills_the_english_field(self):
+        entry = atlas.make_localized_entry(
+            "event", "jp-80001", None, fallback_ja="月の女神はお団子の夢を見るか？"
+        )
+        self.assertNotIn("en", entry)
+        self.assertEqual("月の女神はお団子の夢を見るか？", entry["ja"])
+
+    def test_notice_like_jp_event_strings_are_filtered(self):
+        self.assertEqual("", atlas.usable_name("期間限定で攻撃威力アップ！"))
+        self.assertEqual(
+            "",
+            atlas.usable_name("期間限定でフレンドポイント召喚の「無料10回召喚」の回数を3回に増加！"),
+        )
+
+
 class AtlasAbilityNameTest(unittest.TestCase):
     def test_extracts_only_skill_and_noble_phantasm_display_names(self):
         servants = [
