@@ -83,11 +83,24 @@ class TranslationPipeline(
                     input.eventProfile?.prompt
                 ).joinToString("\n\n").ifBlank { null }
             )
-            val properNouns = atlasIndex
-                ?.find(input.text)
-                ?.map { it.display }
-                .orEmpty()
+            val atlasMatches = atlasIndex?.find(input.text).orEmpty()
+            val properNouns = atlasMatches
+                .asSequence()
+                .filter { it.entry.type == "servant" }
+                .map { it.display }
+                .distinct()
                 .take(AtlasNamesIndex.PROMPT_LIMIT)
+                .toList()
+            val atlasReferences = atlasMatches
+                .asSequence()
+                .filter { it.entry.type != "servant" }
+                .take(16)
+                .map { match ->
+                    val entry = match.entry
+                    "tipo=${entry.type}; japonés=${entry.ja ?: "no disponible"}; " +
+                        "inglés oficial=${entry.en ?: "no disponible"}"
+                }
+                .toList()
             val prompt = TranslationCore.buildPrompt(
                 text = effectiveInput.text,
                 glossary = glossary,
@@ -95,7 +108,8 @@ class TranslationPipeline(
                 context = effectiveInput.context,
                 character = effectiveInput.character,
                 forcedGlossaryTermIds = effectiveInput.eventProfile?.glossaryTermIds.orEmpty(),
-                properNouns = properNouns
+                properNouns = properNouns,
+                atlasReferences = atlasReferences
             )
             val firstPass = engine.translate(prompt, maxTokens).trim()
             // Un modelo pequeño de traducción puede contestar al prompt con una
