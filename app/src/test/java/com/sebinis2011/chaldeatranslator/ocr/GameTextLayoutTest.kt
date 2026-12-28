@@ -29,6 +29,28 @@ class GameTextLayoutTest {
         assertEquals(glyph, groups.flatMap { it.regions }.single())
     }
 
+    @Test fun keepsTinyJapaneseGlyphWhenItBelongsToDialogueLine() {
+        val glyph = TextRegion("人", TextBounds(180, 296, 188, 308))
+        val phrase = TextRegion("を羨んだコトはあるか？", TextBounds(190, 290, 500, 322))
+        assertEquals(
+            true,
+            GameTextLayout.isInlineDialogueFragment(
+                glyph, listOf(glyph, phrase), 640, 360
+            )
+        )
+    }
+
+    @Test fun doesNotKeepTinyJapaneseGlyphFarFromDialogue() {
+        val glyph = TextRegion("人", TextBounds(180, 100, 188, 112))
+        val phrase = TextRegion("を羨んだコトはあるか？", TextBounds(300, 290, 500, 322))
+        assertEquals(
+            false,
+            GameTextLayout.isInlineDialogueFragment(
+                glyph, listOf(glyph, phrase), 640, 360
+            )
+        )
+    }
+
     @Test fun recognizesLowerScreenDialogue() {
         val dialogue = TextRegion("ここから先へ進みましょう", TextBounds(200, 570, 900, 630))
         assertEquals(

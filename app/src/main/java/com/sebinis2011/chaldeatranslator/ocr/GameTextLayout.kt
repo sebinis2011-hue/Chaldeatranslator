@@ -40,6 +40,53 @@ object GameTextLayout {
         return GameTextKind.OTHER
     }
 
+    /**
+     * Keeps short Japanese glyphs and dash fragments when they sit inline with
+     * a real dialogue region. Paddle can split the first glyph/prefix into a
+     * tiny independent box; dropping it leaves Japanese text visible beside
+     * the translated overlay.
+     */
+    fun isInlineDialogueFragment(
+        region: TextRegion,
+        allRegions: List<TextRegion>,
+        imageWidth: Int,
+        imageHeight: Int,
+    ): Boolean {
+        val text = region.text.trim()
+        val codePoints = text.codePointCount(0, text.length)
+        val japaneseGlyph = codePoints in 1..2 && text.any(::isJapanese)
+        val dashPrefix = codePoints in 1..3 && text.all { it in "—―ー−‐- " }
+        if (!japaneseGlyph && !dashPrefix) return false
+        val bounds = region.bounds
+        val centerY = (bounds.top + bounds.bottom) / 2f
+        if (centerY < imageHeight * 0.52f) return false
+
+        return allRegions.any { other ->
+            val otherText = other.text.trim()
+            if (other === region || otherText.codePointCount(0, otherText.length) < 4) {
+                return@any false
+            }
+            if (!otherText.any(::isJapanese) ||
+                classify(other, imageWidth, imageHeight) == GameTextKind.UI
+            ) return@any false
+
+            val otherBounds = other.bounds
+            val lineDistance = kotlin.math.abs(
+                centerY - (otherBounds.top + otherBounds.bottom) / 2f
+            )
+            val maxHeight = maxOf(bounds.height, otherBounds.height)
+            val horizontalGap = maxOf(
+                0,
+                maxOf(bounds.left, otherBounds.left) - minOf(bounds.right, otherBounds.right)
+            )
+            lineDistance <= maxHeight * 0.68f &&
+                horizontalGap <= maxOf(24f, maxHeight * 1.35f)
+        }
+    }
+
+    private fun isJapanese(char: Char): Boolean =
+        char.code in 0x3040..0x30FF || char.code in 0x3400..0x9FFF
+
     fun group(result: OcrResult): List<GameTextGroup> {
         val grouped = result.regions.groupBy { classify(it, result.imageWidth, result.imageHeight) }
         return GameTextKind.values().mapNotNull { kind ->

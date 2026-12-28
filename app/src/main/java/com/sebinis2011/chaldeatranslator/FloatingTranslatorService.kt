@@ -420,8 +420,12 @@ class FloatingTranslatorService : Service() {
 
     private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): ScreenBlockExtraction {
         val dialogueCandidates = result.regions.filter { region ->
+            val inlineFragment = GameTextLayout.isInlineDialogueFragment(
+                region, result.regions, result.imageWidth, result.imageHeight
+            )
             region.text.trim().length >= MIN_BLOCK_LENGTH &&
-                GameTextLayout.classify(region, result.imageWidth, result.imageHeight) != GameTextKind.UI
+                (GameTextLayout.classify(region, result.imageWidth, result.imageHeight) != GameTextKind.UI ||
+                    inlineFragment)
         }
         val assembled = DialogueBlockAssembler.assemble(
             dialogueCandidates,
