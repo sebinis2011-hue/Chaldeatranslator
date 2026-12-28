@@ -37,6 +37,34 @@ class TermEnforcerTest {
     }
 
     @Test
+    fun protectDoesNotFreezeJapaneseSkillNamesIntoEnglish() {
+        val skill = AtlasNameMatch(
+            AtlasNameEntry(id = "skill-1", type = "skill", en = "Magic Resistance", ja = "対魔力"),
+            "Magic Resistance",
+        )
+        val source = "対魔力を発動する"
+        assertEquals(source, TermEnforcer.protect(source, GlossaryDocument(), listOf(skill)))
+    }
+
+    @Test
+    fun protectRepairsJapanesePhrasesFromLiveSimulationCases() {
+        val first = TermEnforcer.protect(
+            "カルデアのマスターはレイシフトする",
+            GlossaryDocument(),
+            emptyList(),
+        )
+        assertTrue(first, first.contains("Master de Chaldea"))
+
+        val second = TermEnforcer.protect(
+            "宝具を解放する",
+            glossary,
+            emptyList(),
+        )
+        assertTrue(second, second.contains("uses their Noble Phantasm"))
+        assertFalse(second.contains("宝具"))
+    }
+
+    @Test
     fun enforceFixesCaseOfFixedTerms() {
         assertEquals(
             "Master, el Servant está lista.",
