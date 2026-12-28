@@ -72,7 +72,8 @@ object TranslationCore {
         context: String? = null,
         character: String? = null,
         forcedGlossaryTermIds: Set<String> = emptySet(),
-        properNouns: List<String> = emptyList()
+        properNouns: List<String> = emptyList(),
+        atlasReferences: List<String> = emptyList()
     ): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
         val instructions = baseRules.toMutableList().apply {
@@ -92,8 +93,20 @@ object TranslationCore {
             }
             if (properNouns.isNotEmpty()) {
                 add(
-                    "Nombres propios de Fate/Grand Order: ${properNouns.joinToString(", ")}. " +
+                    "Nombres propios de Servants de Fate/Grand Order: ${properNouns.joinToString(", ")}. " +
                         "Conserva exactamente estas formas; no los traduzcas ni los alteres."
+                )
+            }
+            if (atlasReferences.isNotEmpty()) {
+                add(
+                    "Referencias bilingües Atlas Academy (pistas de reconocimiento, no traducciones obligatorias): " +
+                        atlasReferences.joinToString(" | ") + "."
+                )
+                add(
+                    "Usa estas referencias para reconocer entidades. Traduce al español latinoamericano los nombres " +
+                        "de habilidades, Noble Phantasms, objetos, equipamiento y eventos cuando corresponda. " +
+                        "No conviertas automáticamente el nombre inglés en la salida; conserva solo nombres propios " +
+                        "de Servants y términos que el glosario curado marque como fijos o preservados."
                 )
             }
             glossary.terms.filter { term ->
