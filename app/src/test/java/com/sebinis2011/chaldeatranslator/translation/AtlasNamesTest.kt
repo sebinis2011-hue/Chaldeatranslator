@@ -29,6 +29,19 @@ class AtlasNamesTest {
     private val index = AtlasNamesIndex.from(entries)
 
     @Test
+    fun `same display name keeps distinct Atlas entry types`() {
+        val duplicate = AtlasNamesIndex.from(
+            listOf(
+                AtlasNameEntry(id = "servant-duplicate", type = "servant", en = "Merlin"),
+                AtlasNameEntry(id = "skill-duplicate", type = "skill", en = "Merlin"),
+            )
+        )
+        val matches = duplicate.find("Merlin")
+        assertEquals(setOf("servant", "skill"), matches.map { it.entry.type }.toSet())
+        assertEquals(2, matches.map { it.entry.id }.distinct().size)
+    }
+
+    @Test
     fun `matches latin names on word boundaries`() {
         val matches = index.find("Emiya fights for Chaldea")
         assertTrue(matches.any { it.display == "Emiya" })
@@ -107,6 +120,21 @@ class AtlasNamesTest {
         )
         assertTrue(prompt.contains("Nombres propios de Fate/Grand Order: Mash Kyrielight"))
         assertTrue(prompt.contains("no los traduzcas ni los alteres"))
+    }
+
+    @Test
+    fun `Atlas skill aliases are contextual and explicitly translated`() {
+        val prompt = TranslationCore.buildPrompt(
+            text = "忠誠の誓いを使う",
+            glossary = GlossaryDocument(),
+            atlasReferences = listOf(
+                "tipo=skill; japonés=忠誠の誓い; inglés oficial=Faithful Promise"
+            )
+        )
+        assertTrue(prompt.contains("japonés=忠誠の誓い"))
+        assertTrue(prompt.contains("inglés oficial=Faithful Promise"))
+        assertTrue(prompt.contains("Traduce al español latinoamericano"))
+        assertFalse(prompt.contains("Conserva exactamente estas formas"))
     }
 
     @Test
