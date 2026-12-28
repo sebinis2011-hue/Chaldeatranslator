@@ -25,7 +25,7 @@ Spoiler policy (issue: "toda la terminologia, sin spoilers"):
 Usage:
     python3 scripts/build_atlas_glossary.py [--refresh] [--out-dir REPO_ROOT]
 
-Requires Python 3.8+ (standard library only). Downloads are cached under
+Requires Python 3.10+ (standard library only). Downloads are cached under
 ATLAS_CACHE_DIR (default: system temp dir /chaldea-atlas) so reruns are cheap.
 """
 
@@ -446,7 +446,7 @@ def main() -> int:
             "id": "fgo_atlas_academy",
             "name": "Nombres y terminología de Fate/Grand Order (Atlas Academy)",
             "canon_status": "official_confirmed",
-            "spoiler_level": "none",
+            "spoiler_level": "jp_metadata",
             "version": MODULE_VERSION,
             "format": "atlas-bulk-v1",
             "generator": "scripts/build_atlas_glossary.py",
