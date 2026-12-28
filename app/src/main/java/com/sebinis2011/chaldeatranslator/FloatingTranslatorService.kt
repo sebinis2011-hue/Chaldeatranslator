@@ -915,9 +915,7 @@ class FloatingTranslatorService : Service() {
                 setTextColor(0xFFFFFFFF.toInt())
                 gravity = Gravity.TOP or Gravity.START
                 setPadding(dp(4), dp(2), dp(4), dp(2))
-                maxLines = MAX_TRANSLATED_LINES
                 includeFontPadding = false
-                ellipsize = android.text.TextUtils.TruncateAt.END
                 // Spanish runs longer than Japanese: 9 sp keeps it legible, 14 sp
                 // keeps the patch compact; the box grows with the text length.
                 TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
@@ -1289,7 +1287,6 @@ class FloatingTranslatorService : Service() {
         private const val LOW_RAM_MAX_BLOCKS_PER_FRAME = 20
         private const val TRANSLATION_BATCH_SIZE = 6
         private const val LOW_RAM_TRANSLATION_BATCH_SIZE = 2
-        private const val MAX_TRANSLATED_LINES = 5
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
         const val DIAGNOSTICS_LAST_STATUS = "last_status"
