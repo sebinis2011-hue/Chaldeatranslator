@@ -197,6 +197,8 @@ MAX_NAME_LEN = 60  # real FGO titles are short; system notices disguise
 NOTICE_MARKERS = (
     "している", "タップ", "されます", "します", "ました",
     "のお知らせ", "実施中", "開催中", "配信中",
+    "期間限定で攻撃威力アップ", "期間限定でフレンドポイント召喚",
+    "無料10回召喚", "回数を3回に増加",
 )
 
 
@@ -274,13 +276,36 @@ def collect_ability_entries(servants: list[dict]) -> list[dict]:
     return sorted(entries.values(), key=lambda entry: (TYPE_ORDER[entry["type"]], entry["id"]))
 
 
+def make_localized_entry(
+    kind: str, numeric_id, localized_obj: dict | None, fallback_ja: str = ""
+) -> dict | None:
+    """Create a correctly labelled JP/EN record from an Atlas localized export."""
+    en = usable_name(localized_obj.get("name")) if localized_obj else ""
+    ja = usable_name(localized_obj.get("originalName")) if localized_obj else ""
+    if not ja:
+        ja = usable_name(fallback_ja)
+    if not en and not ja:
+        return None
+    entry = {"id": f"{ENTRY_PREFIX[kind]}-{numeric_id}", "type": kind}
+    if en:
+        entry["en"] = en
+    if ja:
+        entry["ja"] = ja
+    return entry
+
+
 def build_entries(refresh: bool) -> tuple[list[dict], dict]:
     data = {key: {r: download(r, key, refresh) for r in REGIONS} for key in EXPORTS}
-    # The localized JP export keeps originalName in Japanese while name contains
-    # the official English localization. Only name fields enter the local index.
+    # Localized JP exports keep originalName in Japanese and name in official English.
+    # Keep only display-name fields; never ingest profiles or story text.
     jp_servants_localized = download_url(
         "JP_nice_servant_lang_en",
         API + "/export/JP/nice_servant_lang_en.json",
+        refresh,
+    )
+    jp_events_localized = download_url(
+        "JP_nice_event_lang_en",
+        API + "/export/JP/nice_event_lang_en.json",
         refresh,
     )
     source_versions = {
@@ -344,16 +369,30 @@ def build_entries(refresh: bool) -> tuple[list[dict], dict]:
         if made:
             entries.append(made)
 
-    # --- Events (story/lottery/challenge events only, titles only) ---------
-    # Event ids are NOT stable between NA and JP for the same event, so each
-    # region gets its own entry instead of a risky NA<->JP join: NA text
-    # matches English titles, JP text matches Japanese titles.
-    for region, tag in (("NA", "na"), ("JP", "jp")):
-        events = [e for e in data["event"][region] if e.get("type") in EVENT_TYPES]
-        for event in sorted(events, key=lambda e: e["id"]):
-            made = make_entry("event", f"{tag}-{event['id']}", event, None)
-            if made:
-                entries.append(made)
+    # --- Events (public titles only) ----------------------------------------
+    # Event ids are not stable between NA and JP. Keep region-specific IDs.
+    # JP uses Atlas' localized export: name=official EN and originalName=JP.
+    na_events = [e for e in data["event"]["NA"] if e.get("type") in EVENT_TYPES]
+    for event in sorted(na_events, key=lambda e: e["id"]):
+        made = make_entry("event", f"na-{event['id']}", event, None)
+        if made:
+            entries.append(made)
+
+    jp_events = [e for e in data["event"]["JP"] if e.get("type") in EVENT_TYPES]
+    localized_by_id = {
+        str(event.get("id")): event
+        for event in jp_events_localized
+        if isinstance(event, dict) and event.get("id") is not None
+    } if isinstance(jp_events_localized, list) else {}
+    for event in sorted(jp_events, key=lambda e: e["id"]):
+        event_id = event["id"]
+        localized = localized_by_id.get(str(event_id))
+        made = make_localized_entry(
+            "event", f"jp-{event_id}", localized,
+            fallback_ja=event.get("name") or event.get("longName") or "",
+        )
+        if made:
+            entries.append(made)
 
     entries.sort(key=lambda e: (TYPE_ORDER[e["type"]], e["id"]))
     return entries, source_versions
@@ -415,6 +454,11 @@ def main() -> int:
                 "https://api.atlasacademy.io/",
                 "https://api.atlasacademy.io/docs",
             ],
+            "data_license": "Open Data Commons Attribution License 1.0 (ODC-BY 1.0)",
+            "attribution": (
+                "Contains data from Atlas Academy API (https://api.atlasacademy.io/), "
+                "licensed under ODC-BY 1.0."
+            ),
             "policy": {
                 "names_only": True,
                 "no_profiles": True,
