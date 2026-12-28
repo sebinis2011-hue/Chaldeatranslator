@@ -36,6 +36,15 @@ object TermEnforcer {
 
     private data class Variant(val text: String, val plural: Boolean = false)
 
+    /**
+     * Stable Japanese constructions that the small model repeatedly mistranslates.
+     * These phrases are translated before token-level glossary replacements.
+     */
+    private val phraseReplacements = listOf(
+        "カルデアのマスター" to "Master de Chaldea",
+        "宝具を解放する" to "uses their Noble Phantasm",
+    )
+
     private fun jaSources(term: GlossaryTerm): List<String> =
         (term.source + extraJaSources[term.id].orEmpty()).filter { s -> s.any { it.code > 127 } }
 
@@ -75,14 +84,19 @@ object TermEnforcer {
     /** Pre-translation: Japanese terms and Atlas names -> canonical Latin form. */
     fun protect(text: String, glossary: GlossaryDocument, atlasMatches: List<AtlasNameMatch>): String {
         val swaps = mutableListOf<Pair<String, String>>()
-        atlasMatches.forEach { match ->
-            val ja = match.entry.ja
-            if (!ja.isNullOrBlank()) swaps += ja to match.display
-        }
+        atlasMatches
+            .filter { it.entry.type == "servant" }
+            .forEach { match ->
+                val ja = match.entry.ja
+                if (!ja.isNullOrBlank()) swaps += ja to match.display
+            }
         enforced(glossary).forEach { term ->
             jaSources(term).forEach { swaps += it to term.target }
         }
         var result = text
+        phraseReplacements.sortedByDescending { it.first.length }.forEach { (ja, replacement) ->
+            result = replaceStandalone(result, ja, replacement)
+        }
         swaps.sortedByDescending { it.first.length }.forEach { (ja, replacement) ->
             result = replaceStandalone(result, ja, replacement)
         }
