@@ -83,7 +83,11 @@ class LiveModelSimulationTest {
                 val seconds = (System.currentTimeMillis() - started) / 1000.0
                 val first = engine.prompts.first()
                 val injected = first.lineSequence()
-                    .filter { it.contains("Nombres propios") || it.contains("Terminología obligatoria") }
+                    .filter {
+                        it.contains("Nombres propios") ||
+                            it.contains("Terminología obligatoria") ||
+                            it.contains("Referencias bilingües Atlas Academy")
+                    }
                     .joinToString(" || ")
                 log.append("ORIGEN : $line\nESPAÑOL: ${out.translation}\n(%.1f s, %d llamada(s))\nINYECTADO: %s\n\n".format(seconds, engine.prompts.size, injected))
                 engine.prompts.clear()
