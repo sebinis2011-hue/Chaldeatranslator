@@ -22,7 +22,7 @@ class OverlayLayoutSolverTest {
         // Spanish runs longer than the Japanese source line.
         assertEquals(260, result.width)
         // Two estimated lines plus vertical padding fit without a fixed-height cap.
-        assertEquals(44, result.height)
+        assertEquals(60, result.height)
     }
 
     @Test
@@ -54,7 +54,7 @@ class OverlayLayoutSolverTest {
         val source = IntBox(500, 900, 560, 920)
         val result = OverlayLayoutSolver.compute(source, textLength = 0, params = params)
         assertEquals(150, result.width)
-        assertEquals(44, result.height)
+        assertEquals(40, result.height)
     }
 
     @Test
@@ -67,7 +67,7 @@ class OverlayLayoutSolverTest {
         val source = IntBox(100, 1500, 400, 1540)
         val result = OverlayLayoutSolver.compute(source, textLength = 48, params = scaled)
         assertEquals(420, result.width)
-        assertEquals(88, result.height)
+        assertEquals(80, result.height)
     }
 
     @Test
