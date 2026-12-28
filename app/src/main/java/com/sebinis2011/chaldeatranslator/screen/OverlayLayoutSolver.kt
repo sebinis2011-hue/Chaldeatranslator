@@ -31,9 +31,10 @@ object OverlayLayoutSolver {
         val sourceWidth = source.width.coerceAtLeast(1).coerceAtMost(availableWidth)
         val preferredMaxWidth = maxOf(dp(MAX_WIDTH_DP, params), sourceWidth)
         val maxWidth = minOf(preferredMaxWidth, availableWidth).coerceAtLeast(sourceWidth)
+        val minWidth = minOf(dp(MIN_WIDTH_DP, params), maxWidth)
         val widthGrowth = dp(BASE_WIDTH_GROWTH_DP, params) +
             dp(textLength / CHARS_PER_WIDTH_STEP, params)
-        val width = (sourceWidth + widthGrowth).coerceAtMost(maxWidth)
+        val width = (sourceWidth + widthGrowth).coerceAtMost(maxWidth).coerceAtLeast(minWidth)
 
         val availableHeight = (params.screenH - top).coerceAtLeast(1)
         val sourceHeight = source.height.coerceAtLeast(1).coerceAtMost(availableHeight)
@@ -55,6 +56,7 @@ object OverlayLayoutSolver {
         (value * params.densityScale).toInt()
 
     private const val MAX_WIDTH_DP = 360
+    private const val MIN_WIDTH_DP = 150
     private const val BASE_WIDTH_GROWTH_DP = 56
     private const val CHARS_PER_WIDTH_STEP = 12
     private const val HORIZONTAL_PADDING_DP = 12
