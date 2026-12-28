@@ -83,8 +83,11 @@ def validate_atlas(module: Any, asset: Any, errors: list[str]) -> None:
     entries = module.get("entries", [])
     if metadata.get("id") != "fgo_atlas_academy":
         fail("Atlas Academy: module.id incorrecto.", errors)
-    if metadata.get("spoiler_level") != "none":
-        fail("Atlas Academy: el índice integrado debe seguir siendo names-only y spoiler_level=none.", errors)
+    if metadata.get("spoiler_level") not in {"none", "jp_metadata"}:
+        fail(
+            "Atlas Academy: el índice debe ser names-only y declarar spoiler_level=none o jp_metadata.",
+            errors,
+        )
     if not isinstance(entries, list):
         fail("Atlas Academy: entries debe ser una lista.", errors)
         return
