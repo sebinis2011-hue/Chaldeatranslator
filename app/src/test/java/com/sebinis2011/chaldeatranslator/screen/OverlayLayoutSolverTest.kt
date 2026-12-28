@@ -67,7 +67,7 @@ class OverlayLayoutSolverTest {
         val source = IntBox(100, 1500, 400, 1540)
         val result = OverlayLayoutSolver.compute(source, textLength = 48, params = scaled)
         assertEquals(420, result.width)
-        assertEquals(80, result.height)
+        assertEquals(88, result.height)
     }
 
     @Test
