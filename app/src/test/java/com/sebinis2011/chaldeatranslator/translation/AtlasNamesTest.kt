@@ -118,7 +118,7 @@ class AtlasNamesTest {
             glossary = glossary,
             properNouns = listOf("Mash Kyrielight"),
         )
-        assertTrue(prompt.contains("Nombres propios de Fate/Grand Order: Mash Kyrielight"))
+        assertTrue(prompt.contains("Nombres propios de Servants de Fate/Grand Order: Mash Kyrielight"))
         assertTrue(prompt.contains("no los traduzcas ni los alteres"))
     }
 
@@ -144,7 +144,7 @@ class AtlasNamesTest {
             glossary = GlossaryDocument(),
             properNouns = emptyList(),
         )
-        assertFalse(prompt.contains("Nombres propios de Fate/Grand Order"))
+        assertFalse(prompt.contains("Nombres propios de Servants de Fate/Grand Order"))
     }
 
     @Test
