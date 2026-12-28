@@ -85,12 +85,28 @@ class TranslationPipeline(
             )
             val atlasMatches = atlasIndex?.find(input.text).orEmpty()
             val properNouns = atlasMatches
+                .asSequence()
+                .filter { it.entry.type == "servant" }
                 .map { it.display }
+                .distinct()
                 .take(AtlasNamesIndex.PROMPT_LIMIT)
-            // The model sees canonical Latin forms for fixed terms and Atlas
-            // names instead of the Japanese (see TermEnforcer).
+                .toList()
+            val atlasReferences = atlasMatches
+                .asSequence()
+                .filter { it.entry.type != "servant" }
+                .filter { it.entry.type !in setOf("enemy", "spot", "quest") }
+                .take(16)
+                .map { match ->
+                    "tipo=${match.entry.type}; japonés=${match.entry.ja ?: "no disponible"}; " +
+                        "inglés oficial=${match.entry.en ?: "no disponible"}"
+                }
+                .toList()
+            // Only Servant identities and curated fixed terms are protected in
+            // the source. Skills, NPs, items and events remain translatable.
             val modelText = TermEnforcer.protect(
-                effectiveInput.text, glossary, atlasMatches.take(AtlasNamesIndex.PROMPT_LIMIT),
+                effectiveInput.text,
+                glossary,
+                atlasMatches.filter { it.entry.type == "servant" }.take(AtlasNamesIndex.PROMPT_LIMIT),
             )
             val prompt = TranslationCore.buildPrompt(
                 text = modelText,
@@ -98,7 +114,8 @@ class TranslationPipeline(
                 profile = effectiveInput.profile,
                 context = effectiveInput.context,
                 character = effectiveInput.character,
-                properNouns = properNouns
+                properNouns = properNouns,
+                atlasReferences = atlasReferences
             )
             val firstPass = engine.translate(prompt, maxTokens).trim()
             // Un modelo pequeño de traducción puede contestar al prompt con una
