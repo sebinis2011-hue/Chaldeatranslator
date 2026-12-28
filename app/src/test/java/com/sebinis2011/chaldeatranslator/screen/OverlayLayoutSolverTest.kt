@@ -21,8 +21,8 @@ class OverlayLayoutSolverTest {
         // 48 characters add 48/12 = 4 dp beyond the fixed 56 dp growth:
         // Spanish runs longer than the Japanese source line.
         assertEquals(260, result.width)
-        // Doubled source height plus 20 dp keeps wrapped Spanish visible.
-        assertEquals(100, result.height)
+        // Two estimated lines plus padding, without a fixed-height ceiling.
+        assertEquals(60, result.height)
     }
 
     @Test
@@ -30,6 +30,23 @@ class OverlayLayoutSolverTest {
         val source = IntBox(100, 1500, 700, 1540)
         val result = OverlayLayoutSolver.compute(source, textLength = 5000, params = params)
         assertEquals(360, result.width)
+        assertEquals(420, result.height)
+    }
+
+    @Test
+    fun wideSourceBlockIsNeverShrunkBelowItsDetectedWidth() {
+        val source = IntBox(100, 500, 900, 560)
+        val result = OverlayLayoutSolver.compute(source, textLength = 800, params = params)
+        assertTrue(result.width >= source.width)
+        assertTrue(result.left + result.width <= params.screenW)
+    }
+
+    @Test
+    fun longTranslationsGrowBeyondTheOldFixedHeightCap() {
+        val source = IntBox(100, 300, 700, 340)
+        val result = OverlayLayoutSolver.compute(source, textLength = 4000, params = params)
+        assertTrue(result.height > 220)
+        assertTrue(result.top + result.height <= params.screenH)
     }
 
     @Test
