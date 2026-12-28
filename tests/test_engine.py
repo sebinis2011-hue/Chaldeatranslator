@@ -21,6 +21,12 @@ class FakeResponse:
 
 
 class TestLlamaCppServerEngine(unittest.TestCase):
+    def test_invalid_timeout_env_falls_back_to_default(self):
+        with patch.dict("os.environ", {"CHALDEA_ENGINE_TIMEOUT": "abc"}):
+            self.assertEqual(LlamaCppServerEngine(base_url="http://x").timeout, 120.0)
+        with patch.dict("os.environ", {"CHALDEA_ENGINE_TIMEOUT": "-5"}):
+            self.assertEqual(LlamaCppServerEngine(base_url="http://x").timeout, 120.0)
+
     def test_translate_reads_openai_compatible_response(self):
         response = FakeResponse({
             "choices": [{"message": {"content": "  Hola, Master.  "}}]
