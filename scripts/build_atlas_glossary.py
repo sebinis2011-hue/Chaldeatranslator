@@ -3,7 +3,8 @@
 
 Downloads public game-data exports from the Atlas Academy API
 (https://api.atlasacademy.io, the community API for Fate/Grand Order) and
-generates a compact, spoiler-free proper-noun database:
+generates a compact names-only database. JP-only event and chapter names may
+still reveal metadata from content not yet released in NA:
 
   - glossary/modules/fgo_atlas_academy.json       (repo module, source of truth)
   - app/src/main/assets/glossary/atlas_names.json (runtime copy, kept in sync)
