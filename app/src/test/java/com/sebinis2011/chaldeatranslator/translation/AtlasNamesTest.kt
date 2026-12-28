@@ -29,6 +29,33 @@ class AtlasNamesTest {
     private val index = AtlasNamesIndex.from(entries)
 
     @Test
+    fun `duplicate display names preserve distinct Atlas entry types`() {
+        val duplicateIndex = AtlasNamesIndex.from(
+            listOf(
+                AtlasNameEntry(id = "svt-merlin", type = "servant", en = "Merlin"),
+                AtlasNameEntry(id = "skill-merlin", type = "skill", en = "Merlin"),
+            )
+        )
+        val matches = duplicateIndex.find("Merlin")
+        assertEquals(setOf("servant", "skill"), matches.map { it.entry.type }.toSet())
+        assertEquals(2, matches.map { it.entry.id }.distinct().size)
+    }
+
+    @Test
+    fun `enemy spot and quest names are excluded from runtime matching`() {
+        val restricted = AtlasNamesIndex.from(
+            listOf(
+                AtlasNameEntry(id = "enemy-1", type = "enemy", en = "Final Enemy"),
+                AtlasNameEntry(id = "spot-1", type = "spot", en = "Hidden Spot"),
+                AtlasNameEntry(id = "quest-1", type = "quest", en = "Secret Quest"),
+            )
+        )
+        assertTrue(restricted.find("Final Enemy").isEmpty())
+        assertTrue(restricted.find("Hidden Spot").isEmpty())
+        assertTrue(restricted.find("Secret Quest").isEmpty())
+    }
+
+    @Test
     fun `matches latin names on word boundaries`() {
         val matches = index.find("Emiya fights for Chaldea")
         assertTrue(matches.any { it.display == "Emiya" })
