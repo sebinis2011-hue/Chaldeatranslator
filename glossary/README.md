@@ -30,3 +30,18 @@ El archivo `fate.json` es el glosario agregado que consume la aplicación. Los a
 - No incluye perfiles, descripciones, funciones, buffs, diálogos, scripts ni texto de historia. Las exportaciones completas de Atlas pueden contener lore y datos argumentales que no se deben empaquetar como terminología spoiler-free.
 - `glossary/fate.json` conserva el glosario curado de 180 términos. El catálogo de nombres Atlas se mantiene separado para no convertir miles de nombres en reglas obligatorias de traducción.
 - Los módulos no contienen revelaciones argumentales.
+
+
+## Licencia y atribución de datos
+
+El catálogo derivado de Atlas Academy contiene datos publicados bajo Open Data Commons Attribution License 1.0 (ODC-BY 1.0). Al redistribuir o modificar estos datos, conserva una atribución visible:
+
+> Contains data from Atlas Academy API (https://api.atlasacademy.io/), licensed under ODC-BY 1.0.
+
+La licencia de los datos de Atlas Academy no sustituye ni modifica la licencia del código fuente de ChaldeaTranslator.
+
+## Uso de las localizaciones JP/EN
+
+Los alias japoneses e ingleses de Atlas Academy sirven para reconocer la entidad del juego. No obligan a conservar el inglés en el resultado español: los nombres de habilidades, Noble Phantasms, objetos, eventos, capítulos y equipamiento se traducen según el contexto. Los nombres propios de Servants y los términos fijos o preservados del glosario curado mantienen sus formas canónicas.
+
+El generador requiere Python 3.10 o posterior y debe ejecutarse con --refresh después de modificar su esquema para regenerar el módulo de origen y el recurso empaquetado.
