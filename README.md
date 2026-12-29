@@ -38,6 +38,8 @@ La compilación se realiza en el teléfono y puede tardar, calentar el dispositi
 
 Los prompts separan restricciones obligatorias de indicaciones de estilo y contexto. La terminología fija se envía como mapeo obligatorio; la terminología contextual se presenta como orientación. La solicitud usa temperatura `0` y desactiva el modo de razonamiento del modelo para traducción directa.
 
+La terminología en español (es-419) sigue la convención de la comunidad hispana y adopta las formas del parche comunitario de FGO (**Proyecto Grand Order** / **Rayshift Translate** y el wiki FGO/TYPE-MOON en español). El detalle y los créditos están en [glossary/README.md](glossary/README.md).
+
 La calidad literaria no se da por demostrada hasta probar el GGUF local con fragmentos representativos y referencias revisadas. Consulta [el protocolo de calidad](docs/TRANSLATION_QUALITY.md).
 
 ## Desarrollo y pruebas

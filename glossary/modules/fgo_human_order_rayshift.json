@@ -4,10 +4,13 @@
     "name": "Human Order, Rayshift y fundamentos",
     "canon_status": "official_confirmed",
     "spoiler_level": "none",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sources": [
       "https://anime.fate-go.jp/ep7-tv/special/word/",
-      "https://www.fate-go.jp/world/1st/"
+      "https://www.fate-go.jp/world/1st/",
+      "https://www.proyectograndorder.es/",
+      "https://github.com/rayshift/translatefgo",
+      "https://typemoon.fandom.com/es/wiki/Grand_Order"
     ]
   },
   "terms": [
@@ -32,11 +35,11 @@
         "人類史",
         "Human History"
       ],
-      "target": "Human History",
+      "target": "Historia Humana",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Historia que la humanidad ha construido y continuará construyendo. Distinguir de Human Order, que designa el principio que sostiene su continuidad y prosperidad."
+      "notes": "Historia que la humanidad ha construido y continuará construyendo. Distinguir de Human Order/Orden Humano, que designa el principio que sostiene su continuidad y prosperidad. Forma del parche en español (Proyecto Grand Order / Rayshift Translate)."
     },
     {
       "id": "human_order_foundation",
@@ -45,11 +48,11 @@
         "人理定礎",
         "Human Order Foundation"
       ],
-      "target": "Human Order Foundation",
-      "mode": "contextual",
+      "target": "Fundamento del Orden Humano",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Fundamento que sostiene Human Order. En el glosario oficial de Babylonia se explica que su valor expresa la importancia de cada punto histórico."
+      "notes": "Fundamento que sostiene al Orden Humano. En el glosario oficial de Babylonia se explica que su valor expresa la importancia de cada punto histórico. El wiki en español lo traduce como 'Fundamentos del Orden Humano'."
     },
     {
       "id": "human_order_foundation_value",
@@ -58,11 +61,11 @@
         "人理定礎値",
         "Human Order Foundation Value"
       ],
-      "target": "Human Order Foundation Value",
-      "mode": "contextual",
+      "target": "Valor del Fundamento del Orden Humano",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Valor que indica la importancia de un punto de la historia para el fundamento de Human Order."
+      "notes": "Valor que indica la importancia de un punto de la historia para el fundamento del Orden Humano. El wiki en español usa también 'Valor de Fundación del Orden Humano'."
     },
     {
       "id": "human_order_restoration",
@@ -71,11 +74,11 @@
         "人理修復",
         "Human Order Restoration"
       ],
-      "target": "Human Order Restoration",
-      "mode": "contextual",
+      "target": "Restauración del Orden Humano",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Misión de restaurar la continuidad de la historia humana mediante la resolución de las anomalías históricas."
+      "notes": "Misión de restaurar la continuidad de la historia humana mediante la resolución de las anomalías históricas. Forma alineada con el parche en español."
     },
     {
       "id": "human_order_protection_designation",
@@ -88,7 +91,106 @@
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Denominación que aparece en el texto oficial asociado a la misión original de Chaldea. No confundir con Grand Order como término de la misión ni con Grand como rango."
+      "notes": "Denominación institucional que aparece en el texto oficial asociado a la misión original de Chaldea. No confundir con Grand Order como término de la misión ni con Grand como rango. Sin forma en español confirmada por la comunidad; se conserva la denominación institucional."
+    },
+    {
+      "id": "human_order_revision",
+      "category": "fgo_story",
+      "source": [
+        "人理再編",
+        "Human Order Revision"
+      ],
+      "target": "Revisión del Orden Humano",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Segunda crisis que enfrenta Chaldea: el blanqueamiento del mundo proclamado por el Dios Alienígena y los Crypters. El incidente completo es el 'Incidente de Revisión del Orden Humano' (人理再編事件). Forma del wiki/parche en español."
+    },
+    {
+      "id": "incineration_of_human_order",
+      "category": "fgo_story",
+      "source": [
+        "人理焼却",
+        "Human Order Incineration"
+      ],
+      "target": "Incineración del Orden Humano",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Primera crisis de Chaldea: el plan de Goetia para erradicar a la humanidad. El incidente completo es el 'Incidente de Incineración del Orden Humano' (人理焼却事件). Forma del wiki/parche en español."
+    },
+    {
+      "id": "remnant_order",
+      "category": "fgo_story",
+      "source": [
+        "レムナントオーダー",
+        "Remnant Order"
+      ],
+      "target": "Orden Remanente",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Misión de resolver lo que quedó tras la destrucción de Goetia: los cuatro Dioses Demonio supervivientes y las sub-singularidades asociadas. Se mantiene diferenciado de Epic of Remnant, el título oficial del arco 1.5."
+    },
+    {
+      "id": "proper_human_history",
+      "category": "fgo_story",
+      "source": [
+        "汎人類史",
+        "Proper Human History",
+        "Pan-Human History"
+      ],
+      "target": "Gran Historia del Hombre",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "La historia de los 'ganadores' que conduce al presente y que los Lostbelts suplantan. El wiki en español la llama 'Gran Historia del Hombre'; en inglés se usa Proper/Pan-Human History."
+    },
+    {
+      "id": "lost_depth",
+      "category": "fgo_story",
+      "source": [
+        "異聞深度",
+        "Lost Depth"
+      ],
+      "target": "Profundidad Perdida",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Rango que mide cuánto se ha desviado un Lostbelt respecto a la Gran Historia del Hombre. Forma del wiki en español."
+    },
+    {
+      "id": "alien_god",
+      "category": "fgo_story",
+      "source": [
+        "異星の神",
+        "Alien God"
+      ],
+      "target": "Dios Alienígena",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Entidad responsable del blanqueamiento del mundo en la Parte 2.0. El wiki en español alterna 'Dios Alien' y 'Dios Alienígena'; se prefiere la forma plena en español."
+    },
+    {
+      "id": "mobile_singularity",
+      "category": "fgo_story",
+      "source": [
+        "移動特異点",
+        "Mobile Singularity"
+      ],
+      "target": "Singularidad Móvil",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Singularidad que se desplaza con su portador (p. ej. viajeros dimensionales como Miyamoto Musashi). Forma del wiki en español."
     },
     {
       "id": "manifestation",
@@ -123,12 +225,12 @@
         "亜種特異点",
         "Pseudo-Singularity"
       ],
-      "target": "Pseudo-Singularity",
-      "mode": "contextual",
+      "target": "Pseudo-Singularidad",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
       "part": "1.5",
-      "notes": "Concepto central de Epic of Remnant (Parte 1.5): singularidades remanentes posteriores a la Parte 1. Distinguir de Singularity (特異点)."
+      "notes": "Concepto central de Epic of Remnant (Parte 1.5): singularidades remanentes posteriores a la Parte 1. Distinguir de Singularity (特異点). Los títulos de capítulo ya usan 'Pseudo-Singularidad'."
     },
     {
       "id": "epic_of_remnant",
@@ -203,11 +305,11 @@
         "人理",
         "Human Order"
       ],
-      "target": "Human Order",
-      "mode": "contextual",
+      "target": "Orden Humano",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Concepto transversal (Human Order Foundation, Human Order Restoration). Conservar la forma inglesa como término establecido; no traducir como 'orden humana'."
+      "notes": "Concepto transversal que sostiene la continuidad y prosperidad de la humanidad. El parche en español (Proyecto Grand Order / Rayshift Translate) y el wiki lo traducen como 'Orden Humano'; no usar la forma inglesa."
     },
     {
       "id": "fujimaru_ritsuka",

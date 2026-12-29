@@ -103,13 +103,14 @@ object TranslationCore {
                         atlasReferences.joinToString(" | ") + "."
                 )
                 add(
-                    "Convención de la comunidad FGO hispana: las formas japonesas e inglesas anteriores son alias de " +
-                        "reconocimiento. Conserva en inglés los nombres propios y rótulos del juego (Servants, Craft " +
-                        "Essences, Command/Mystic Codes, objetos, materiales, eventos, habilidades, Noble Phantasms, " +
-                        "clases, rasgos, atributos y alineaciones) tal como aparecen en el cliente oficial. Traduce al " +
-                        "español latinoamericano los rótulos de capítulos y arcos de la historia principal y los términos " +
-                        "comunes ya establecidos del glosario (p. ej. Invocación, Ascensión, Puntos de amistad, Puntos de " +
-                        "vínculo, Habilidades anexables, Interludio y los efectos de estado)."
+                    "Convención de la comunidad FGO hispana (parche Proyecto Grand Order / Rayshift Translate): las " +
+                        "formas japonesas e inglesas anteriores son alias de reconocimiento. Conserva en inglés los " +
+                        "nombres propios y rótulos del juego (Servants, Craft Essences, Command/Mystic Codes, objetos, " +
+                        "materiales, eventos, habilidades, Noble Phantasms, clases, rasgos, atributos y alineaciones) tal " +
+                        "como aparecen en el cliente oficial. Traduce al español latinoamericano los rótulos de capítulos " +
+                        "y arcos de la historia principal y los términos comunes ya establecidos del glosario (p. ej. " +
+                        "Invocación, Ascensión, Puntos de amistad, Puntos de vínculo, Habilidades anexables, Interludio " +
+                        "y los efectos de estado)."
                 )
             }
             glossary.terms.filter { term ->
