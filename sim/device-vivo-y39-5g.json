@@ -1,0 +1,49 @@
+{
+  "schema": "chaldea-translator.device-profile/1",
+  "label": "vivo Y39 5G (V2436) del usuario",
+  "capturedFor": "Pruebas de ChaldeaTranslator (OCR + traducción local)",
+  "device": {
+    "manufacturer": "vivo",
+    "marketingName": "vivo Y39 5G",
+    "modelNumbers": ["V2436", "V2443"],
+    "codename": "v2436",
+    "os": "Android 16",
+    "osSkin": "Funtouch OS",
+    "sdkInt": 36,
+    "supportedAbis": ["arm64-v8a", "armeabi-v7a"],
+    "primaryAbi": "arm64-v8a",
+    "soc": "Qualcomm Snapdragon 4 Gen 2 (SM4450, 4 nm)",
+    "cpuArch": "ARMv8.2-A (AArch64)",
+    "cpu": "Octa-core: 2x2.2 GHz Cortex-A78 + 6x1.95 GHz Cortex-A55",
+    "gpu": "Adreno 613",
+    "ramBytes": 8589934592,
+    "ramLabel": "8 GB",
+    "storageOptions": ["128 GB UFS 2.2", "256 GB UFS 2.2"],
+    "battery": "6500 mAh, carga 44 W"
+  },
+  "display": {
+    "type": "IPS LCD, 120 Hz",
+    "widthPx": 720,
+    "heightPx": 1608,
+    "diagonalInches": 6.68,
+    "aspectRatio": "20:9",
+    "physicalDpi": 264,
+    "densityDpiBucket": 320,
+    "density": 2.0,
+    "logicalDp": { "width": 360, "height": 804 }
+  },
+  "implicationsForApp": {
+    "apkBuilt": "app-arm64-v8a-debug.apk",
+    "lowMemoryHeuristics": "RAM >= 6 GB -> modo normal (sin reducción de hilos/contexto por poca RAM)",
+    "mediaProjection": "La captura de pantalla y el overlay dependen de Funtouch OS; requiere consentimiento del sistema por sesión",
+    "note": "La resolución 720x1608 con densidad 2.0 implica un viewport lógico de 360x804 dp para el overlay."
+  },
+  "verified": {
+    "hardware": "GSMArena (vivo Y39 5G, modelos V2443/V2436)",
+    "androidSdk36": "DevCheck (vivo v2436, SDK 36 observado)"
+  },
+  "derived": [
+    "densityDpiBucket=320 y logicalDp=360x804 son derivados del panel (~264 ppi); el sistema puede fijar otro bucket.",
+    "physicalDpi calculado: sqrt(720^2+1608^2)/6.68 = 263.7"
+  ]
+}

@@ -234,6 +234,15 @@
     "bytes": 32280
   },
   {
+    "warId": 300,
+    "name": "序／2017年 12月26日",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap300.png",
+    "file": "war300_banner.png",
+    "http": "200",
+    "bytes": 56679
+  },
+  {
     "warId": 301,
     "name": "Lostbelt No.1 / 永久凍土帝国 アナスタシア",
     "kind": "banner",
@@ -340,5 +349,95 @@
     "file": "war311_banner.png",
     "http": "200",
     "bytes": 73683
+  },
+  {
+    "warId": 400,
+    "name": "奏章プロローグ",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap400.png",
+    "file": "war400_banner.png",
+    "http": "200",
+    "bytes": 38975
+  },
+  {
+    "warId": 401,
+    "name": "-",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap401.png",
+    "file": "war401_banner.png",
+    "http": "200",
+    "bytes": 48769
+  },
+  {
+    "warId": 402,
+    "name": "奏章Ⅰ",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap402.png",
+    "file": "war402_banner.png",
+    "http": "200",
+    "bytes": 73510
+  },
+  {
+    "warId": 403,
+    "name": "奏章Ⅱ",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap403.png",
+    "file": "war403_banner.png",
+    "http": "200",
+    "bytes": 70206
+  },
+  {
+    "warId": 404,
+    "name": "奏章Ⅲ",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap405.png",
+    "file": "war404_banner.png",
+    "http": "200",
+    "bytes": 70768
+  },
+  {
+    "warId": 405,
+    "name": "奏章Ⅳ",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap405.png",
+    "file": "war405_banner.png",
+    "http": "200",
+    "bytes": 70768
+  },
+  {
+    "warId": 406,
+    "name": "終章_序",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap406.png",
+    "file": "war406_banner.png",
+    "http": "200",
+    "bytes": 76941
+  },
+  {
+    "warId": 500,
+    "name": "アフタータイムのはじまり",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap500.png",
+    "file": "war500_banner.png",
+    "http": "200",
+    "bytes": 54805
+  },
+  {
+    "warId": 501,
+    "name": "？？？編",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap502.png",
+    "file": "war501_banner.png",
+    "http": "200",
+    "bytes": 80335
+  },
+  {
+    "warId": 503,
+    "name": "-",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap503.png",
+    "file": "war503_banner.png",
+    "http": "200",
+    "bytes": 85273
   }
 ]
