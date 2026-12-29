@@ -18,8 +18,15 @@ object ChaldeaPrefs {
     const val KEY_CORRECT_OCR = "correct_ocr"  // por defecto desactivado
     const val KEY_LEARN_TERMS = "learn_terms"  // por defecto activado
     const val KEY_SYNC_URL = "sync_url"
+    const val KEY_OCR_SOURCE = "ocr_source"    // auto | ja | en
 
     const val THREADS_AUTO = 0
+
+    // Idioma del juego que se va a traducir. El reconocedor empaquetado es
+    // multilingüe: la etiqueta es una pista para el emparejamiento de script.
+    const val OCR_SOURCE_AUTO = "auto"
+    const val OCR_SOURCE_JA = "ja"
+    const val OCR_SOURCE_EN = "en"
 
     /** Valor de reserva si no se puede leer la frecuencia de la CPU. */
     const val DEFAULT_THREADS = 4
@@ -36,6 +43,10 @@ object ChaldeaPrefs {
     fun syncUrl(context: Context): String =
         prefs(context).getString(KEY_SYNC_URL, "").orEmpty()
 
+    /** Idioma de origen del OCR: auto, japonés o inglés. Por defecto auto. */
+    fun ocrSource(context: Context): String =
+        prefs(context).getString(KEY_OCR_SOURCE, OCR_SOURCE_AUTO) ?: OCR_SOURCE_AUTO
+
     fun setThreads(context: Context, threads: Int) {
         prefs(context).edit().putInt(KEY_THREADS, threads).apply()
     }
@@ -50,6 +61,14 @@ object ChaldeaPrefs {
 
     fun setSyncUrl(context: Context, url: String) {
         prefs(context).edit().putString(KEY_SYNC_URL, url.trim()).apply()
+    }
+
+    fun setOcrSource(context: Context, source: String) {
+        val value = when (source) {
+            OCR_SOURCE_JA, OCR_SOURCE_EN -> source
+            else -> OCR_SOURCE_AUTO
+        }
+        prefs(context).edit().putString(KEY_OCR_SOURCE, value).apply()
     }
 
     /**
