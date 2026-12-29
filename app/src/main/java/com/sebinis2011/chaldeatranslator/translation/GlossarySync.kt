@@ -20,7 +20,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * Formatos admitidos:
  *  1. El esquema propio de la app (GlossaryDocument: `{"terms":[...]}`).
  *  2. El export de Servants de Atlas Academy (array JSON, p. ej.
- *     `https://api.atlasacademy.io/export/JP/nice_servant.json`). Se emparejan
+ *     `https://api.atlasacademy.io/export/JP/basic_servant.json`). Se emparejan
  *     los nombres en japonés (JP) y en inglés (NA) por `id`; basta con pegar una
  *     de las dos URLs, porque la app descarga la otra región por su cuenta.
  */
@@ -36,7 +36,7 @@ object GlossarySync {
         val element = runCatching { json.parseToJsonElement(body) }.getOrNull()
         if (region != null && element is JsonArray && looksLikeServants(element)) {
             val otherRegion = if (region == "JP") "NA" else "JP"
-            val otherBody = fetch(counterpart(trimmed, region, otherRegion))
+            val otherBody = fetch(counterpartUrl(trimmed, region, otherRegion))
             val jpText = if (region == "JP") body else otherBody
             val naText = if (region == "NA") body else otherBody
             UserGlossary.addMissing(context, servantTermsFromExports(jpText, naText))
@@ -90,8 +90,14 @@ object GlossarySync {
         else -> null
     }
 
-    private fun counterpart(url: String, from: String, to: String): String =
-        url.replace("/$from/", "/$to/")
+    /**
+     * Sustituye la región de la URL por la contraria. Insensible a mayúsculas:
+     * si el usuario pegó una URL con "/jp/" en minúsculas, antes se devolvía
+     * la misma URL y las dos "regiones" descargadas eran la misma, con lo que
+     * el emparejamiento JP/EN no añadía ningún término.
+     */
+    fun counterpartUrl(url: String, from: String, to: String): String =
+        url.replace(Regex("/$from/", RegexOption.IGNORE_CASE), "/$to/")
 
     private fun fetch(url: String): String {
         require(url.startsWith("http://") || url.startsWith("https://")) {

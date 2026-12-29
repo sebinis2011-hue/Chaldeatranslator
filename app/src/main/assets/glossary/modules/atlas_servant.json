@@ -1,0 +1,3034 @@
+{
+ "metadata": {
+  "name": "Servants (Atlas Academy)",
+  "version": "2.1.0",
+  "language": "es-419",
+  "attribution": "Contains data from Atlas Academy API (https://api.atlasacademy.io/), licensed under ODC-BY 1.0."
+ },
+ "terms": [
+  {
+   "id": "atlas_svt_1000100",
+   "category": "servant",
+   "source": [
+    "パッションリップ"
+   ],
+   "target": "Passionlip",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1000200",
+   "category": "servant",
+   "source": [
+    "メルトリリス"
+   ],
+   "target": "Meltryllis",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1000300",
+   "category": "servant",
+   "source": [
+    "殺生院キアラ"
+   ],
+   "target": "Sessyoin Kiara",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1000400",
+   "category": "servant",
+   "source": [
+    "メカエリチャン"
+   ],
+   "target": "Mecha Eli-chan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1000500",
+   "category": "servant",
+   "source": [
+    "メカエリチャンⅡ号機"
+   ],
+   "target": "Mecha Eli-chan Mk.II",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1000800",
+   "category": "servant",
+   "source": [
+    "シトナイ"
+   ],
+   "target": "Sitonai",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1000900",
+   "category": "servant",
+   "source": [
+    "キングプロテア"
+   ],
+   "target": "Kingprotea",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_100100",
+   "category": "servant",
+   "source": [
+    "アルトリア・ペンドラゴン"
+   ],
+   "target": "Altria Pendragon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001000",
+   "category": "servant",
+   "source": [
+    "蘆屋道満"
+   ],
+   "target": "Ashiya Douman",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001100",
+   "category": "servant",
+   "source": [
+    "マナナン・マク・リール〔バゼット〕"
+   ],
+   "target": "Manannan mac Lir",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001200",
+   "category": "servant",
+   "source": [
+    "太歳星君"
+   ],
+   "target": "Taisui Xingjun",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001300",
+   "category": "servant",
+   "source": [
+    "スーパーバニヤン"
+   ],
+   "target": "Super Bunyan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001500",
+   "category": "servant",
+   "source": [
+    "グレゴリー・ラスプーチン"
+   ],
+   "target": "Grigori Rasputin",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001600",
+   "category": "servant",
+   "source": [
+    "ラーヴァ／ティアマト"
+   ],
+   "target": "Larva/Tiamat",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001700",
+   "category": "servant",
+   "source": [
+    "ひびき＆千鍵"
+   ],
+   "target": "Hibiki & Chikagi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1001800",
+   "category": "servant",
+   "source": [
+    "カズラドロップ"
+   ],
+   "target": "Kazuradrop",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_100300",
+   "category": "servant",
+   "source": [
+    "アルトリア・ペンドラゴン〔リリィ〕"
+   ],
+   "target": "Altria Pendragon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_100500",
+   "category": "servant",
+   "source": [
+    "ネロ・クラウディウス"
+   ],
+   "target": "Nero Claudius",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_100600",
+   "category": "servant",
+   "source": [
+    "ネロ・クラウディウス〔ブライド〕"
+   ],
+   "target": "Nero Claudius",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_100700",
+   "category": "servant",
+   "source": [
+    "ガウェイン"
+   ],
+   "target": "Gawain",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_100800",
+   "category": "servant",
+   "source": [
+    "ジークフリート"
+   ],
+   "target": "Siegfried",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_100900",
+   "category": "servant",
+   "source": [
+    "モードレッド"
+   ],
+   "target": "Mordred",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_101000",
+   "category": "servant",
+   "source": [
+    "エリザベート・バートリー〔ブレイブ〕"
+   ],
+   "target": "Elisabeth Báthory",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_101200",
+   "category": "servant",
+   "source": [
+    "ベディヴィエール"
+   ],
+   "target": "Bedivere",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_101300",
+   "category": "servant",
+   "source": [
+    "ガイウス・ユリウス・カエサル"
+   ],
+   "target": "Gaius Julius Caesar",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_101400",
+   "category": "servant",
+   "source": [
+    "フェルグス・マック・ロイ"
+   ],
+   "target": "Fergus mac Róich",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_101700",
+   "category": "servant",
+   "source": [
+    "宮本武蔵"
+   ],
+   "target": "Miyamoto Musashi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_101800",
+   "category": "servant",
+   "source": [
+    "アルテラ"
+   ],
+   "target": "Altera",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_101900",
+   "category": "servant",
+   "source": [
+    "ラーマ"
+   ],
+   "target": "Rama",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_102000",
+   "category": "servant",
+   "source": [
+    "ランスロット"
+   ],
+   "target": "Lancelot",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_102200",
+   "category": "servant",
+   "source": [
+    "ジル・ド・レェ"
+   ],
+   "target": "Gilles de Rais",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_102600",
+   "category": "servant",
+   "source": [
+    "シュヴァリエ・デオン"
+   ],
+   "target": "Chevalier d'Eon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_102700",
+   "category": "servant",
+   "source": [
+    "沖田総司"
+   ],
+   "target": "Okita Souji",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_102800",
+   "category": "servant",
+   "source": [
+    "両儀式"
+   ],
+   "target": "Ryougi Shiki",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_102900",
+   "category": "servant",
+   "source": [
+    "アーサー・ペンドラゴン〔プロトタイプ〕"
+   ],
+   "target": "Arthur Pendragon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103000",
+   "category": "servant",
+   "source": [
+    "鈴鹿御前"
+   ],
+   "target": "Suzuka Gozen",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103100",
+   "category": "servant",
+   "source": [
+    "フランケンシュタイン"
+   ],
+   "target": "Frankenstein",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103200",
+   "category": "servant",
+   "source": [
+    "柳生但馬守宗矩"
+   ],
+   "target": "Yagyu Tajima-no-kami Munenori",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103300",
+   "category": "servant",
+   "source": [
+    "シグルド"
+   ],
+   "target": "Sigurd",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103500",
+   "category": "servant",
+   "source": [
+    "ディルムッド・オディナ"
+   ],
+   "target": "Diarmuid Ua Duibhne",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103600",
+   "category": "servant",
+   "source": [
+    "蘭陵王"
+   ],
+   "target": "Prince of Lan Ling",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103700",
+   "category": "servant",
+   "source": [
+    "紅閻魔"
+   ],
+   "target": "Beni-Enma",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103800",
+   "category": "servant",
+   "source": [
+    "イアソン"
+   ],
+   "target": "Jason",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_103900",
+   "category": "servant",
+   "source": [
+    "ラクシュミー・バーイー"
+   ],
+   "target": "Lakshmi Bai",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104000",
+   "category": "servant",
+   "source": [
+    "葛飾北斎"
+   ],
+   "target": "Katsushika Hokusai",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104100",
+   "category": "servant",
+   "source": [
+    "アストルフォ"
+   ],
+   "target": "Astolfo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104200",
+   "category": "servant",
+   "source": [
+    "ディオスクロイ"
+   ],
+   "target": "Dioscuri",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104300",
+   "category": "servant",
+   "source": [
+    "ローラン"
+   ],
+   "target": "Roland",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104400",
+   "category": "servant",
+   "source": [
+    "斎藤一"
+   ],
+   "target": "Saito Hajime",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104500",
+   "category": "servant",
+   "source": [
+    "巴御前"
+   ],
+   "target": "Tomoe Gozen",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104600",
+   "category": "servant",
+   "source": [
+    "伊吹童子"
+   ],
+   "target": "Ibuki-Douji",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104700",
+   "category": "servant",
+   "source": [
+    "渡辺綱"
+   ],
+   "target": "Watanabe-no-Tsuna",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104800",
+   "category": "servant",
+   "source": [
+    "カルナ〔サンタ〕"
+   ],
+   "target": "Karna",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_104900",
+   "category": "servant",
+   "source": [
+    "千子村正"
+   ],
+   "target": "Senji Muramasa",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105000",
+   "category": "servant",
+   "source": [
+    "妖精騎士ガウェイン"
+   ],
+   "target": "Tam Lin Gawain",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105200",
+   "category": "servant",
+   "source": [
+    "シャルルマーニュ"
+   ],
+   "target": "Charlemagne",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105300",
+   "category": "servant",
+   "source": [
+    "徴姉妹"
+   ],
+   "target": "Hai Bà Trưng",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105400",
+   "category": "servant",
+   "source": [
+    "ガレス"
+   ],
+   "target": "Gareth",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105500",
+   "category": "servant",
+   "source": [
+    "山南敬助"
+   ],
+   "target": "Yamanami Keisuke",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105600",
+   "category": "servant",
+   "source": [
+    "メドゥーサ"
+   ],
+   "target": "Medusa",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105700",
+   "category": "servant",
+   "source": [
+    "セタンタ"
+   ],
+   "target": "Sétanta",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105800",
+   "category": "servant",
+   "source": [
+    "テセウス"
+   ],
+   "target": "Thēseus",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_105900",
+   "category": "servant",
+   "source": [
+    "ヤマトタケル"
+   ],
+   "target": "Yamato Takeru",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_106000",
+   "category": "servant",
+   "source": [
+    "宮本伊織"
+   ],
+   "target": "Miyamoto Iori",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_106100",
+   "category": "servant",
+   "source": [
+    "リチャードⅠ世"
+   ],
+   "target": "Richard I",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1100100",
+   "category": "servant",
+   "source": [
+    "アンリマユ"
+   ],
+   "target": "Aŋra Mainiiu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1100400",
+   "category": "servant",
+   "source": [
+    "ゴルゴーン"
+   ],
+   "target": "Gorgon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1100500",
+   "category": "servant",
+   "source": [
+    "ヘシアン・ロボ"
+   ],
+   "target": "Hessian Lobo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1100600",
+   "category": "servant",
+   "source": [
+    "アントニオ・サリエリ"
+   ],
+   "target": "Antonio Salieri",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1100700",
+   "category": "servant",
+   "source": [
+    "織田信長"
+   ],
+   "target": "Oda Nobunaga",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1100900",
+   "category": "servant",
+   "source": [
+    "スペース・イシュタル"
+   ],
+   "target": "Space Ishtar",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101000",
+   "category": "servant",
+   "source": [
+    "平景清"
+   ],
+   "target": "Taira-no-Kagekiyo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101100",
+   "category": "servant",
+   "source": [
+    "カーマ"
+   ],
+   "target": "Kama",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101200",
+   "category": "servant",
+   "source": [
+    "謎の蘭丸X"
+   ],
+   "target": "Mysterious Ranmaru X",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101300",
+   "category": "servant",
+   "source": [
+    "マリー・アントワネット〔オルタ〕"
+   ],
+   "target": "Marie Antoinette",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101400",
+   "category": "servant",
+   "source": [
+    "宇津見エリセ"
+   ],
+   "target": "Utsumi Erice",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101500",
+   "category": "servant",
+   "source": [
+    "ニトクリス〔オルタ〕"
+   ],
+   "target": "Nitocris",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101600",
+   "category": "servant",
+   "source": [
+    "クロエ・フォン・アインツベルン"
+   ],
+   "target": "Chloe von Einzbern",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101700",
+   "category": "servant",
+   "source": [
+    "巌窟王 モンテ・クリスト"
+   ],
+   "target": "Monte Cristo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_1101800",
+   "category": "servant",
+   "source": [
+    "源頼光／丑御前"
+   ],
+   "target": "Minamoto-no-Raikou/Ushi Gozen",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_200100",
+   "category": "servant",
+   "source": [
+    "エミヤ"
+   ],
+   "target": "Emiya",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_200200",
+   "category": "servant",
+   "source": [
+    "ギルガメッシュ"
+   ],
+   "target": "Gilgamesh",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_200300",
+   "category": "servant",
+   "source": [
+    "ロビンフッド"
+   ],
+   "target": "Robin Hood",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_200500",
+   "category": "servant",
+   "source": [
+    "アタランテ"
+   ],
+   "target": "Atalante",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_200600",
+   "category": "servant",
+   "source": [
+    "ダビデ"
+   ],
+   "target": "David",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_200800",
+   "category": "servant",
+   "source": [
+    "トリスタン"
+   ],
+   "target": "Tristan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_200900",
+   "category": "servant",
+   "source": [
+    "オリオン"
+   ],
+   "target": "Orion",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201000",
+   "category": "servant",
+   "source": [
+    "ビリー・ザ・キッド"
+   ],
+   "target": "Billy the Kid",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201100",
+   "category": "servant",
+   "source": [
+    "ニコラ・テスラ"
+   ],
+   "target": "Nikola Tesla",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201200",
+   "category": "servant",
+   "source": [
+    "エウリュアレ"
+   ],
+   "target": "Euryale",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201300",
+   "category": "servant",
+   "source": [
+    "アーラシュ"
+   ],
+   "target": "Arash",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201400",
+   "category": "servant",
+   "source": [
+    "俵藤太"
+   ],
+   "target": "Tawara Touta",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201500",
+   "category": "servant",
+   "source": [
+    "アルジュナ"
+   ],
+   "target": "Arjuna",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201600",
+   "category": "servant",
+   "source": [
+    "エミヤ〔オルタ〕"
+   ],
+   "target": "Emiya",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_201800",
+   "category": "servant",
+   "source": [
+    "子ギル"
+   ],
+   "target": "Gilgamesh",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_202000",
+   "category": "servant",
+   "source": [
+    "イシュタル"
+   ],
+   "target": "Ishtar",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_202200",
+   "category": "servant",
+   "source": [
+    "アルテラ・ザ・サン〔タ〕"
+   ],
+   "target": "Attila the San",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_202300",
+   "category": "servant",
+   "source": [
+    "ジェームズ・モリアーティ"
+   ],
+   "target": "James Moriarty",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_202500",
+   "category": "servant",
+   "source": [
+    "アン・ボニー＆メアリー・リード"
+   ],
+   "target": "Anne Bonny & Mary Read",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_202800",
+   "category": "servant",
+   "source": [
+    "エレナ・ブラヴァツキー"
+   ],
+   "target": "Helena Blavatsky",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_202900",
+   "category": "servant",
+   "source": [
+    "浅上藤乃"
+   ],
+   "target": "Asagami Fujino",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203000",
+   "category": "servant",
+   "source": [
+    "ケイローン"
+   ],
+   "target": "Chiron",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203100",
+   "category": "servant",
+   "source": [
+    "ナポレオン"
+   ],
+   "target": "Napoleon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203200",
+   "category": "servant",
+   "source": [
+    "ジャンヌ・ダルク"
+   ],
+   "target": "Jeanne d'Arc",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203300",
+   "category": "servant",
+   "source": [
+    "アシュヴァッターマン"
+   ],
+   "target": "Aśvatthāman",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203400",
+   "category": "servant",
+   "source": [
+    "ウィリアム・テル"
+   ],
+   "target": "William Tell",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203500",
+   "category": "servant",
+   "source": [
+    "パリス"
+   ],
+   "target": "Paris",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203600",
+   "category": "servant",
+   "source": [
+    "刑部姫"
+   ],
+   "target": "Osakabehime",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203700",
+   "category": "servant",
+   "source": [
+    "カラミティ・ジェーン"
+   ],
+   "target": "Calamity Jane",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203800",
+   "category": "servant",
+   "source": [
+    "超人オリオン"
+   ],
+   "target": "Super Orion",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_203900",
+   "category": "servant",
+   "source": [
+    "ナイチンゲール〔サンタ〕"
+   ],
+   "target": "Florence Nightingale",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204000",
+   "category": "servant",
+   "source": [
+    "清少納言"
+   ],
+   "target": "Sei Shounagon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204100",
+   "category": "servant",
+   "source": [
+    "織田信勝"
+   ],
+   "target": "Oda Nobukatsu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204200",
+   "category": "servant",
+   "source": [
+    "イリヤスフィール・フォン・アインツベルン"
+   ],
+   "target": "Illyasviel von Einzbern",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204300",
+   "category": "servant",
+   "source": [
+    "妖精騎士トリスタン"
+   ],
+   "target": "Tam Lin Tristan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204400",
+   "category": "servant",
+   "source": [
+    "アナスタシア＆ヴィイ"
+   ],
+   "target": "Anastasia & Viy",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204500",
+   "category": "servant",
+   "source": [
+    "ゼノビア"
+   ],
+   "target": "Zenobia",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204600",
+   "category": "servant",
+   "source": [
+    "源為朝"
+   ],
+   "target": "Minamoto-no-Tametomo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204700",
+   "category": "servant",
+   "source": [
+    "高杉晋作"
+   ],
+   "target": "Takasugi Shinsaku",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204800",
+   "category": "servant",
+   "source": [
+    "ドゥルガー"
+   ],
+   "target": "Durgā",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_204900",
+   "category": "servant",
+   "source": [
+    "ＵＤＫ－バーゲスト"
+   ],
+   "target": "UDK-Barghest",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_205000",
+   "category": "servant",
+   "source": [
+    "プトレマイオス"
+   ],
+   "target": "Ptolemaîos",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_205100",
+   "category": "servant",
+   "source": [
+    "杉谷善住坊"
+   ],
+   "target": "Sugitani Zenjubou",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_205200",
+   "category": "servant",
+   "source": [
+    "雑賀孫一"
+   ],
+   "target": "Saika Magoichi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_205300",
+   "category": "servant",
+   "source": [
+    "ツタンカーメン"
+   ],
+   "target": "Tutankhamun",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2300300",
+   "category": "servant",
+   "source": [
+    "大いなる石像神"
+   ],
+   "target": "Great Stone Statue God",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2300500",
+   "category": "servant",
+   "source": [
+    "アーキタイプ：アース"
+   ],
+   "target": "Archetype: EARTH",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2300600",
+   "category": "servant",
+   "source": [
+    "ＢＢドバイ"
+   ],
+   "target": "BB Dubai",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2300700",
+   "category": "servant",
+   "source": [
+    "岸波白野"
+   ],
+   "target": "Kishinami Hakuno",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2300900",
+   "category": "servant",
+   "source": [
+    "謎の代行者C.I.E.L"
+   ],
+   "target": "Mysterious Executor C.I.E.L",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2301000",
+   "category": "servant",
+   "source": [
+    "テノチティトラン"
+   ],
+   "target": "Tenochtitlan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500100",
+   "category": "servant",
+   "source": [
+    "アビゲイル・ウィリアムズ"
+   ],
+   "target": "Abigail Williams",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500300",
+   "category": "servant",
+   "source": [
+    "謎のヒロインXX"
+   ],
+   "target": "Mysterious Heroine XX",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500400",
+   "category": "servant",
+   "source": [
+    "楊貴妃"
+   ],
+   "target": "Yang Guifei",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500500",
+   "category": "servant",
+   "source": [
+    "ボイジャー"
+   ],
+   "target": "Voyager",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500600",
+   "category": "servant",
+   "source": [
+    "ヴァン・ゴッホ"
+   ],
+   "target": "Van Gogh",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500700",
+   "category": "servant",
+   "source": [
+    "アビゲイル・ウィリアムズ〔夏〕"
+   ],
+   "target": "Abigail Williams",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500800",
+   "category": "servant",
+   "source": [
+    "謎のアイドルX〔オルタ〕"
+   ],
+   "target": "Mysterious Idol X",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2500900",
+   "category": "servant",
+   "source": [
+    "闇のコヤンスカヤ"
+   ],
+   "target": "Koyanskaya of Dark",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2501000",
+   "category": "servant",
+   "source": [
+    "ジャック・ド・モレー"
+   ],
+   "target": "Jacques de Molay",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2501100",
+   "category": "servant",
+   "source": [
+    "ククルカン"
+   ],
+   "target": "Kukulcan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2501200",
+   "category": "servant",
+   "source": [
+    "ノクナレア・ヤラアーンドゥ"
+   ],
+   "target": "Cnoc na Riabh Yaraändoo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2501300",
+   "category": "servant",
+   "source": [
+    "ワンジナ"
+   ],
+   "target": "Wandjina",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2501400",
+   "category": "servant",
+   "source": [
+    "蒼崎青子"
+   ],
+   "target": "Aozaki Aoko",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2501600",
+   "category": "servant",
+   "source": [
+    "謎のヒロインXX〔オルタ〕"
+   ],
+   "target": "Mysterious Heroine XX",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800100",
+   "category": "servant",
+   "source": [
+    "オベロン"
+   ],
+   "target": "Oberon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800200",
+   "category": "servant",
+   "source": [
+    "ヘファイスティオン"
+   ],
+   "target": "Hephaistíon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800300",
+   "category": "servant",
+   "source": [
+    "レディ・アヴァロン"
+   ],
+   "target": "Lady Avalon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800400",
+   "category": "servant",
+   "source": [
+    "九紋竜エリザ"
+   ],
+   "target": "Elisa the Nine-Tattooed Dragon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800500",
+   "category": "servant",
+   "source": [
+    "トラロック"
+   ],
+   "target": "Tlāloc",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800600",
+   "category": "servant",
+   "source": [
+    "ケット・クー・ミコケル"
+   ],
+   "target": "Cait Cú MikoCer",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800700",
+   "category": "servant",
+   "source": [
+    "アレッサンドロ・ディ・カリオストロ"
+   ],
+   "target": "Alessandro di Cagliostro",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800800",
+   "category": "servant",
+   "source": [
+    "アビゲイル・ウィリアムズ〔サンタ〕"
+   ],
+   "target": "Abigail Williams",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_2800900",
+   "category": "servant",
+   "source": [
+    "ファンタズムーン"
+   ],
+   "target": "Phantasmoon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300100",
+   "category": "servant",
+   "source": [
+    "クー・フーリン"
+   ],
+   "target": "Cú Chulainn",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300300",
+   "category": "servant",
+   "source": [
+    "ヴラド三世〔EXTRA〕"
+   ],
+   "target": "Vlad III",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300400",
+   "category": "servant",
+   "source": [
+    "カルナ"
+   ],
+   "target": "Karna",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300500",
+   "category": "servant",
+   "source": [
+    "エリザベート・バートリー"
+   ],
+   "target": "Elisabeth Báthory",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300600",
+   "category": "servant",
+   "source": [
+    "武蔵坊弁慶"
+   ],
+   "target": "Musashibou Benkei",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300700",
+   "category": "servant",
+   "source": [
+    "クー・フーリン〔プロトタイプ〕"
+   ],
+   "target": "Cú Chulainn",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300800",
+   "category": "servant",
+   "source": [
+    "エルキドゥ"
+   ],
+   "target": "Enkidu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_300900",
+   "category": "servant",
+   "source": [
+    "レオニダス一世"
+   ],
+   "target": "Leonidas I",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_301000",
+   "category": "servant",
+   "source": [
+    "ロムルス"
+   ],
+   "target": "Romulus",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_301100",
+   "category": "servant",
+   "source": [
+    "フィン・マックール"
+   ],
+   "target": "Fionn mac Cumhaill",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_301200",
+   "category": "servant",
+   "source": [
+    "ブリュンヒルデ"
+   ],
+   "target": "Brynhild",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_301300",
+   "category": "servant",
+   "source": [
+    "スカサハ"
+   ],
+   "target": "Scáthach",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_301400",
+   "category": "servant",
+   "source": [
+    "宝蔵院胤舜"
+   ],
+   "target": "Houzouin Inshun",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_301600",
+   "category": "servant",
+   "source": [
+    "ヘクトール"
+   ],
+   "target": "Hektor",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_301700",
+   "category": "servant",
+   "source": [
+    "李書文"
+   ],
+   "target": "Li Shuwen",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_302400",
+   "category": "servant",
+   "source": [
+    "玉藻の前"
+   ],
+   "target": "Tamamo-no-Mae",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_302600",
+   "category": "servant",
+   "source": [
+    "ジャンヌ・ダルク・オルタ・サンタ・リリィ"
+   ],
+   "target": "Jeanne d'Arc Alter Santa Lily",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_302800",
+   "category": "servant",
+   "source": [
+    "ジャガーマン"
+   ],
+   "target": "Jaguar Warrior",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_302900",
+   "category": "servant",
+   "source": [
+    "源頼光"
+   ],
+   "target": "Minamoto-no-Raikou",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_303000",
+   "category": "servant",
+   "source": [
+    "パールヴァティー"
+   ],
+   "target": "Pārvatī",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_303200",
+   "category": "servant",
+   "source": [
+    "エレシュキガル"
+   ],
+   "target": "Ereshkigal",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_303300",
+   "category": "servant",
+   "source": [
+    "ワルキューレ"
+   ],
+   "target": "Valkyrie",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_303400",
+   "category": "servant",
+   "source": [
+    "茨木童子"
+   ],
+   "target": "Ibaraki-Douji",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_303500",
+   "category": "servant",
+   "source": [
+    "秦良玉"
+   ],
+   "target": "Qin Liangyu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_303600",
+   "category": "servant",
+   "source": [
+    "ブラダマンテ"
+   ],
+   "target": "Bradamante",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_303800",
+   "category": "servant",
+   "source": [
+    "長尾景虎"
+   ],
+   "target": "Nagao Kagetora",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304000",
+   "category": "servant",
+   "source": [
+    "謎のアルターエゴ・Λ"
+   ],
+   "target": "Mysterious Alter Ego Λ",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304100",
+   "category": "servant",
+   "source": [
+    "カイニス"
+   ],
+   "target": "Caenis",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304200",
+   "category": "servant",
+   "source": [
+    "ロムルス＝クィリヌス"
+   ],
+   "target": "Romulus=Quirinus",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304400",
+   "category": "servant",
+   "source": [
+    "虞美人"
+   ],
+   "target": "Yu Mei-ren",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304600",
+   "category": "servant",
+   "source": [
+    "ヴリトラ"
+   ],
+   "target": "Vritra",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304700",
+   "category": "servant",
+   "source": [
+    "パーシヴァル"
+   ],
+   "target": "Percival",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304800",
+   "category": "servant",
+   "source": [
+    "妖精騎士ランスロット"
+   ],
+   "target": "Tam Lin Lancelot",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_304900",
+   "category": "servant",
+   "source": [
+    "メアリー・アニング"
+   ],
+   "target": "Mary Anning",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_305000",
+   "category": "servant",
+   "source": [
+    "坂本龍馬"
+   ],
+   "target": "Sakamoto Ryouma",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_305100",
+   "category": "servant",
+   "source": [
+    "ドン・キホーテ"
+   ],
+   "target": "Don Quixote",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_305300",
+   "category": "servant",
+   "source": [
+    "ブリトマート"
+   ],
+   "target": "Britomart",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_305400",
+   "category": "servant",
+   "source": [
+    "ビーマ"
+   ],
+   "target": "Bhīma",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_305500",
+   "category": "servant",
+   "source": [
+    "ドブルイニャ・ニキチッチ"
+   ],
+   "target": "Dobrynya Nikitich",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_305600",
+   "category": "servant",
+   "source": [
+    "ヴァン・ゴッホ〔マイナー〕"
+   ],
+   "target": "Van Gogh",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_3300100",
+   "category": "servant",
+   "source": [
+    "ソドムズビースト／ドラコー"
+   ],
+   "target": "Sodom's Beast/Draco",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_400200",
+   "category": "servant",
+   "source": [
+    "イスカンダル"
+   ],
+   "target": "Iskandar",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_400300",
+   "category": "servant",
+   "source": [
+    "フランシス・ドレイク"
+   ],
+   "target": "Francis Drake",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_400600",
+   "category": "servant",
+   "source": [
+    "ゲオルギウス"
+   ],
+   "target": "Georgios",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_400800",
+   "category": "servant",
+   "source": [
+    "エドワード・ティーチ"
+   ],
+   "target": "Edward Teach",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_401100",
+   "category": "servant",
+   "source": [
+    "ブーディカ"
+   ],
+   "target": "Boudica",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_401200",
+   "category": "servant",
+   "source": [
+    "オジマンディアス"
+   ],
+   "target": "Ozymandias",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_401400",
+   "category": "servant",
+   "source": [
+    "牛若丸"
+   ],
+   "target": "Ushiwakamaru",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_401500",
+   "category": "servant",
+   "source": [
+    "アレキサンダー"
+   ],
+   "target": "Alexander",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_401700",
+   "category": "servant",
+   "source": [
+    "マリー・アントワネット"
+   ],
+   "target": "Marie Antoinette",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_401800",
+   "category": "servant",
+   "source": [
+    "ケツァル・コアトル"
+   ],
+   "target": "Quetzalcoatl",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_401900",
+   "category": "servant",
+   "source": [
+    "マルタ"
+   ],
+   "target": "Martha",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_402200",
+   "category": "servant",
+   "source": [
+    "アルトリア・ペンドラゴン〔サンタオルタ〕"
+   ],
+   "target": "Altria Pendragon",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_402300",
+   "category": "servant",
+   "source": [
+    "坂田金時"
+   ],
+   "target": "Sakata Kintoki",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_402500",
+   "category": "servant",
+   "source": [
+    "クリストファー・コロンブス"
+   ],
+   "target": "Christopher Columbus",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_402800",
+   "category": "servant",
+   "source": [
+    "イヴァン雷帝"
+   ],
+   "target": "Ivan the Terrible",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_402900",
+   "category": "servant",
+   "source": [
+    "アキレウス"
+   ],
+   "target": "Achilles",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_403100",
+   "category": "servant",
+   "source": [
+    "赤兎馬"
+   ],
+   "target": "Red Hare",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_403200",
+   "category": "servant",
+   "source": [
+    "司馬懿〔ライネス〕"
+   ],
+   "target": "Sima Yi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_403400",
+   "category": "servant",
+   "source": [
+    "バーソロミュー・ロバーツ"
+   ],
+   "target": "Bartholomew Roberts",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_403500",
+   "category": "servant",
+   "source": [
+    "レオナルド・ダ・ヴィンチ"
+   ],
+   "target": "Leonardo da Vinci",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_403600",
+   "category": "servant",
+   "source": [
+    "カーミラ"
+   ],
+   "target": "Carmilla",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_403800",
+   "category": "servant",
+   "source": [
+    "オデュッセウス"
+   ],
+   "target": "Odysseus",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_403900",
+   "category": "servant",
+   "source": [
+    "マンドリカルド"
+   ],
+   "target": "Mandricardo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404000",
+   "category": "servant",
+   "source": [
+    "エウロペ"
+   ],
+   "target": "Europa",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404100",
+   "category": "servant",
+   "source": [
+    "紫式部"
+   ],
+   "target": "Murasaki Shikibu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404200",
+   "category": "servant",
+   "source": [
+    "ハベトロット"
+   ],
+   "target": "Habetrot",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404300",
+   "category": "servant",
+   "source": [
+    "太公望"
+   ],
+   "target": "Taigong Wang",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404600",
+   "category": "servant",
+   "source": [
+    "エリザベート・バートリー〔シンデレラ〕"
+   ],
+   "target": "Elisabeth Báthory",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404700",
+   "category": "servant",
+   "source": [
+    "コンスタンティノス11世"
+   ],
+   "target": "Kōnstantînos XI",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404800",
+   "category": "servant",
+   "source": [
+    "曲亭馬琴"
+   ],
+   "target": "Kyokutei Bakin",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_404900",
+   "category": "servant",
+   "source": [
+    "黄飛虎"
+   ],
+   "target": "Huang Feihu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_405000",
+   "category": "servant",
+   "source": [
+    "鈴鹿御前〔サマバケ〕"
+   ],
+   "target": "Suzuka Gozen",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_405200",
+   "category": "servant",
+   "source": [
+    "武田晴信"
+   ],
+   "target": "Takeda Harunobu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_405300",
+   "category": "servant",
+   "source": [
+    "ネモ〔サンタ〕"
+   ],
+   "target": "Nemo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_405500",
+   "category": "servant",
+   "source": [
+    "アンドロメダ"
+   ],
+   "target": "Andromeda",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_500100",
+   "category": "servant",
+   "source": [
+    "メディア"
+   ],
+   "target": "Medea",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_500400",
+   "category": "servant",
+   "source": [
+    "ナーサリー・ライム"
+   ],
+   "target": "Nursery Rhyme",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_500500",
+   "category": "servant",
+   "source": [
+    "ハンス・クリスチャン・アンデルセン"
+   ],
+   "target": "Hans Christian Andersen",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_500700",
+   "category": "servant",
+   "source": [
+    "ウィリアム・シェイクスピア"
+   ],
+   "target": "William Shakespeare",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501000",
+   "category": "servant",
+   "source": [
+    "ヴァン・ホーエンハイム・パラケルスス"
+   ],
+   "target": "Paracelsus von Hohenheim",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501100",
+   "category": "servant",
+   "source": [
+    "チャールズ・バベッジ"
+   ],
+   "target": "Charles Babbage",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501200",
+   "category": "servant",
+   "source": [
+    "ニトクリス"
+   ],
+   "target": "Nitocris",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501400",
+   "category": "servant",
+   "source": [
+    "メフィストフェレス"
+   ],
+   "target": "Mephistopheles",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501500",
+   "category": "servant",
+   "source": [
+    "ヴォルフガング・アマデウス・モーツァルト"
+   ],
+   "target": "Wolfgang Amadeus Mozart",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501600",
+   "category": "servant",
+   "source": [
+    "ジェロニモ"
+   ],
+   "target": "Geronimo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501700",
+   "category": "servant",
+   "source": [
+    "メディア〔リリィ〕"
+   ],
+   "target": "Medea",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_501900",
+   "category": "servant",
+   "source": [
+    "諸葛孔明〔エルメロイⅡ世〕"
+   ],
+   "target": "Zhuge Liang",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_502000",
+   "category": "servant",
+   "source": [
+    "アイリスフィール〔天の衣〕"
+   ],
+   "target": "Irisviel",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_502200",
+   "category": "servant",
+   "source": [
+    "玄奘三蔵"
+   ],
+   "target": "Xuanzang Sanzang",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_502500",
+   "category": "servant",
+   "source": [
+    "トーマス・エジソン"
+   ],
+   "target": "Thomas Edison",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_502600",
+   "category": "servant",
+   "source": [
+    "エリザベート・バートリー〔ハロウィン〕"
+   ],
+   "target": "Elisabeth Báthory",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_503000",
+   "category": "servant",
+   "source": [
+    "シェヘラザード"
+   ],
+   "target": "Scheherazade",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_503300",
+   "category": "servant",
+   "source": [
+    "キルケー"
+   ],
+   "target": "Circe",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_503400",
+   "category": "servant",
+   "source": [
+    "シバの女王"
+   ],
+   "target": "Queen of Sheba",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_503500",
+   "category": "servant",
+   "source": [
+    "アナスタシア"
+   ],
+   "target": "Anastasia",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_503600",
+   "category": "servant",
+   "source": [
+    "アヴィケブロン"
+   ],
+   "target": "Avicebron",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_503800",
+   "category": "servant",
+   "source": [
+    "ジーク"
+   ],
+   "target": "Sieg",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_503900",
+   "category": "servant",
+   "source": [
+    "スカサハ＝スカディ"
+   ],
+   "target": "Scáthach-Skadi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504000",
+   "category": "servant",
+   "source": [
+    "酒呑童子"
+   ],
+   "target": "Shuten-Douji",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504100",
+   "category": "servant",
+   "source": [
+    "美遊・エーデルフェルト"
+   ],
+   "target": "Miyu Edelfelt",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504300",
+   "category": "servant",
+   "source": [
+    "アスクレピオス"
+   ],
+   "target": "Asclepius",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504500",
+   "category": "servant",
+   "source": [
+    "アルトリア・キャスター"
+   ],
+   "target": "Altria Caster",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504600",
+   "category": "servant",
+   "source": [
+    "ミス・クレーン"
+   ],
+   "target": "Miss Crane",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504700",
+   "category": "servant",
+   "source": [
+    "大黒天"
+   ],
+   "target": "Daikokuten",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504800",
+   "category": "servant",
+   "source": [
+    "シャルロット・コルデー"
+   ],
+   "target": "Charlotte Corday",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_504900",
+   "category": "servant",
+   "source": [
+    "出雲阿国"
+   ],
+   "target": "Izumo-no-Okuni",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_505000",
+   "category": "servant",
+   "source": [
+    "マルタ〔サンタ〕"
+   ],
+   "target": "Martha",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_505200",
+   "category": "servant",
+   "source": [
+    "武則天"
+   ],
+   "target": "Wu Zetian",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_505300",
+   "category": "servant",
+   "source": [
+    "雨の魔女トネリコ"
+   ],
+   "target": "Aesc the Rain Witch",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_505400",
+   "category": "servant",
+   "source": [
+    "由井正雪"
+   ],
+   "target": "Yui Shousetsu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_505500",
+   "category": "servant",
+   "source": [
+    "久遠寺有珠"
+   ],
+   "target": "Kuonji Alice",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_600100",
+   "category": "servant",
+   "source": [
+    "佐々木小次郎"
+   ],
+   "target": "Sasaki Kojirou",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_600200",
+   "category": "servant",
+   "source": [
+    "呪腕のハサン"
+   ],
+   "target": "Hassan of the Cursed Arm",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_600300",
+   "category": "servant",
+   "source": [
+    "百貌のハサン"
+   ],
+   "target": "Hassan of the Hundred Personas",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_600500",
+   "category": "servant",
+   "source": [
+    "ジャック・ザ・リッパー"
+   ],
+   "target": "Jack the Ripper",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_600700",
+   "category": "servant",
+   "source": [
+    "ヘンリー・ジキル＆ハイド"
+   ],
+   "target": "Henry Jekyll & Hyde",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_600800",
+   "category": "servant",
+   "source": [
+    "クレオパトラ"
+   ],
+   "target": "Cleopatra",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_600900",
+   "category": "servant",
+   "source": [
+    "静謐のハサン"
+   ],
+   "target": "Hassan of the Serenity",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_601000",
+   "category": "servant",
+   "source": [
+    "ステンノ"
+   ],
+   "target": "Stheno",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_601200",
+   "category": "servant",
+   "source": [
+    "シャルル＝アンリ・サンソン"
+   ],
+   "target": "Charles-Henri Sanson",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_601300",
+   "category": "servant",
+   "source": [
+    "ファントム・オブ・ジ・オペラ"
+   ],
+   "target": "Phantom of the Opera",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_601400",
+   "category": "servant",
+   "source": [
+    "マタ・ハリ"
+   ],
+   "target": "Mata Hari",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_601500",
+   "category": "servant",
+   "source": [
+    "エミヤ〔アサシン〕"
+   ],
+   "target": "Emiya",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_601800",
+   "category": "servant",
+   "source": [
+    "謎のヒロインX"
+   ],
+   "target": "Mysterious Heroine X",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_601900",
+   "category": "servant",
+   "source": [
+    "風魔小太郎"
+   ],
+   "target": "Fuuma \"Evil-wind\" Kotarou",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_602500",
+   "category": "servant",
+   "source": [
+    "“山の翁”"
+   ],
+   "target": "\"First Hassan\"",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_602900",
+   "category": "servant",
+   "source": [
+    "望月千代女"
+   ],
+   "target": "Mochizuki Chiyome",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_603000",
+   "category": "servant",
+   "source": [
+    "加藤段蔵"
+   ],
+   "target": "Katou \"Black Kite\" Danzo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_603200",
+   "category": "servant",
+   "source": [
+    "セミラミス"
+   ],
+   "target": "Semiramis",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_603300",
+   "category": "servant",
+   "source": [
+    "岡田以蔵"
+   ],
+   "target": "Okada Izo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_603900",
+   "category": "servant",
+   "source": [
+    "グレイ"
+   ],
+   "target": "Gray",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604000",
+   "category": "servant",
+   "source": [
+    "オキタ・Ｊ・ソウジ"
+   ],
+   "target": "Okita J. Souji",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604100",
+   "category": "servant",
+   "source": [
+    "鬼一法眼"
+   ],
+   "target": "Kiichi Hogen",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604200",
+   "category": "servant",
+   "source": [
+    "光のコヤンスカヤ"
+   ],
+   "target": "Koyanskaya of Light",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604300",
+   "category": "servant",
+   "source": [
+    "オルトリンデ"
+   ],
+   "target": "Ortlinde",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604400",
+   "category": "servant",
+   "source": [
+    "ヒルド"
+   ],
+   "target": "Hildr",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604500",
+   "category": "servant",
+   "source": [
+    "スルーズ"
+   ],
+   "target": "Thrúd",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604600",
+   "category": "servant",
+   "source": [
+    "呼延灼"
+   ],
+   "target": "Huyan Zhuo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604700",
+   "category": "servant",
+   "source": [
+    "テスカトリポカ"
+   ],
+   "target": "Tezcatlipoca",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604800",
+   "category": "servant",
+   "source": [
+    "ロクスタ"
+   ],
+   "target": "Locusta",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_604900",
+   "category": "servant",
+   "source": [
+    "果心居士"
+   ],
+   "target": "Kashin Koji",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_605000",
+   "category": "servant",
+   "source": [
+    "耀星のハサン"
+   ],
+   "target": "Hassan of the Shining Star",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_700100",
+   "category": "servant",
+   "source": [
+    "ヘラクレス"
+   ],
+   "target": "Heracles",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_700300",
+   "category": "servant",
+   "source": [
+    "呂布奉先"
+   ],
+   "target": "Lu Bu Fengxian",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_700500",
+   "category": "servant",
+   "source": [
+    "スパルタクス"
+   ],
+   "target": "Spartacus",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_700700",
+   "category": "servant",
+   "source": [
+    "ヴラド三世"
+   ],
+   "target": "Vlad III",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_700800",
+   "category": "servant",
+   "source": [
+    "ベオウルフ"
+   ],
+   "target": "Beowulf",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_700900",
+   "category": "servant",
+   "source": [
+    "アステリオス"
+   ],
+   "target": "Asterios",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_701000",
+   "category": "servant",
+   "source": [
+    "カリギュラ"
+   ],
+   "target": "Caligula",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_701100",
+   "category": "servant",
+   "source": [
+    "ダレイオス三世"
+   ],
+   "target": "Darius III",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_701400",
+   "category": "servant",
+   "source": [
+    "ナイチンゲール"
+   ],
+   "target": "Florence Nightingale",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_701500",
+   "category": "servant",
+   "source": [
+    "エイリーク・ブラッドアクス"
+   ],
+   "target": "Eric Bloodaxe",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_701600",
+   "category": "servant",
+   "source": [
+    "タマモキャット"
+   ],
+   "target": "Tamamo Cat",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_702000",
+   "category": "servant",
+   "source": [
+    "クー・フーリン〔オルタ〕"
+   ],
+   "target": "Cú Chulainn",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_702400",
+   "category": "servant",
+   "source": [
+    "謎のヒロインX〔オルタ〕"
+   ],
+   "target": "Mysterious Heroine X",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_702500",
+   "category": "servant",
+   "source": [
+    "土方歳三"
+   ],
+   "target": "Hijikata Toshizo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_702700",
+   "category": "servant",
+   "source": [
+    "ペンテシレイア"
+   ],
+   "target": "Penthesilea",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_702800",
+   "category": "servant",
+   "source": [
+    "ポール・バニヤン"
+   ],
+   "target": "Paul Bunyan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_703000",
+   "category": "servant",
+   "source": [
+    "アタランテ〔オルタ〕"
+   ],
+   "target": "Atalante",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_703300",
+   "category": "servant",
+   "source": [
+    "アルジュナ〔オルタ〕"
+   ],
+   "target": "Arjuna",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_703400",
+   "category": "servant",
+   "source": [
+    "サロメ"
+   ],
+   "target": "Salome",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_703500",
+   "category": "servant",
+   "source": [
+    "森長可"
+   ],
+   "target": "Mori Nagayoshi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_703700",
+   "category": "servant",
+   "source": [
+    "鬼女紅葉"
+   ],
+   "target": "Kijyo Koyo",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_703900",
+   "category": "servant",
+   "source": [
+    "ガラテア"
+   ],
+   "target": "Galatea",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_704000",
+   "category": "servant",
+   "source": [
+    "モルガン"
+   ],
+   "target": "Morgan",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_704200",
+   "category": "servant",
+   "source": [
+    "クリームヒルト"
+   ],
+   "target": "Kriemhild",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_704400",
+   "category": "servant",
+   "source": [
+    "千利休"
+   ],
+   "target": "Sen-no-Rikyu",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_704600",
+   "category": "servant",
+   "source": [
+    "ドゥリーヨダナ"
+   ],
+   "target": "Duryodhana",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_704800",
+   "category": "servant",
+   "source": [
+    "永倉新八"
+   ],
+   "target": "Nagakura Shinpachi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_704900",
+   "category": "servant",
+   "source": [
+    "静希草十郎"
+   ],
+   "target": "Sizuki Soujyuro",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_705000",
+   "category": "servant",
+   "source": [
+    "ロウヒ"
+   ],
+   "target": "Louhi",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_900200",
+   "category": "servant",
+   "source": [
+    "天草四郎"
+   ],
+   "target": "Amakusa Shirou",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_900500",
+   "category": "servant",
+   "source": [
+    "シャーロック・ホームズ"
+   ],
+   "target": "Sherlock Holmes",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_900600",
+   "category": "servant",
+   "source": [
+    "始皇帝"
+   ],
+   "target": "Qin Shi Huang",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_900700",
+   "category": "servant",
+   "source": [
+    "ケツァル・コアトル〔サンバ／サンタ〕"
+   ],
+   "target": "Quetzalcoatl",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_900800",
+   "category": "servant",
+   "source": [
+    "アストライア"
+   ],
+   "target": "Astraea",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_901000",
+   "category": "servant",
+   "source": [
+    "卑弥呼"
+   ],
+   "target": "Himiko",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_901100",
+   "category": "servant",
+   "source": [
+    "アムール〔カレン〕"
+   ],
+   "target": "Amor",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_901600",
+   "category": "servant",
+   "source": [
+    "女教皇ヨハンナ"
+   ],
+   "target": "Pope Johanna",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_901700",
+   "category": "servant",
+   "source": [
+    "メリュジーヌ"
+   ],
+   "target": "Mélusine",
+   "mode": "fixed"
+  },
+  {
+   "id": "atlas_svt_901800",
+   "category": "servant",
+   "source": [
+    "上杉謙信"
+   ],
+   "target": "Uesugi Kenshin",
+   "mode": "fixed"
+  }
+ ]
+}
