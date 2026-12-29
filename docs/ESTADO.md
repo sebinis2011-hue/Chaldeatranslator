@@ -9,9 +9,9 @@ Actualizado: 30 de diciembre de 2026. Base: `main` en `2f41af4`. Sin fusionar.
 | 1 | PR #47 (disparo oficial, reintento, corte de eco, sin plantilla de chat) | Integrado |
 | 2 | PR #48 (auto-captura, `OverlayLayoutSolver`, OCR híbrido, `AtlasNames`, docs) | Portado |
 | 3 | MeikiOCR+Paddle, corrector, calentado, `GlossarySync`, benchmark | Conservado en el código; sin prueba en dispositivo |
-| 4 | Glosario unido (204 términos, sin ids duplicados, versión 1.8.0) | Hecho |
-| 4b | Módulo de capítulos `fgo_story_chapters.json` (Parte 1.0 Fuyuki→Solomón, 1.5 y 2.0) desde Atlas Academy, traducido al español | Hecho |
-| 5 | Base de nombres de Atlas Academy (`f673ef1`) | Incluida |
+| 4 | Glosario unido (209 términos, sin ids duplicados, versión 1.9.0) | Hecho |
+| 4b | Módulo de capítulos `fgo_story_chapters.json` (Parte 1.0 Fuyuki→Solomón, 1.5, 2.0 y Ordeal Call) desde Atlas Academy, traducido al español | Hecho |
+| 5 | Base de nombres de Atlas Academy (`f673ef1`); regenerada a 3.0.0 (8.735 registros con Skills y Noble Phantasms) | Incluida |
 | 6 | Capítulos por `areaBoardShortcut`; notas de licencias y límites OCR | Hecho |
 | 7 | `PRISON_TOWER` ya no se envía; `eventProfile` es opcional | Hecho |
 

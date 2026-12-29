@@ -1,10 +1,10 @@
 {
   "module": {
     "id": "fgo_story_chapters",
-    "name": "Capítulos de la historia principal de Fate/Grand Order (Partes 1.0, 1.5 y 2.0)",
+    "name": "Capítulos de la historia principal de Fate/Grand Order (Partes 1.0, 1.5, 2.0 y Ordeal Call)",
     "canon_status": "official_confirmed",
     "spoiler_level": "none",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sources": [
       "https://api.atlasacademy.io/",
       "https://fategrandorder.fandom.com/es/wiki/Categor%C3%ADa:Singularidades"
@@ -401,6 +401,84 @@
       "scope": "fgo",
       "part": "2.0",
       "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "ordeal_call_prologue",
+      "category": "fgo_story",
+      "source": [
+        "奏章プロローグ",
+        "Ordeal Call Prologue"
+      ],
+      "target": "Prólogo de Ordeal Call",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Prólogo del arco Ordeal Call (rótulo público de menú). El designador 'Ordeal Call' se conserva; solo se traduce 'Prologue'. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "ordeal_call_i_paper_moon",
+      "category": "fgo_story",
+      "source": [
+        "奏章Ⅰ",
+        "虚数羅針内界 ペーパームーン",
+        "Ordeal Call I",
+        "Zero Compass Inner Domain, Paper Moon",
+        "Paper Moon"
+      ],
+      "target": "Ordeal Call I - El Dominio Interior de la Brújula Imaginaria: Paper Moon",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Capítulo de Ordeal Call (rótulo público de menú). El nombre propio 'Paper Moon' se conserva; el subtítulo descriptivo (虚数羅針内界, 'dominio interior de la brújula imaginaria') se traduce. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "ordeal_call_ii_id",
+      "category": "fgo_story",
+      "source": [
+        "奏章Ⅱ",
+        "不可逆廃棄孔 イド",
+        "Ordeal Call II",
+        "The Inescapable Gehenna, Id"
+      ],
+      "target": "Ordeal Call II - La Gehena Ineludible: Id",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Capítulo de Ordeal Call (rótulo público de menú). El nombre propio 'Id' se conserva; el subtítulo descriptivo se traduce. No se registra 'Id' como alias aislado por colisión con la palabra común. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "ordeal_call_iii_archetype_inception",
+      "category": "fgo_story",
+      "source": [
+        "奏章Ⅲ",
+        "新霊長後継戦 アーキタイプ・インセプション",
+        "Ordeal Call III",
+        "Bellum Novae Humanitatis, Archetype Inception",
+        "Archetype Inception"
+      ],
+      "target": "Ordeal Call III - Bellum Novae Humanitatis: Archetype Inception",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Capítulo de Ordeal Call (rótulo público de menú). El subtítulo canónico en latín/inglés ('Bellum Novae Humanitatis', 'Archetype Inception') se conserva; no se traduce. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "ordeal_call_iv_trinity_metatronius",
+      "category": "fgo_story",
+      "source": [
+        "奏章Ⅳ",
+        "人類裁決法廷 トリニティ・メタトロニオス"
+      ],
+      "target": "Ordeal Call IV - El Tribunal del Juicio de la Humanidad: Trinity Metatronius",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Capítulo de Ordeal Call (rótulo público de menú, cliente JP). El cliente NA todavía no publica este capítulo, así que no hay subtítulo inglés oficial; el nombre propio 'Trinity Metatronius' se transcribe del kana y el descriptivo (人類裁決法廷, 'tribunal del juicio de la humanidad') se traduce. Traducción al español propia del proyecto (es-419)."
     }
   ]
 }
