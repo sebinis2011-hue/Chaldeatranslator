@@ -29,3 +29,6 @@ backups/
 *.bak
 *.swp
 .DS_Store
+
+# Cache del corpus OCR (indices de Atlas, no versionados)
+ocr-tests/.cache/

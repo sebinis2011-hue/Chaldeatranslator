@@ -1,300 +1,343 @@
 [
   {
     "warId": 100,
-    "name": "特異点F / 炎上汚染都市 冬木",
+    "name": "特異点F 炎上汚染都市 冬木",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap100.png",
     "file": "war100_banner.png",
-    "http": "200",
-    "bytes": 64607
+    "http": "cached",
+    "bytes": 64607,
+    "sha256": "71ba2e1a5b55e388ae1cc06082eb9e544312a549e8693a733a7c41f4632535a8"
   },
   {
     "warId": 100,
-    "name": "特異点F / 炎上汚染都市 冬木",
+    "name": "特異点F 炎上汚染都市 冬木",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_5.png",
     "file": "war100_header.png",
-    "http": "200",
-    "bytes": 26823
+    "http": "cached",
+    "bytes": 26823,
+    "sha256": "0569f331cc9e6c88a159f7a6d6489842a427dc49e90dd4d3dce59c928fec3a11"
   },
   {
     "warId": 101,
-    "name": "第一特異点 / 邪竜百年戦争 オルレアン",
+    "name": "第一特異点 邪竜百年戦争 オルレアン",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap101.png",
     "file": "war101_banner.png",
-    "http": "200",
-    "bytes": 63710
+    "http": "cached",
+    "bytes": 63710,
+    "sha256": "5fb2569ffefe4701f6c3f6cee25953fd2dc34efb5993c336598cb0cc59ad3407"
   },
   {
     "warId": 101,
-    "name": "第一特異点 / 邪竜百年戦争 オルレアン",
+    "name": "第一特異点 邪竜百年戦争 オルレアン",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_6.png",
     "file": "war101_header.png",
-    "http": "200",
-    "bytes": 30443
+    "http": "cached",
+    "bytes": 30443,
+    "sha256": "0956e69982c4ad1f551d3c5e4208fee9e3c524c3547ebaefbc8f11d16ee748db"
   },
   {
     "warId": 102,
-    "name": "第二特異点 / 永続狂気帝国 セプテム",
+    "name": "第二特異点 永続狂気帝国 セプテム",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap102.png",
     "file": "war102_banner.png",
-    "http": "200",
-    "bytes": 65840
+    "http": "cached",
+    "bytes": 65840,
+    "sha256": "2f5fbe14487565f7243aecce54a408271f92d73f8fa269dcccd5b29f4e119349"
   },
   {
     "warId": 102,
-    "name": "第二特異点 / 永続狂気帝国 セプテム",
+    "name": "第二特異点 永続狂気帝国 セプテム",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_7.png",
     "file": "war102_header.png",
-    "http": "200",
-    "bytes": 31001
+    "http": "cached",
+    "bytes": 31001,
+    "sha256": "5c02f5b6a5e0e6b8344659f1d4e4df64fd1c968b5bd220914d5b6a90092a61f2"
   },
   {
     "warId": 103,
-    "name": "第三特異点 / 封鎖終局四海 オケアノス",
+    "name": "第三特異点 封鎖終局四海 オケアノス",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap103.png",
     "file": "war103_banner.png",
-    "http": "200",
-    "bytes": 70414
+    "http": "cached",
+    "bytes": 70414,
+    "sha256": "0b59438c587c229ffe8799502ffc499bb8f79bac609e4244c2bafb477103f5ba"
   },
   {
     "warId": 103,
-    "name": "第三特異点 / 封鎖終局四海 オケアノス",
+    "name": "第三特異点 封鎖終局四海 オケアノス",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_8.png",
     "file": "war103_header.png",
-    "http": "200",
-    "bytes": 32479
+    "http": "cached",
+    "bytes": 32479,
+    "sha256": "f9a72073c8938073b21cdbcd69b217f329834e08dcc89b81cc2e1aad5cda8b3d"
   },
   {
     "warId": 104,
-    "name": "第四特異点 / 死界魔霧都市 ロンドン",
+    "name": "第四特異点 死界魔霧都市 ロンドン",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap104.png",
     "file": "war104_banner.png",
-    "http": "200",
-    "bytes": 68384
+    "http": "cached",
+    "bytes": 68384,
+    "sha256": "80215296fc3e8d509e6ab4a3ac11a51ccbd1c16c43b9ada1d80e36722974f66d"
   },
   {
     "warId": 104,
-    "name": "第四特異点 / 死界魔霧都市 ロンドン",
+    "name": "第四特異点 死界魔霧都市 ロンドン",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_9.png",
     "file": "war104_header.png",
-    "http": "200",
-    "bytes": 31487
+    "http": "cached",
+    "bytes": 31487,
+    "sha256": "5c4442bbaeb09499811420ba30a92effa3b4de8ea21589211b0b0ef8a63308ec"
   },
   {
     "warId": 105,
-    "name": "第五特異点 / 北米神話大戦 イ・プルーリバス・ウナム",
+    "name": "第五特異点 北米神話大戦 イ・プルーリバス・ウナム",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap105.png",
     "file": "war105_banner.png",
-    "http": "200",
-    "bytes": 72568
+    "http": "cached",
+    "bytes": 72568,
+    "sha256": "fa5217d1c1aa25705c4ebc2dd7a86d76c2ca6ca9457ef500b284dafdb4803b73"
   },
   {
     "warId": 105,
-    "name": "第五特異点 / 北米神話大戦 イ・プルーリバス・ウナム",
+    "name": "第五特異点 北米神話大戦 イ・プルーリバス・ウナム",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_10.png",
     "file": "war105_header.png",
-    "http": "200",
-    "bytes": 33318
+    "http": "cached",
+    "bytes": 33318,
+    "sha256": "9ed928373d1c55e935e2d6f8e8bb25b86ff2ed11447067e0ac71949dcbaf4ae5"
   },
   {
     "warId": 106,
-    "name": "第六特異点 / 神聖円卓領域 キャメロット",
+    "name": "第六特異点 神聖円卓領域 キャメロット",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap106.png",
     "file": "war106_banner.png",
-    "http": "200",
-    "bytes": 68684
+    "http": "cached",
+    "bytes": 68684,
+    "sha256": "bb1a408bfb9e6760da0df6eb97a7c7b4108ab3a6fba45061ae0d068b2f941da4"
   },
   {
     "warId": 106,
-    "name": "第六特異点 / 神聖円卓領域 キャメロット",
+    "name": "第六特異点 神聖円卓領域 キャメロット",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_11.png",
     "file": "war106_header.png",
-    "http": "200",
-    "bytes": 31333
+    "http": "cached",
+    "bytes": 31333,
+    "sha256": "918d9cc3a5e0172bd621e5ed5ed673d711c3b95447a83ec95370edcbf6fec2e1"
   },
   {
     "warId": 107,
-    "name": "第七特異点 / 絶対魔獣戦線 バビロニア",
+    "name": "第七特異点 絶対魔獣戦線 バビロニア",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap107.png",
     "file": "war107_banner.png",
-    "http": "200",
-    "bytes": 58382
+    "http": "cached",
+    "bytes": 58382,
+    "sha256": "941cbd6ff027ab7401ef73a8c2381e7c14556edbbd76d87f0a696875ff38ba56"
   },
   {
     "warId": 107,
-    "name": "第七特異点 / 絶対魔獣戦線 バビロニア",
+    "name": "第七特異点 絶対魔獣戦線 バビロニア",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_12.png",
     "file": "war107_header.png",
-    "http": "200",
-    "bytes": 34468
+    "http": "cached",
+    "bytes": 34468,
+    "sha256": "c15f2992e98ef4da83edca370e55cd6fd6bfd10e9abc96a98c2f802ef9704005"
   },
   {
     "warId": 108,
-    "name": "終局特異点 / 冠位時間神殿 ソロモン",
+    "name": "終局特異点 冠位時間神殿 ソロモン",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap108.png",
     "file": "war108_banner.png",
-    "http": "200",
-    "bytes": 68036
+    "http": "cached",
+    "bytes": 68036,
+    "sha256": "008b71e9f3fc7ba9dd4129b30f247c63ef50e492afb0d82553140163abd756ab"
   },
   {
     "warId": 108,
-    "name": "終局特異点 / 冠位時間神殿 ソロモン",
+    "name": "終局特異点 冠位時間神殿 ソロモン",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_13.png",
     "file": "war108_header.png",
-    "http": "200",
-    "bytes": 31125
+    "http": "cached",
+    "bytes": 31125,
+    "sha256": "d9711770148c783916959dacbaf35fb3553e8a9316d2a51aca7019c06993a1d2"
   },
   {
     "warId": 201,
-    "name": "亜種特異点Ⅰ / 悪性隔絶魔境 新宿",
+    "name": "亜種特異点Ⅰ 悪性隔絶魔境 新宿",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap201.png",
     "file": "war201_banner.png",
-    "http": "200",
-    "bytes": 61823
+    "http": "cached",
+    "bytes": 61823,
+    "sha256": "56e9f58b849f8727d254c856ee1bfc938c9ea36da28b5d0bae2ea4e73fcae162"
   },
   {
     "warId": 201,
-    "name": "亜種特異点Ⅰ / 悪性隔絶魔境 新宿",
+    "name": "亜種特異点Ⅰ 悪性隔絶魔境 新宿",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_14.png",
     "file": "war201_header.png",
-    "http": "200",
-    "bytes": 32696
+    "http": "cached",
+    "bytes": 32696,
+    "sha256": "a8e9d2abcb9ce6fc057b4217e396c736dd9bff16acb983ba2e0e4738162273b4"
   },
   {
     "warId": 202,
-    "name": "亜種特異点Ⅱ / 伝承地底世界 アガルタ",
+    "name": "亜種特異点Ⅱ 伝承地底世界 アガルタ",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap202.png",
     "file": "war202_banner.png",
-    "http": "200",
-    "bytes": 64549
+    "http": "cached",
+    "bytes": 64549,
+    "sha256": "ac9938d5549e9ed874c2323e2ae013c98c065b2cde268969d465f26a7a3bc82e"
   },
   {
     "warId": 202,
-    "name": "亜種特異点Ⅱ / 伝承地底世界 アガルタ",
+    "name": "亜種特異点Ⅱ 伝承地底世界 アガルタ",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_15.png",
     "file": "war202_header.png",
-    "http": "200",
-    "bytes": 32271
+    "http": "cached",
+    "bytes": 32271,
+    "sha256": "97f5f39f49eb38588e91ff633d497762f6891fd5a11be841290b793bfb177183"
   },
   {
     "warId": 203,
-    "name": "亜種並行世界 / 屍山血河舞台 下総国",
+    "name": "亜種並行世界 屍山血河舞台 下総国",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap203.png",
     "file": "war203_banner.png",
-    "http": "200",
-    "bytes": 54232
+    "http": "cached",
+    "bytes": 54232,
+    "sha256": "5a2d4a0f6df8c4892d1e6e9d9475dc5459894a59b96e561001764c9b36d68c95"
   },
   {
     "warId": 203,
-    "name": "亜種並行世界 / 屍山血河舞台 下総国",
+    "name": "亜種並行世界 屍山血河舞台 下総国",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_17.png",
     "file": "war203_header.png",
-    "http": "200",
-    "bytes": 32733
+    "http": "cached",
+    "bytes": 32733,
+    "sha256": "bdfd85d354aa208af285dc0a06eb348e55c615ad577e60c719a208ce9fa3885d"
   },
   {
     "warId": 204,
-    "name": "亜種特異点Ⅳ / 禁忌降臨庭園 セイレム",
+    "name": "亜種特異点Ⅳ 禁忌降臨庭園 セイレム",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap204.png",
     "file": "war204_banner.png",
-    "http": "200",
-    "bytes": 66816
+    "http": "cached",
+    "bytes": 66816,
+    "sha256": "01a5a438c727ec148451101fbd2d99e4fb1015aa822f729f99fc9a416842a03a"
   },
   {
     "warId": 204,
-    "name": "亜種特異点Ⅳ / 禁忌降臨庭園 セイレム",
+    "name": "亜種特異点Ⅳ 禁忌降臨庭園 セイレム",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_18.png",
     "file": "war204_header.png",
-    "http": "200",
-    "bytes": 32280
+    "http": "cached",
+    "bytes": 32280,
+    "sha256": "878e80f7f2d7dd706cf92b601907574d5133cc8b2ff57b8cf70b08bfa59199a7"
+  },
+  {
+    "warId": 300,
+    "name": "序／2017年 12月26日",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap300.png",
+    "file": "war300_banner.png",
+    "http": "cached",
+    "bytes": 56679,
+    "sha256": "7a7ebe35e3a4019840778a30cca368767c6381303742071e22d9181942075746"
   },
   {
     "warId": 301,
-    "name": "Lostbelt No.1 / 永久凍土帝国 アナスタシア",
+    "name": "Lostbelt No.1 永久凍土帝国 アナスタシア",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap301.png",
     "file": "war301_banner.png",
-    "http": "200",
-    "bytes": 76659
+    "http": "cached",
+    "bytes": 76659,
+    "sha256": "ba40bf928654e9c66e607dbda389f3cf2f22821be6f3d668a0b63f852423c147"
   },
   {
     "warId": 301,
-    "name": "Lostbelt No.1 / 永久凍土帝国 アナスタシア",
+    "name": "Lostbelt No.1 永久凍土帝国 アナスタシア",
     "kind": "header",
     "url": "https://static.atlasacademy.io/JP/Banner/img_title_header_19.png",
     "file": "war301_header.png",
-    "http": "200",
-    "bytes": 33188
+    "http": "cached",
+    "bytes": 33188,
+    "sha256": "62760c14ea14a776effc064ca85a13ca6a183abe1107d915e609d665c76553a6"
   },
   {
     "warId": 302,
-    "name": "Lostbelt No.2 / 無間氷焔世紀 ゲッテルデメルング",
+    "name": "Lostbelt No.2 無間氷焔世紀 ゲッテルデメルング",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap302.png",
     "file": "war302_banner.png",
-    "http": "200",
-    "bytes": 75709
+    "http": "cached",
+    "bytes": 75709,
+    "sha256": "0682964a957ab747db03ce6ed1211225f900a738597ce8a85ca04753cd2eaa6f"
   },
   {
     "warId": 303,
-    "name": "Lostbelt No.3 / 人智統合真国 シン",
+    "name": "Lostbelt No.3 人智統合真国 シン",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap304.png",
     "file": "war303_banner.png",
-    "http": "200",
-    "bytes": 63050
+    "http": "cached",
+    "bytes": 63050,
+    "sha256": "7397cdef3bab754028f459b067229196599971b61635551b204f9835b53bc133"
   },
   {
     "warId": 304,
-    "name": "Lostbelt No.4 / 創世滅亡輪廻 ユガ・クシェートラ",
+    "name": "Lostbelt No.4 創世滅亡輪廻 ユガ・クシェートラ",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap305.png",
     "file": "war304_banner.png",
-    "http": "200",
-    "bytes": 74378
+    "http": "cached",
+    "bytes": 74378,
+    "sha256": "a0a6c3bc638bef3c434378c00c207d135fa869a5af9ccb2963c40709ee6a2811"
   },
   {
     "warId": 305,
-    "name": "Lostbelt No.5 / 神代巨神海洋 アトランティス",
+    "name": "Lostbelt No.5 神代巨神海洋 アトランティス",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap307.png",
     "file": "war305_banner.png",
-    "http": "200",
-    "bytes": 69543
+    "http": "cached",
+    "bytes": 69543,
+    "sha256": "4f7e6d83de7a3e5b894277996c0ddf805d7f4ea44e3bb6f4796ab1d0b9900bf5"
   },
   {
     "warId": 306,
-    "name": "Lostbelt No.5 / 星間都市山脈 オリュンポス",
+    "name": "Lostbelt No.5 星間都市山脈 オリュンポス",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap308.png",
     "file": "war306_banner.png",
-    "http": "200",
-    "bytes": 70957
+    "http": "cached",
+    "bytes": 70957,
+    "sha256": "52374ebbdb7ab253dbf1ede8cf4716a58b3fa0855e0978ff152d7bd855c26fce"
   },
   {
     "warId": 307,
@@ -302,17 +345,19 @@
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap309.png",
     "file": "war307_banner.png",
-    "http": "200",
-    "bytes": 58280
+    "http": "cached",
+    "bytes": 58280,
+    "sha256": "68913bcb009a343feb32636808308e7a290c89f052e6f8817232d38bfe69ea0d"
   },
   {
     "warId": 308,
-    "name": "Lostbelt No.6 / 妖精円卓領域 アヴァロン・ル・フェ",
+    "name": "Lostbelt No.6 妖精円卓領域 アヴァロン・ル・フェ",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap312.png",
     "file": "war308_banner.png",
-    "http": "200",
-    "bytes": 80174
+    "http": "cached",
+    "bytes": 80174,
+    "sha256": "d1c15357f62ab9124eb5b25b9e706d22ce1a043672938151b84a937401c9deb9"
   },
   {
     "warId": 309,
@@ -320,8 +365,9 @@
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap313.png",
     "file": "war309_banner.png",
-    "http": "200",
-    "bytes": 54785
+    "http": "cached",
+    "bytes": 54785,
+    "sha256": "f8fd51f29802a850973f13213923f3c273019a006acbed267c56b3f96bceccd1"
   },
   {
     "warId": 310,
@@ -329,16 +375,117 @@
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap315.png",
     "file": "war310_banner.png",
-    "http": "200",
-    "bytes": 66395
+    "http": "cached",
+    "bytes": 66395,
+    "sha256": "45c2e81c37b42b4e348264459b6c1162ed5b5a8190d62e2c590ad513fb395359"
   },
   {
     "warId": 311,
-    "name": "Lostbelt No.7 / 黄金樹海紀行 ナウイ・ミクトラン",
+    "name": "Lostbelt No.7 黄金樹海紀行 ナウイ・ミクトラン",
     "kind": "banner",
     "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap317.png",
     "file": "war311_banner.png",
-    "http": "200",
-    "bytes": 73683
+    "http": "cached",
+    "bytes": 73683,
+    "sha256": "fc0a72a3238deb505e71a77592e8f255a4f0a0fca6badbe3d9a21a811169caff"
+  },
+  {
+    "warId": 400,
+    "name": "奏章プロローグ",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap400.png",
+    "file": "war400_banner.png",
+    "http": "cached",
+    "bytes": 38975,
+    "sha256": "572a539c1855393260cc446ab6cb48fa96096918c461ed368ab066c5da19552c"
+  },
+  {
+    "warId": 401,
+    "name": "オーディール・コール",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap401.png",
+    "file": "war401_banner.png",
+    "http": "cached",
+    "bytes": 48769,
+    "sha256": "0fc855f41c69210bfc1ee6bbfd58eb3cc8d1bb9db4b31abaf7d0d506b8922bca"
+  },
+  {
+    "warId": 402,
+    "name": "奏章Ⅰ 虚数羅針内界 ペーパームーン",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap402.png",
+    "file": "war402_banner.png",
+    "http": "cached",
+    "bytes": 73510,
+    "sha256": "87097436d0c9bf719cb27befb81f46848b60f232c1648173fba493b96e1bda9d"
+  },
+  {
+    "warId": 403,
+    "name": "奏章Ⅱ 不可逆廃棄孔 イド",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap403.png",
+    "file": "war403_banner.png",
+    "http": "cached",
+    "bytes": 70206,
+    "sha256": "d9b011992111a0a71ac6658636b864a3939782f0b9918f3f16186344112e7108"
+  },
+  {
+    "warId": 404,
+    "name": "奏章Ⅲ 新霊長後継戦 アーキタイプ・インセプション",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap405.png",
+    "file": "war404_banner.png",
+    "http": "cached",
+    "bytes": 70768,
+    "sha256": "084bc482d0403b2805288a007460d7395d4a9b920b1cdb74262f44fab4e77981"
+  },
+  {
+    "warId": 405,
+    "name": "奏章Ⅳ 人類裁決法廷 トリニティ・メタトロニオス",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap406.png",
+    "file": "war405_banner.png",
+    "http": "cached",
+    "bytes": 76941,
+    "sha256": "aeaf135dac8284bd224fbcab08b429e123affa3ea1cf7fdb17370a47c32c590e"
+  },
+  {
+    "warId": 406,
+    "name": "終章_序",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap408.png",
+    "file": "war406_banner.png",
+    "http": "cached",
+    "bytes": 53270,
+    "sha256": "4d9058136ec5e32e6caf45c66dd67e9bc2791d9c9dee5b99d02569b5cea28f0f"
+  },
+  {
+    "warId": 407,
+    "name": "終章",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap409.png",
+    "file": "war407_banner.png",
+    "http": "error",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "warId": 500,
+    "name": "アフタータイムのはじまり",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap500.png",
+    "file": "war500_banner.png",
+    "http": "cached",
+    "bytes": 54805,
+    "sha256": "d472f7aaf5d8c7cabc69016d522073c60e45e5db7cff9343226b47d8f822ab9d"
+  },
+  {
+    "warId": 501,
+    "name": "？？？編 郷愁永巡刻盤 パスト・カルデア",
+    "kind": "banner",
+    "url": "https://static.atlasacademy.io/JP/Banner/questboard_cap502.png",
+    "file": "war501_banner.png",
+    "http": "cached",
+    "bytes": 80335,
+    "sha256": "b454b736ddbc4ba1eee66a431f6cff1e68d2432e6946d95f702636e497ceef69"
   }
 ]

@@ -94,6 +94,47 @@ Inglés (NA).
 
 La captura incluía la propia capa de traducción, de modo que el OCR leía su español y descartaba el diálogo («no traduce nada»). Ahora la capa se oculta 120 ms antes de leer el fotograma que va al OCR y se vuelve a mostrar enseguida. Un filtro de cambio de luminancia, calculado sobre el fotograma visible, evita parpadear en una pantalla quieta; con una traducción visible se fuerza una captura limpia cada 1,5 s para detectar que el diálogo de debajo cambió.
 
+## Corpus de prueba y banco OCR de escritorio
+
+El corpus real de imágenes vive en `ocr-tests/` y se descarga con
+`scripts/fetch_ocr_corpus.py` desde Atlas Academy (JP). Solo baja **títulos y
+arte promocional** (banners/cabeceras), nunca guiones ni texto de trama, así que
+el corpus no filtra spoilers:
+
+- `fgo_chapters/`: banners y cabeceras de la historia principal — Parte 1.0,
+  Epic of Remnant (1.5), Parte 2.0 (Lostbelt) y Ordeal Call + Capítulo Final.
+- `fgo_events/`: banners de evento (`event_war_*`), incluidos los del modo Main
+  Interlude. Los ~68 banners de los eventos más antiguos **no están alojados** en
+  el servidor estático de Atlas (404 definitivo) y no se pueden obtener de esa
+  fuente.
+- `fgo_jp/`, `fgo_en/`, `fgo_story/`: capturas reales de diálogo y UI (JP y NA).
+
+`scripts/ocr_benchmark.py` mide sobre ese corpus, con **Tesseract JP/EN como
+stand-in de escritorio**, el tiempo de reconocimiento por imagen y por carácter,
+la tasa de detección de texto y la latencia de la capa de traducción local
+(resolución de glosario + construcción de prompt). Es un arnés de línea base,
+no el motor de la app.
+
+Resultados (179 imágenes, Tesseract 5, PSM 3, reescalado x2, máquina de CI):
+
+| Corpus | Motor | Imágenes | Detección | ms/imagen | ms/carácter | Recall títulos |
+| --- | --- | --- | --- | --- | --- | --- |
+| Global | jpn | 179 | 44 % | 119 | 15,2 | — |
+| Global | eng | 179 | 44 % | 103 | 11,2 | — |
+| Capítulos | jpn | 48 | 60 % | 168 | 12,0 | 0,138 |
+| Eventos | jpn | 109 | 27 % | 115 | 16,1 | 0,041 |
+| Diálogo JP | jpn | 6 | 83 % | 393 | 18,0 | — |
+| Historia NA | eng | 13 | 92 % | 795 | 18,7 | — |
+
+Traducción local (glosario + prompt): mediana **2,3 ms**.
+
+**Conclusión.** Tesseract mide bien la **latencia** pero su **recall sobre el
+arte de título estilizado de FGO es casi nulo**: el banner es arte con degradados
+y brillos, no texto plano, y ni el reescalado ni el binarizado (gris/Otsu) lo
+rescatan. Esto confirma por qué la app usa MeikiOCR/PaddleOCR y descarta
+Tesseract. Sobre capturas de UI y diálogo (detección 83-100 %) Tesseract sí lee el
+texto, de ahí que el corpus mezcle ambos tipos de imagen.
+
 ## Pendiente de validar en el dispositivo
 
 La precisión, el parpadeo de la capa y los tiempos reales no se pueden medir en CI; deben comprobarse en un teléfono con FGO (JP y NA).

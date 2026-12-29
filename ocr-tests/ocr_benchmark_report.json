@@ -1,0 +1,4151 @@
+{
+  "summary": {
+    "images": 179,
+    "per_engine": {
+      "jpn": {
+        "images": 179,
+        "empty_images": 101,
+        "detection_rate": 0.43575418994413406,
+        "ocr_ms_mean": 205.20762809493598,
+        "ocr_ms_median": 119.04733099981968,
+        "glyphs_total": 1753,
+        "ms_per_glyph_mean": 19.049847549273288,
+        "ms_per_glyph_median": 15.237538499998966,
+        "ms_per_glyph_p90": 30.183071539904624
+      },
+      "eng": {
+        "images": 179,
+        "empty_images": 101,
+        "detection_rate": 0.43575418994413406,
+        "ocr_ms_mean": 183.25866722339956,
+        "ocr_ms_median": 102.70649899939599,
+        "glyphs_total": 1911,
+        "ms_per_glyph_mean": 15.224637641330693,
+        "ms_per_glyph_median": 11.215336399982334,
+        "ms_per_glyph_p90": 28.086411731740853
+      }
+    },
+    "recall_mean": 0.07202070397840972,
+    "recall_median": 0.0,
+    "translate_ms_mean": 2.6364125512069827,
+    "translate_ms_median": 2.258001499285456,
+    "per_corpus": {
+      "fgo_chapters": {
+        "jpn": {
+          "images": 48,
+          "empty_images": 19,
+          "detection_rate": 0.6041666666666666,
+          "ocr_ms_mean": 171.32973010416208,
+          "ocr_ms_median": 168.10422800062952,
+          "glyphs_total": 507,
+          "ms_per_glyph_mean": 14.137290842772806,
+          "ms_per_glyph_median": 12.047737611080972,
+          "ms_per_glyph_p90": 19.17039346108645,
+          "recall_mean": 0.13778826295010757,
+          "recall_median": 0.0
+        },
+        "eng": {
+          "images": 48,
+          "empty_images": 19,
+          "detection_rate": 0.6041666666666666,
+          "ocr_ms_mean": 147.09455929149348,
+          "ocr_ms_median": 153.7931224993372,
+          "glyphs_total": 613,
+          "ms_per_glyph_mean": 10.110899189350354,
+          "ms_per_glyph_median": 8.178388733358588,
+          "ms_per_glyph_p90": 12.700307307044788,
+          "recall_mean": 0.13778826295010757,
+          "recall_median": 0.0
+        }
+      },
+      "fgo_en": {
+        "jpn": {
+          "images": 3,
+          "empty_images": 0,
+          "detection_rate": 1.0,
+          "ocr_ms_mean": 666.9929126668043,
+          "ocr_ms_median": 672.199874999933,
+          "glyphs_total": 195,
+          "ms_per_glyph_mean": 12.439902853723739,
+          "ms_per_glyph_median": 10.647067254251589,
+          "ms_per_glyph_p90": 18.143171050842
+        },
+        "eng": {
+          "images": 3,
+          "empty_images": 0,
+          "detection_rate": 1.0,
+          "ocr_ms_mean": 594.4847109997985,
+          "ocr_ms_median": 566.8992920000164,
+          "glyphs_total": 184,
+          "ms_per_glyph_mean": 13.448945030931805,
+          "ms_per_glyph_median": 9.351146516655717,
+          "ms_per_glyph_p90": 22.03903084179379
+        }
+      },
+      "fgo_events": {
+        "jpn": {
+          "images": 109,
+          "empty_images": 80,
+          "detection_rate": 0.26605504587155965,
+          "ocr_ms_mean": 132.72768486235233,
+          "ocr_ms_median": 114.46876500122016,
+          "glyphs_total": 382,
+          "ms_per_glyph_mean": 19.355071253127225,
+          "ms_per_glyph_median": 16.134701700138976,
+          "ms_per_glyph_p90": 28.632667733303,
+          "recall_mean": 0.04137174445761848,
+          "recall_median": 0.0
+        },
+        "eng": {
+          "images": 109,
+          "empty_images": 80,
+          "detection_rate": 0.26605504587155965,
+          "ocr_ms_mean": 117.4415491376073,
+          "ocr_ms_median": 99.86197299986088,
+          "glyphs_total": 415,
+          "ms_per_glyph_mean": 15.794091117625102,
+          "ms_per_glyph_median": 14.198592100001406,
+          "ms_per_glyph_p90": 23.721229064176438,
+          "recall_mean": 0.04137174445761848,
+          "recall_median": 0.0
+        }
+      },
+      "fgo_jp": {
+        "jpn": {
+          "images": 6,
+          "empty_images": 1,
+          "detection_rate": 0.8333333333333334,
+          "ocr_ms_mean": 364.7100088334507,
+          "ocr_ms_median": 393.08477099984884,
+          "glyphs_total": 127,
+          "ms_per_glyph_mean": 21.75212060876591,
+          "ms_per_glyph_median": 18.01860588571539,
+          "ms_per_glyph_p90": 33.379972430842685
+        },
+        "eng": {
+          "images": 6,
+          "empty_images": 1,
+          "detection_rate": 0.8333333333333334,
+          "ocr_ms_mean": 336.7645173336011,
+          "ocr_ms_median": 368.5798570004408,
+          "glyphs_total": 126,
+          "ms_per_glyph_mean": 22.85714676845144,
+          "ms_per_glyph_median": 16.9287346571634,
+          "ms_per_glyph_p90": 39.00070270636206
+        }
+      },
+      "fgo_story": {
+        "jpn": {
+          "images": 13,
+          "empty_images": 1,
+          "detection_rate": 0.9230769230769231,
+          "ocr_ms_mean": 757.82938023048,
+          "ocr_ms_median": 794.583851000425,
+          "glyphs_total": 542,
+          "ms_per_glyph_mean": 30.7107747047679,
+          "ms_per_glyph_median": 20.539363915838763,
+          "ms_per_glyph_p90": 47.672153416574886
+        },
+        "eng": {
+          "images": 13,
+          "empty_images": 1,
+          "detection_rate": 0.9230769230769231,
+          "ocr_ms_mean": 702.8917303074335,
+          "ocr_ms_median": 734.8123430001579,
+          "glyphs_total": 573,
+          "ms_per_glyph_mean": 23.470370682204443,
+          "ms_per_glyph_median": 18.676400079481308,
+          "ms_per_glyph_p90": 45.07753248840759
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war100_banner.png",
+      "name": "特異点F 炎上汚染都市 冬木",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 170.031198000288,
+          "glyphs": 10,
+          "ms_per_glyph": 17.0031198000288
+        },
+        "eng": {
+          "ocr_ms": 167.6511709993065,
+          "glyphs": 15,
+          "ms_per_glyph": 11.1767447332871
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 18.33861599880038,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war100_header.png",
+      "name": "特異点F 炎上汚染都市 冬木",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 236.1685670002771,
+          "glyphs": 16,
+          "ms_per_glyph": 14.76053543751732
+        },
+        "eng": {
+          "ocr_ms": 167.48193300009007,
+          "glyphs": 18,
+          "ms_per_glyph": 9.304551833338337
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.18538700028148,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war101_banner.png",
+      "name": "第一特異点 邪竜百年戦争 オルレアン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 187.71782200019516,
+          "glyphs": 8,
+          "ms_per_glyph": 23.464727750024394
+        },
+        "eng": {
+          "ocr_ms": 163.99782099870208,
+          "glyphs": 17,
+          "ms_per_glyph": 9.646930646982476
+        }
+      },
+      "scores": {
+        "recall": 0.375,
+        "precision": 0.75
+      },
+      "translate_ms": 1.966892999917036,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war101_header.png",
+      "name": "第一特異点 邪竜百年戦争 オルレアン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 162.87128899966774,
+          "glyphs": 9,
+          "ms_per_glyph": 18.096809888851972
+        },
+        "eng": {
+          "ocr_ms": 116.30531700029678,
+          "glyphs": 12,
+          "ms_per_glyph": 9.692109750024732
+        }
+      },
+      "scores": {
+        "recall": 0.125,
+        "precision": 0.2222222222222222
+      },
+      "translate_ms": 1.9875420002790634,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war102_banner.png",
+      "name": "第二特異点 永続狂気帝国 セプテム",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 159.0991689990915,
+          "glyphs": 5,
+          "ms_per_glyph": 31.819833799818298
+        },
+        "eng": {
+          "ocr_ms": 136.28422799956752,
+          "glyphs": 11,
+          "ms_per_glyph": 12.389475272687957
+        }
+      },
+      "scores": {
+        "recall": 0.13333333333333333,
+        "precision": 0.4
+      },
+      "translate_ms": 1.9702970002981601,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war102_header.png",
+      "name": "第二特異点 永続狂気帝国 セプテム",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 230.99718000048597,
+          "glyphs": 24,
+          "ms_per_glyph": 9.624882500020249
+        },
+        "eng": {
+          "ocr_ms": 197.89087699973607,
+          "glyphs": 31,
+          "ms_per_glyph": 6.383576677410841
+        }
+      },
+      "scores": {
+        "recall": 0.06666666666666667,
+        "precision": 0.0625
+      },
+      "translate_ms": 2.341888000955805,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war103_banner.png",
+      "name": "第三特異点 封鎖終局四海 オケアノス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.49346699978923,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 93.20300899889844,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war103_header.png",
+      "name": "第三特異点 封鎖終局四海 オケアノス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 223.46753599958902,
+          "glyphs": 17,
+          "ms_per_glyph": 13.145149176446413
+        },
+        "eng": {
+          "ocr_ms": 180.92829799934407,
+          "glyphs": 23,
+          "ms_per_glyph": 7.866447739101916
+        }
+      },
+      "scores": {
+        "recall": 0.125,
+        "precision": 0.125
+      },
+      "translate_ms": 2.2574039994651685,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war104_banner.png",
+      "name": "第四特異点 死界魔霧都市 ロンドン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.5169970010611,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.18635399945197,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war104_header.png",
+      "name": "第四特異点 死界魔霧都市 ロンドン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 236.628168999232,
+          "glyphs": 17,
+          "ms_per_glyph": 13.919304058778353
+        },
+        "eng": {
+          "ocr_ms": 229.1184069999872,
+          "glyphs": 23,
+          "ms_per_glyph": 9.96166986956466
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.211425999121275,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war105_banner.png",
+      "name": "第五特異点 北米神話大戦 イ・プルーリバス・ウナム",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 311.699960999249,
+          "glyphs": 19,
+          "ms_per_glyph": 16.405261105223634
+        },
+        "eng": {
+          "ocr_ms": 274.1601540001284,
+          "glyphs": 7,
+          "ms_per_glyph": 39.16573628573263
+        }
+      },
+      "scores": {
+        "recall": 0.47619047619047616,
+        "precision": 0.5882352941176471
+      },
+      "translate_ms": 2.2690030000376282,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war105_header.png",
+      "name": "第五特異点 北米神話大戦 イ・プルーリバス・ウナム",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 249.1486850012734,
+          "glyphs": 26,
+          "ms_per_glyph": 9.582641730818208
+        },
+        "eng": {
+          "ocr_ms": 211.05698500105063,
+          "glyphs": 27,
+          "ms_per_glyph": 7.816925370409283
+        }
+      },
+      "scores": {
+        "recall": 0.14285714285714285,
+        "precision": 0.12
+      },
+      "translate_ms": 2.327050000531017,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war106_banner.png",
+      "name": "第六特異点 神聖円卓領域 キャメロット",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 192.09448999936285,
+          "glyphs": 13,
+          "ms_per_glyph": 14.77649923072022
+        },
+        "eng": {
+          "ocr_ms": 168.66252499858092,
+          "glyphs": 17,
+          "ms_per_glyph": 9.921324999916525
+        }
+      },
+      "scores": {
+        "recall": 0.35294117647058826,
+        "precision": 0.46153846153846156
+      },
+      "translate_ms": 2.091078000376001,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war106_header.png",
+      "name": "第六特異点 神聖円卓領域 キャメロット",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 216.71918900028686,
+          "glyphs": 21,
+          "ms_per_glyph": 10.31996138096604
+        },
+        "eng": {
+          "ocr_ms": 177.95787700015353,
+          "glyphs": 25,
+          "ms_per_glyph": 7.118315080006141
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.242697000838234,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war107_banner.png",
+      "name": "第七特異点 絶対魔獣戦線 バビロニア",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 166.17725800097105,
+          "glyphs": 18,
+          "ms_per_glyph": 9.232069888942837
+        },
+        "eng": {
+          "ocr_ms": 143.5884239999723,
+          "glyphs": 23,
+          "ms_per_glyph": 6.242974956520534
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.2600869997404516,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war107_header.png",
+      "name": "第七特異点 絶対魔獣戦線 バビロニア",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 203.4045469990815,
+          "glyphs": 17,
+          "ms_per_glyph": 11.964973352887148
+        },
+        "eng": {
+          "ocr_ms": 179.32779699913226,
+          "glyphs": 18,
+          "ms_per_glyph": 9.96265538884068
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.253202001156751,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war108_banner.png",
+      "name": "終局特異点 冠位時間神殿 ソロモン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 109.85842700029025,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 94.44827699917369,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war108_header.png",
+      "name": "終局特異点 冠位時間神殿 ソロモン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 151.65275999970618,
+          "glyphs": 9,
+          "ms_per_glyph": 16.85030666663402
+        },
+        "eng": {
+          "ocr_ms": 125.49271900024905,
+          "glyphs": 9,
+          "ms_per_glyph": 13.943635444472116
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.114818000336527,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war201_banner.png",
+      "name": "亜種特異点Ⅰ 悪性隔絶魔境 新宿",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 205.53433799977938,
+          "glyphs": 24,
+          "ms_per_glyph": 8.563930749990808
+        },
+        "eng": {
+          "ocr_ms": 184.8842910003441,
+          "glyphs": 21,
+          "ms_per_glyph": 8.804013857159243
+        }
+      },
+      "scores": {
+        "recall": 0.42857142857142855,
+        "precision": 0.3
+      },
+      "translate_ms": 2.340287999686552,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war201_header.png",
+      "name": "亜種特異点Ⅰ 悪性隔絶魔境 新宿",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 220.27003900075215,
+          "glyphs": 14,
+          "ms_per_glyph": 15.73357421433944
+        },
+        "eng": {
+          "ocr_ms": 189.52223999986018,
+          "glyphs": 19,
+          "ms_per_glyph": 9.974854736834747
+        }
+      },
+      "scores": {
+        "recall": 0.07142857142857142,
+        "precision": 0.07142857142857142
+      },
+      "translate_ms": 2.1485380002559396,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war202_banner.png",
+      "name": "亜種特異点Ⅱ 伝承地底世界 アガルタ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 220.19970299879787,
+          "glyphs": 28,
+          "ms_per_glyph": 7.864275107099924
+        },
+        "eng": {
+          "ocr_ms": 214.58943400102726,
+          "glyphs": 27,
+          "ms_per_glyph": 7.947756814852862
+        }
+      },
+      "scores": {
+        "recall": 0.625,
+        "precision": 0.38461538461538464
+      },
+      "translate_ms": 2.6126110005861847,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war202_header.png",
+      "name": "亜種特異点Ⅱ 伝承地底世界 アガルタ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 232.6169320003828,
+          "glyphs": 18,
+          "ms_per_glyph": 12.923162888910156
+        },
+        "eng": {
+          "ocr_ms": 184.32450099862763,
+          "glyphs": 23,
+          "ms_per_glyph": 8.014108739070766
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.215165999587043,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war203_banner.png",
+      "name": "亜種並行世界 屍山血河舞台 下総国",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 208.63362399904872,
+          "glyphs": 20,
+          "ms_per_glyph": 10.431681199952436
+        },
+        "eng": {
+          "ocr_ms": 177.4370880011702,
+          "glyphs": 25,
+          "ms_per_glyph": 7.097483520046808
+        }
+      },
+      "scores": {
+        "recall": 0.5333333333333333,
+        "precision": 0.4444444444444444
+      },
+      "translate_ms": 2.4253720002889168,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war203_header.png",
+      "name": "亜種並行世界 屍山血河舞台 下総国",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 216.8592769994575,
+          "glyphs": 18,
+          "ms_per_glyph": 12.047737611080972
+        },
+        "eng": {
+          "ocr_ms": 182.64645899944298,
+          "glyphs": 24,
+          "ms_per_glyph": 7.610269124976791
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.2050709994800854,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war204_banner.png",
+      "name": "亜種特異点Ⅳ 禁忌降臨庭園 セイレム",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 229.54216600010113,
+          "glyphs": 24,
+          "ms_per_glyph": 9.56425691667088
+        },
+        "eng": {
+          "ocr_ms": 210.58769299997948,
+          "glyphs": 28,
+          "ms_per_glyph": 7.520989035713553
+        }
+      },
+      "scores": {
+        "recall": 0.375,
+        "precision": 0.3
+      },
+      "translate_ms": 2.393046999713988,
+      "translate_terms": 2
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war204_header.png",
+      "name": "亜種特異点Ⅳ 禁忌降臨庭園 セイレム",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 207.65566099908028,
+          "glyphs": 21,
+          "ms_per_glyph": 9.888364809480013
+        },
+        "eng": {
+          "ocr_ms": 177.4694340001588,
+          "glyphs": 24,
+          "ms_per_glyph": 7.394559750006617
+        }
+      },
+      "scores": {
+        "recall": 0.0625,
+        "precision": 0.05
+      },
+      "translate_ms": 2.258598999105743,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war300_banner.png",
+      "name": "序／2017年 12月26日",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 106.57572500167589,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.79938899999252,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war301_banner.png",
+      "name": "Lostbelt No.1 永久凍土帝国 アナスタシア",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 120.20667400065577,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 102.443513000253,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war301_header.png",
+      "name": "Lostbelt No.1 永久凍土帝国 アナスタシア",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 261.13127000098757,
+          "glyphs": 28,
+          "ms_per_glyph": 9.326116785749557
+        },
+        "eng": {
+          "ocr_ms": 186.9962860000669,
+          "glyphs": 40,
+          "ms_per_glyph": 4.674907150001673
+        }
+      },
+      "scores": {
+        "recall": 0.30434782608695654,
+        "precision": 0.25925925925925924
+      },
+      "translate_ms": 2.481280998836155,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war302_banner.png",
+      "name": "Lostbelt No.2 無間氷焔世紀 ゲッテルデメルング",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 109.37339299925952,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.82853799959412,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war303_banner.png",
+      "name": "Lostbelt No.3 人智統合真国 シン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 141.71303100010846,
+          "glyphs": 14,
+          "ms_per_glyph": 10.122359357150604
+        },
+        "eng": {
+          "ocr_ms": 122.67583100037882,
+          "glyphs": 15,
+          "ms_per_glyph": 8.178388733358588
+        }
+      },
+      "scores": {
+        "recall": 0.5789473684210527,
+        "precision": 0.8461538461538461
+      },
+      "translate_ms": 2.4638790000608424,
+      "translate_terms": 2
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war304_banner.png",
+      "name": "Lostbelt No.4 創世滅亡輪廻 ユガ・クシェートラ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 106.81333899992751,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.02661400013312,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war305_banner.png",
+      "name": "Lostbelt No.5 神代巨神海洋 アトランティス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 189.14134100123192,
+          "glyphs": 12,
+          "ms_per_glyph": 15.761778416769326
+        },
+        "eng": {
+          "ocr_ms": 168.80892100016354,
+          "glyphs": 15,
+          "ms_per_glyph": 11.253928066677569
+        }
+      },
+      "scores": {
+        "recall": 0.4166666666666667,
+        "precision": 0.8333333333333334
+      },
+      "translate_ms": 2.1056759997009067,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war306_banner.png",
+      "name": "Lostbelt No.5 星間都市山脈 オリュンポス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 208.56158400056302,
+          "glyphs": 24,
+          "ms_per_glyph": 8.690066000023458
+        },
+        "eng": {
+          "ocr_ms": 181.57932199937932,
+          "glyphs": 31,
+          "ms_per_glyph": 5.857397483850946
+        }
+      },
+      "scores": {
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "translate_ms": 2.457237998896744,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war307_banner.png",
+      "name": "地獄界曼荼羅 平安京",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.01579499982472,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 91.16672500022105,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war308_banner.png",
+      "name": "Lostbelt No.6 妖精円卓領域 アヴァロン・ル・フェ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.94196899951203,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 94.39766200011945,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war309_banner.png",
+      "name": "非霊長生存圏 ツングースカ・サンクチュアリ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 273.62172799985274,
+          "glyphs": 26,
+          "ms_per_glyph": 10.52391261537895
+        },
+        "eng": {
+          "ocr_ms": 239.53043499932392,
+          "glyphs": 34,
+          "ms_per_glyph": 7.0450127940977625
+        }
+      },
+      "scores": {
+        "recall": 0.42105263157894735,
+        "precision": 0.3333333333333333
+      },
+      "translate_ms": 2.741628000876517,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war310_banner.png",
+      "name": "死想顕現界域 トラオム",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 103.26523799994902,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 88.77621999999974,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war311_banner.png",
+      "name": "Lostbelt No.7 黄金樹海紀行 ナウイ・ミクトラン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 117.46120499992685,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.78681300001335,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war400_banner.png",
+      "name": "奏章プロローグ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 102.25318300035724,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 88.81387699875631,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war401_banner.png",
+      "name": "オーディール・コール",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 102.95534699980635,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 89.64938600001915,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war402_banner.png",
+      "name": "奏章Ⅰ 虚数羅針内界 ペーパームーン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 105.22353400119755,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 91.89047800100525,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war403_banner.png",
+      "name": "奏章Ⅱ 不可逆廃棄孔 イド",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 104.01796199948876,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 88.74443199965754,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war404_banner.png",
+      "name": "奏章Ⅲ 新霊長後継戦 アーキタイプ・インセプション",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 106.0669840007904,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 91.94312500039814,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war405_banner.png",
+      "name": "奏章Ⅳ 人類裁決法廷 トリニティ・メタトロニオス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 106.8410199986829,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.10182599963446,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war406_banner.png",
+      "name": "終章_序",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.50025599918445,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.36093999970763,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war500_banner.png",
+      "name": "アフタータイムのはじまり",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 263.0189940009586,
+          "glyphs": 7,
+          "ms_per_glyph": 37.574142000136945
+        },
+        "eng": {
+          "ocr_ms": 233.74265899838065,
+          "glyphs": 11,
+          "ms_per_glyph": 21.249332636216423
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.0611890013242373,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_chapters",
+      "expected_lang": "jpn",
+      "file": "war501_banner.png",
+      "name": "？？？編 郷愁永巡刻盤 パスト・カルデア",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.06902199854085,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.27254100005666,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8348_banner.png",
+      "name": "監獄塔に復讐鬼は哭く",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 132.92143899889197,
+          "glyphs": 2,
+          "ms_per_glyph": 66.46071949944599
+        },
+        "eng": {
+          "ocr_ms": 115.53062700113514,
+          "glyphs": 4,
+          "ms_per_glyph": 28.882656750283786
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 1.9598290000431007,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8354_banner.png",
+      "name": "クリスマス2017",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 109.19514800116303,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 93.75274299964076,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8355_banner.png",
+      "name": "ホワイトデー2020",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 110.19130800013954,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.10030899946287,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8356_banner.png",
+      "name": "カルデアゲート",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.73781400086591,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.66710100079945,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8357_banner.png",
+      "name": "クリスマス2019",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 162.81517800052825,
+          "glyphs": 9,
+          "ms_per_glyph": 18.090575333392028
+        },
+        "eng": {
+          "ocr_ms": 157.01610499854723,
+          "glyphs": 7,
+          "ms_per_glyph": 22.430872142649605
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.181294999900274,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8358_banner.png",
+      "name": "カルデアゲート",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 147.40800999970816,
+          "glyphs": 5,
+          "ms_per_glyph": 29.48160199994163
+        },
+        "eng": {
+          "ocr_ms": 133.10809599897766,
+          "glyphs": 6,
+          "ms_per_glyph": 22.184682666496276
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.0883420002064668,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8359_banner.png",
+      "name": "カルデアゲート",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 117.52583399902505,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.7302020007046,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8360_banner.png",
+      "name": "バレンタイン2021",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 121.79460200059111,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 103.45780399984505,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8361_banner.png",
+      "name": "ホワイトデー2021",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 299.54113500025414,
+          "glyphs": 28,
+          "ms_per_glyph": 10.697897678580505
+        },
+        "eng": {
+          "ocr_ms": 272.5971300005767,
+          "glyphs": 31,
+          "ms_per_glyph": 8.793455806470217
+        }
+      },
+      "scores": {
+        "recall": 0.1,
+        "precision": 0.037037037037037035
+      },
+      "translate_ms": 2.8462689988373313,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8362_banner.png",
+      "name": "秋葉原塔イベント",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 115.74883299908834,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.41788700032339,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8364_banner.png",
+      "name": "復刻:Grandネロ祭 ～2021 Early Summer～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 121.5631070008385,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 105.51617899909616,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8365_banner.png",
+      "name": "クリスマス2021",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.60458899960213,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.21399899899552,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8366_banner.png",
+      "name": "バレンタイン2022",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.18253599952732,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 93.63109500009159,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8367_banner.png",
+      "name": "15人の理知的なメガネたち",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 132.71302400062268,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 104.32816299908154,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8368_banner.png",
+      "name": "バトル・イン・ニューヨーク2022 ～スペース・オデュッセウス対ニコラ・テスラ～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 121.40305400134821,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.72622400002729,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8373_banner.png",
+      "name": "南溟弓張八犬伝",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.2115720006841,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.94482299912488,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8374_banner.png",
+      "name": "Road To 7",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.4258920012362,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.86197299986088,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8375_banner.png",
+      "name": "Road To 7",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.96202100047958,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.36752799976966,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8376_banner.png",
+      "name": "好漢酒宴要塞　チェイテ・リャンシャンボー",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.08457300058217,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.19547099909687,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8377_banner.png",
+      "name": "Road To 7",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.5106089986948,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 96.50001299996802,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8378_banner.png",
+      "name": "Road To 7",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.53036299967789,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.57506700063823,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8379_banner.png",
+      "name": "カルデア妖精騎士杯 ～二代目の凱旋～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.11575100060145,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.3802960003668,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8380_banner.png",
+      "name": "カルデアゲート",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 205.30192200021702,
+          "glyphs": 26,
+          "ms_per_glyph": 7.8962277692391165
+        },
+        "eng": {
+          "ocr_ms": 184.38835000051768,
+          "glyphs": 22,
+          "ms_per_glyph": 8.381288636387167
+        }
+      },
+      "scores": {
+        "recall": 0.42857142857142855,
+        "precision": 0.125
+      },
+      "translate_ms": 2.406720999715617,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8381_banner.png",
+      "name": "Road To 7",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 115.2130690006743,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.10619699985546,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8382_banner.png",
+      "name": "ヨハンナさんと未確認の愛 ぶっ壊せ☆らぶらぶはぁと大石像",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 115.03346799872816,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.34833499937668,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8383_banner.png",
+      "name": "CBC2023 カルデア重工物語 ～君と僕のBtoB～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 176.09742700005881,
+          "glyphs": 7,
+          "ms_per_glyph": 25.156775285722688
+        },
+        "eng": {
+          "ocr_ms": 153.88633700058563,
+          "glyphs": 9,
+          "ms_per_glyph": 17.09848188895396
+        }
+      },
+      "scores": {
+        "recall": 0.043478260869565216,
+        "precision": 0.14285714285714285
+      },
+      "translate_ms": 2.0313130007707514,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8384_banner.png",
+      "name": "風雲からくりイリヤ城 ～果心居士のささやかな野望～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 119.84096400010458,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 101.76475099979143,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8385_banner.png",
+      "name": "ミスティックアイズ・シンフォニー",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 141.19051400120952,
+          "glyphs": 8,
+          "ms_per_glyph": 17.64881425015119
+        },
+        "eng": {
+          "ocr_ms": 144.9452150009165,
+          "glyphs": 9,
+          "ms_per_glyph": 16.105023888990722
+        }
+      },
+      "scores": {
+        "recall": 0.13333333333333333,
+        "precision": 0.25
+      },
+      "translate_ms": 1.9904670007235836,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8386_banner.png",
+      "name": "ワンジナ・ワールドツアー！",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 116.76932199952716,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.00342000037199,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8387_banner.png",
+      "name": "クリスマス2023",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.669437999808,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.13719299907098,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8388_banner.png",
+      "name": "バレンタイン2024 ～チョコレート・リバーのその先に～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 118.6347789989668,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 103.81730500012054,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8389_banner.png",
+      "name": "CBC2024 シャルルマーニュのモンジョワ・騎士道！",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 138.81565900010173,
+          "glyphs": 8,
+          "ms_per_glyph": 17.351957375012717
+        },
+        "eng": {
+          "ocr_ms": 134.6373880005558,
+          "glyphs": 8,
+          "ms_per_glyph": 16.829673500069475
+        }
+      },
+      "scores": {
+        "recall": 0.041666666666666664,
+        "precision": 0.125
+      },
+      "translate_ms": 2.005250000365777,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8390_banner.png",
+      "name": "ポホヨラのクリスマス・イブ 夢見るサンタとくるみ割り人形",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 161.34701700138976,
+          "glyphs": 10,
+          "ms_per_glyph": 16.134701700138976
+        },
+        "eng": {
+          "ocr_ms": 135.44116699995357,
+          "glyphs": 12,
+          "ms_per_glyph": 11.286763916662798
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.17042399890488,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8391_banner.png",
+      "name": "スペース・ファンタズムーン　アナザー・クリスマス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 132.9078369999479,
+          "glyphs": 8,
+          "ms_per_glyph": 16.613479624993488
+        },
+        "eng": {
+          "ocr_ms": 124.85035800091282,
+          "glyphs": 13,
+          "ms_per_glyph": 9.60387369237791
+        }
+      },
+      "scores": {
+        "recall": 0.047619047619047616,
+        "precision": 0.125
+      },
+      "translate_ms": 2.022515000135172,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8392_banner.png",
+      "name": "小野小町古今抄 ～雪消月のキラキラ蓮華～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 121.44759700095165,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 96.41430499868875,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8393_banner.png",
+      "name": "CBC2025 彼の名はダンテ ～ホテル・デノヴォのコンシェルジュ～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 144.9286300012318,
+          "glyphs": 8,
+          "ms_per_glyph": 18.116078750153974
+        },
+        "eng": {
+          "ocr_ms": 143.26860800065333,
+          "glyphs": 9,
+          "ms_per_glyph": 15.918734222294814
+        }
+      },
+      "scores": {
+        "recall": 0.034482758620689655,
+        "precision": 0.125
+      },
+      "translate_ms": 2.0532009984890465,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8394_banner.png",
+      "name": "落涙の翼",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 178.29375300061656,
+          "glyphs": 13,
+          "ms_per_glyph": 13.714904076970505
+        },
+        "eng": {
+          "ocr_ms": 155.43027000057918,
+          "glyphs": 13,
+          "ms_per_glyph": 11.956174615429168
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.1591429995169165,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8397_banner.png",
+      "name": "インドラの大試練　～巡るブロークン・スカイ～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 144.19532899955811,
+          "glyphs": 7,
+          "ms_per_glyph": 20.599332714222587
+        },
+        "eng": {
+          "ocr_ms": 135.70299300045008,
+          "glyphs": 10,
+          "ms_per_glyph": 13.570299300045008
+        }
+      },
+      "scores": {
+        "recall": 0.1111111111111111,
+        "precision": 0.2857142857142857
+      },
+      "translate_ms": 2.018302000578842,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8400_banner.png",
+      "name": "失われた創世 未来からの方舟",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.52869700102019,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 94.04650599935849,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8408_banner.png",
+      "name": "最終物資補給作戦",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.50618099902931,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 93.26830000100017,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8409_banner.png",
+      "name": "カルデアン・フロラリア あなたの花が咲く頃に",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.85849100002088,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.616667998911,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8410_banner.png",
+      "name": "アフタータイム・バレンタイン2026 ～お母さんチョコの謎～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 227.37498900096398,
+          "glyphs": 15,
+          "ms_per_glyph": 15.158332600064265
+        },
+        "eng": {
+          "ocr_ms": 196.61062699924514,
+          "glyphs": 19,
+          "ms_per_glyph": 10.347927736802376
+        }
+      },
+      "scores": {
+        "recall": 0.23076923076923078,
+        "precision": 0.4
+      },
+      "translate_ms": 2.420289001747733,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8411_banner.png",
+      "name": "CBC2026 マイ・カインド・オブ・アブダクション ～ふたりのモレーと果てなき遺産～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.55426799875568,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.31238700098766,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8412_banner.png",
+      "name": "くたばれ！ パンプキンファーム・スローター",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.7461469994887,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 93.13419200043427,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt8414_banner.png",
+      "name": "清麗の夜は仄かな淡雪のようで",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 110.24306599938427,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 110.85439499947825,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9075_banner.png",
+      "name": "Apocrypha/Inheritance of Glory",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 117.47636499967484,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.89972300011141,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9076_banner.png",
+      "name": "星屑盤上冥路 アステロ・アキハバラ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.44893600107753,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.12641400094435,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9077_banner.png",
+      "name": "三千信長世界 デ・アルカ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.53576600029191,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.97287999936088,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9080_banner.png",
+      "name": "徳川廻天迷宮　大奥",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.44836000009673,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 111.97386599997117,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9087_banner.png",
+      "name": "西部絢爛賭場ラスベガス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 184.58751700018183,
+          "glyphs": 10,
+          "ms_per_glyph": 18.458751700018183
+        },
+        "eng": {
+          "ocr_ms": 157.81149299982644,
+          "glyphs": 4,
+          "ms_per_glyph": 39.45287324995661
+        }
+      },
+      "scores": {
+        "recall": 0.36363636363636365,
+        "precision": 0.4444444444444444
+      },
+      "translate_ms": 2.0852950001426507,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9088_banner.png",
+      "name": "深海電脳楽土 SE.RA.PH",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.16918899925076,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 90.9553439996671,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9091_banner.png",
+      "name": "納涼夢幻冥峰　パラダイスレイク",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 115.01873399902252,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.79157400064287,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9097_banner.png",
+      "name": "リヨイベ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 109.64369800058194,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.4851259998104,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9098_banner.png",
+      "name": "リヨイベ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 107.13405900060025,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 91.3849440003105,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9099_banner.png",
+      "name": "古代埴輪時空 邪馬台国",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 170.52260499986005,
+          "glyphs": 6,
+          "ms_per_glyph": 28.420434166643343
+        },
+        "eng": {
+          "ocr_ms": 154.79208900069352,
+          "glyphs": 10,
+          "ms_per_glyph": 15.479208900069352
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.0839890003117034,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9101_banner.png",
+      "name": "凹型虚数怪理 イマジナリ・トレンチ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.07721900063916,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 94.6178329995746,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9107_banner.png",
+      "name": "蒼輝銀河番組　セイバーウォーズ4.8",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.831117998212,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.84973200071545,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9109_banner.png",
+      "name": "いざ鎌倉にさよならを ～Little Big Tengu～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 110.40724100166699,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.42543200081855,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9111_banner.png",
+      "name": "輝け！ グレイルライブ！！ ～鶴のアイドル恩返し～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.67816100007622,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.6428379999561,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9112_banner.png",
+      "name": "カルデアゲート",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 206.58170399838127,
+          "glyphs": 13,
+          "ms_per_glyph": 15.89090030756779
+        },
+        "eng": {
+          "ocr_ms": 179.0349429993512,
+          "glyphs": 12,
+          "ms_per_glyph": 14.919578583279266
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.2086079989094287,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9113_banner.png",
+      "name": "納涼夢幻冥峰　パラダイスレイク",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.33666199971049,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.55251500105078,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9119_banner.png",
+      "name": "カルデア・サマーアドベンチャー！ ～夢追う少年と夢見る少女～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 115.9074809984304,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 101.64954299943929,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9120_banner.png",
+      "name": "伝説再来魔城チェイテ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 140.0182750003296,
+          "glyphs": 10,
+          "ms_per_glyph": 14.00182750003296
+        },
+        "eng": {
+          "ocr_ms": 140.75531299931754,
+          "glyphs": 10,
+          "ms_per_glyph": 14.075531299931754
+        }
+      },
+      "scores": {
+        "recall": 0.5,
+        "precision": 0.5
+      },
+      "translate_ms": 2.088633998937439,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9124_banner.png",
+      "name": "古代埴輪時空 邪馬台国",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 110.05517199919268,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.56911800063972,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9125_banner.png",
+      "name": "砂漠童話儀式チェイテ・シンデレラ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 119.31126500167011,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 102.91693600083818,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9127_banner.png",
+      "name": "キ械維新都市SAITAMA",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.54044999845792,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 105.32619500008877,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9128_banner.png",
+      "name": "非霊長生存圏 ツングースカ・サンクチュアリ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 212.3277450009482,
+          "glyphs": 18,
+          "ms_per_glyph": 11.79598583338601
+        },
+        "eng": {
+          "ocr_ms": 181.64253299983102,
+          "glyphs": 28,
+          "ms_per_glyph": 6.487233321422536
+        }
+      },
+      "scores": {
+        "recall": 0.05263157894736842,
+        "precision": 0.05555555555555555
+      },
+      "translate_ms": 2.345102999242954,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9130_banner.png",
+      "name": "幻想蒐集領域 パッチワーク・ロンドン",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.79665700042096,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.09736699976202,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9131_banner.png",
+      "name": "所在不明水域タートルアイランド",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.89820299882558,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.09514300145383,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9133_banner.png",
+      "name": "連続活劇神話 ミシシッピ・ミササイザーズ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.84301899993443,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.21707400078594,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9134_banner.png",
+      "name": "カルデアゲート",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 109.48944600022514,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 94.41255499950785,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9135_banner.png",
+      "name": "非霊長生存圏 ツングースカ・サンクチュアリ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.46876500122016,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 102.2682739985612,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9136_banner.png",
+      "name": "徳川廻天迷宮　大奥",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.33571800059872,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.4988250000024,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9143_banner.png",
+      "name": "北極魔園観光アークティック・サマーワールド",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.65818899947044,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.96484900005453,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9144_banner.png",
+      "name": "幻邪馬台時空サカイ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 110.7892849995551,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.13333799845714,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9145_banner.png",
+      "name": "凹型虚数怪理 イマジナリ・トレンチ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.08184000052279,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.85897299984936,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9151_banner.png",
+      "name": "螺旋証明世界 リリムハーロット",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.37639299947477,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.1686720008147,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9152_banner.png",
+      "name": "聖杯戦線 ～白天の城、黒夜の城～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.34646100072132,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.16214699942793,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9160_banner.png",
+      "name": "永久常夏祭壇　ルルハワ　ver.2.0",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 108.76902000018163,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 94.56910300104937,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9163_banner.png",
+      "name": "戦国暴走高道・MAKAI",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 153.16744399933668,
+          "glyphs": 10,
+          "ms_per_glyph": 15.316744399933668
+        },
+        "eng": {
+          "ocr_ms": 134.00003800052218,
+          "glyphs": 9,
+          "ms_per_glyph": 14.888893111169132
+        }
+      },
+      "scores": {
+        "recall": 0.45454545454545453,
+        "precision": 0.5555555555555556
+      },
+      "translate_ms": 2.118681000865763,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9164_banner.png",
+      "name": "夢幻泡影盈月",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 187.01769199833507,
+          "glyphs": 3,
+          "ms_per_glyph": 62.33923066611169
+        },
+        "eng": {
+          "ocr_ms": 167.98892800034082,
+          "glyphs": 4,
+          "ms_per_glyph": 41.997232000085205
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 1.9661729984363774,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9166_banner.png",
+      "name": "五月連休温泉　隈乃",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 140.94947300145577,
+          "glyphs": 8,
+          "ms_per_glyph": 17.61868412518197
+        },
+        "eng": {
+          "ocr_ms": 144.49449899984756,
+          "glyphs": 7,
+          "ms_per_glyph": 20.64207128569251
+        }
+      },
+      "scores": {
+        "recall": 0.625,
+        "precision": 0.625
+      },
+      "translate_ms": 2.011098998991656,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9168_banner.png",
+      "name": "カルデア・サマーアドベンチャー！ ～夢追う少年と夢見る少女～ アンケート復刻版",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.4309240001603,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.35476499938522,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9169_banner.png",
+      "name": "螺旋証明世界 リリムハーロット",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.88608500015107,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.59626800041588,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9170_banner.png",
+      "name": "超絶鎖国御領 ナガサキ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.49313199914468,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 106.44498200053931,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9171_banner.png",
+      "name": "幸福累計都市 ドバイ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 152.7847359993757,
+          "glyphs": 9,
+          "ms_per_glyph": 16.976081777708412
+        },
+        "eng": {
+          "ocr_ms": 146.17513600023813,
+          "glyphs": 9,
+          "ms_per_glyph": 16.241681777804235
+        }
+      },
+      "scores": {
+        "recall": 0.7777777777777778,
+        "precision": 0.7777777777777778
+      },
+      "translate_ms": 2.069346999633126,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9172_banner.png",
+      "name": "双六盤虫空間 ガリトラップハウス",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 119.04733099981968,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 102.70649899939599,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9173_banner.png",
+      "name": "Road To 7",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.80848199951288,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.89503200065519,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9174_banner.png",
+      "name": "-",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.40302799928759,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.83802199874481,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": null
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9175_banner.png",
+      "name": "極大霊障建築A.C.L.",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 109.07477100045071,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 92.66415199999756,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9182_banner.png",
+      "name": "-",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 116.13976899934642,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 101.89937300128804,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": null
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9184_banner.png",
+      "name": "-",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.28295599923877,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.61197299890046,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": null
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9185_banner.png",
+      "name": "蛇竜這行大地ランドサーペント",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 109.01886300052865,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 95.95366099892999,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9188_banner.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 120.02158900031645,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.24283899999864,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9189_banner.png",
+      "name": "幸福累計都市 ドバイ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 113.59896199974173,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 97.37188500002958,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9190_banner.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 118.02678200001537,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 102.65871699994022,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9191_banner.png",
+      "name": "-",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.7909639999416,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.04316000029212,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": null
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9192_banner.png",
+      "name": "キ械維新都市SAITAMA",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.05591299990192,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 98.88464600044244,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9193_banner.png",
+      "name": "盛夏堪能王国 Ｕオルガマリーアイランド",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 114.82860799878836,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 99.39163399940298,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9194_banner.png",
+      "name": "幕末チャンバラ神話　ぐだぐだ新選組・ジ・エンド　REVENGE　OF　MAKOTO",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 112.28192199996556,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 100.06426099971577,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9195_banner.png",
+      "name": "完結南瓜惑星ハロウィンプラネット",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 123.05758199909178,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 105.0100280008337,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9196_banner.png",
+      "name": "所在不明水域タートルアイランド",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 194.58749300065392,
+          "glyphs": 13,
+          "ms_per_glyph": 14.968268692357993
+        },
+        "eng": {
+          "ocr_ms": 173.34201899939217,
+          "glyphs": 17,
+          "ms_per_glyph": 10.196589352905422
+        }
+      },
+      "scores": {
+        "recall": 0.06666666666666667,
+        "precision": 0.09090909090909091
+      },
+      "translate_ms": 2.2863230005896185,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9198_banner.png",
+      "name": "第六特異点？",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 328.11159399898315,
+          "glyphs": 46,
+          "ms_per_glyph": 7.132860739108329
+        },
+        "eng": {
+          "ocr_ms": 296.4929019999545,
+          "glyphs": 55,
+          "ms_per_glyph": 5.390780036362809
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.773881000393885,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9201_banner.png",
+      "name": "深山温泉大社・大割烹閻魔亭",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 117.67697799950838,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 102.22744000020612,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9202_banner.png",
+      "name": "春の終わりに君を待つ",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 143.62156800052617,
+          "glyphs": 11,
+          "ms_per_glyph": 13.056506181866014
+        },
+        "eng": {
+          "ocr_ms": 141.98592100001406,
+          "glyphs": 10,
+          "ms_per_glyph": 14.198592100001406
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.0560079992719693,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9204_banner.png",
+      "name": "カルデア学園祭",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 206.24740699895483,
+          "glyphs": 24,
+          "ms_per_glyph": 8.593641958289785
+        },
+        "eng": {
+          "ocr_ms": 205.69596799941792,
+          "glyphs": 20,
+          "ms_per_glyph": 10.284798399970896
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 3.0914769995433744,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9205_banner.png",
+      "name": "カルデア南海大決戦！　～マジムンアイランドに謎の巨人の影を見た～",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 231.74065099919972,
+          "glyphs": 22,
+          "ms_per_glyph": 10.533665954509077
+        },
+        "eng": {
+          "ocr_ms": 198.95696599996882,
+          "glyphs": 20,
+          "ms_per_glyph": 9.94784829999844
+        }
+      },
+      "scores": {
+        "recall": 0.25,
+        "precision": 0.3181818181818182
+      },
+      "translate_ms": 2.3476490005123196,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9206_banner.png",
+      "name": "夢幻泡影盈月",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 326.80209199861565,
+          "glyphs": 25,
+          "ms_per_glyph": 13.072083679944626
+        },
+        "eng": {
+          "ocr_ms": 292.2030139998242,
+          "glyphs": 28,
+          "ms_per_glyph": 10.435821928565149
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      },
+      "translate_ms": 2.4598929994681384,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_events",
+      "expected_lang": "jpn",
+      "file": "evt9208_banner.png",
+      "name": "特N型生命圏 GUNMA",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 111.76718500064453,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 96.70732199992926,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      },
+      "scores": {
+        "recall": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "corpus": "fgo_jp",
+      "expected_lang": "jpn",
+      "file": "jp-blue-dialogue.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 92.46318000077736,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 76.55518800129357,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      }
+    },
+    {
+      "corpus": "fgo_jp",
+      "expected_lang": "jpn",
+      "file": "jp-blue-name.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 122.96509800034983,
+          "glyphs": 3,
+          "ms_per_glyph": 40.988366000116606
+        },
+        "eng": {
+          "ocr_ms": 105.64411799896334,
+          "glyphs": 2,
+          "ms_per_glyph": 52.82205899948167
+        }
+      },
+      "translate_ms": 1.9567419985833112,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_jp",
+      "expected_lang": "jpn",
+      "file": "jp-emphasis-memory.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 556.0110269998404,
+          "glyphs": 39,
+          "ms_per_glyph": 14.256692999995908
+        },
+        "eng": {
+          "ocr_ms": 508.7223709997488,
+          "glyphs": 37,
+          "ms_per_glyph": 13.749253270263482
+        }
+      },
+      "translate_ms": 2.617394999106182,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_jp",
+      "expected_lang": "jpn",
+      "file": "jp-emphasis-worlds.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 285.57596700011345,
+          "glyphs": 13,
+          "ms_per_glyph": 21.967382076931806
+        },
+        "eng": {
+          "ocr_ms": 274.0300240002398,
+          "glyphs": 15,
+          "ms_per_glyph": 18.268668266682653
+        }
+      },
+      "translate_ms": 2.1564839989878237,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_jp",
+      "expected_lang": "jpn",
+      "file": "jp-reference-marks.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 630.6512060000387,
+          "glyphs": 35,
+          "ms_per_glyph": 18.01860588571539
+        },
+        "eng": {
+          "ocr_ms": 592.505713000719,
+          "glyphs": 35,
+          "ms_per_glyph": 16.9287346571634
+        }
+      },
+      "translate_ms": 2.5619570005801506,
+      "translate_terms": 2
+    },
+    {
+      "corpus": "fgo_jp",
+      "expected_lang": "jpn",
+      "file": "jp-ruby-reference.png",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 500.59357499958423,
+          "glyphs": 37,
+          "ms_per_glyph": 13.529556081069844
+        },
+        "eng": {
+          "ocr_ms": 463.12969000064186,
+          "glyphs": 37,
+          "ms_per_glyph": 12.517018648665996
+        }
+      },
+      "translate_ms": 2.6315019986213883,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_en",
+      "expected_lang": "eng",
+      "file": "img_1.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 672.199874999933,
+          "glyphs": 101,
+          "ms_per_glyph": 6.655444306930029
+        },
+        "eng": {
+          "ocr_ms": 566.8992920000164,
+          "glyphs": 98,
+          "ms_per_glyph": 5.784686653061392
+        }
+      },
+      "translate_ms": 4.219418000502628,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_en",
+      "expected_lang": "eng",
+      "file": "img_5.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 628.1769680008438,
+          "glyphs": 59,
+          "ms_per_glyph": 10.647067254251589
+        },
+        "eng": {
+          "ocr_ms": 561.068790999343,
+          "glyphs": 60,
+          "ms_per_glyph": 9.351146516655717
+        }
+      },
+      "translate_ms": 2.88942500083067,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_en",
+      "expected_lang": "eng",
+      "file": "img_6.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 700.601894999636,
+          "glyphs": 35,
+          "ms_per_glyph": 20.0171969999896
+        },
+        "eng": {
+          "ocr_ms": 655.4860500000359,
+          "glyphs": 26,
+          "ms_per_glyph": 25.211001923078303
+        }
+      },
+      "translate_ms": 2.4181369990401436,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_1.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 878.219877000447,
+          "glyphs": 32,
+          "ms_per_glyph": 27.44437115626397
+        },
+        "eng": {
+          "ocr_ms": 832.3549159995309,
+          "glyphs": 30,
+          "ms_per_glyph": 27.74516386665103
+        }
+      },
+      "translate_ms": 2.5341000000480562,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_10.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 789.4713669993507,
+          "glyphs": 48,
+          "ms_per_glyph": 16.447320145819806
+        },
+        "eng": {
+          "ocr_ms": 714.3253590002132,
+          "glyphs": 35,
+          "ms_per_glyph": 20.409295971434663
+        }
+      },
+      "translate_ms": 3.952009999920847,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_11.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 534.5659109989356,
+          "glyphs": 11,
+          "ms_per_glyph": 48.596900999903234
+        },
+        "eng": {
+          "ocr_ms": 514.9271939990285,
+          "glyphs": 11,
+          "ms_per_glyph": 46.811563090820776
+        }
+      },
+      "translate_ms": 2.2904890010977397,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_12.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 485.9375119995093,
+          "glyphs": 4,
+          "ms_per_glyph": 121.48437799987732
+        },
+        "eng": {
+          "ocr_ms": 466.0791429996607,
+          "glyphs": 8,
+          "ms_per_glyph": 58.259892874957586
+        }
+      },
+      "translate_ms": 2.063198000541888,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_13.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 815.2905679999094,
+          "glyphs": 66,
+          "ms_per_glyph": 12.35288739393802
+        },
+        "eng": {
+          "ocr_ms": 734.8123430001579,
+          "glyphs": 78,
+          "ms_per_glyph": 9.420671064104587
+        }
+      },
+      "translate_ms": 3.412310001294827,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_2.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 453.0136110006424,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        },
+        "eng": {
+          "ocr_ms": 434.1795229993295,
+          "glyphs": 0,
+          "ms_per_glyph": null
+        }
+      }
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_3.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 1444.6257500003412,
+          "glyphs": 142,
+          "ms_per_glyph": 10.17342077465029
+        },
+        "eng": {
+          "ocr_ms": 1332.0094360005896,
+          "glyphs": 150,
+          "ms_per_glyph": 8.880062906670597
+        }
+      },
+      "translate_ms": 5.585140999755822,
+      "translate_terms": 1
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_4.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 472.1931019994372,
+          "glyphs": 12,
+          "ms_per_glyph": 39.34942516661977
+        },
+        "eng": {
+          "ocr_ms": 442.06885600033274,
+          "glyphs": 15,
+          "ms_per_glyph": 29.47125706668885
+        }
+      },
+      "translate_ms": 2.2407659998862073,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_5.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 794.583851000425,
+          "glyphs": 59,
+          "ms_per_glyph": 13.46752289831229
+        },
+        "eng": {
+          "ocr_ms": 739.2736779984261,
+          "glyphs": 76,
+          "ms_per_glyph": 9.727285236821396
+        }
+      },
+      "translate_ms": 3.8786260010965634,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_6.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 842.3666580001736,
+          "glyphs": 43,
+          "ms_per_glyph": 19.589922279073804
+        },
+        "eng": {
+          "ocr_ms": 813.2882010013418,
+          "glyphs": 48,
+          "ms_per_glyph": 16.943504187527953
+        }
+      },
+      "translate_ms": 3.3862319996842416,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_7.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 816.5746109989414,
+          "glyphs": 38,
+          "ms_per_glyph": 21.48880555260372
+        },
+        "eng": {
+          "ocr_ms": 757.6013099987904,
+          "glyphs": 32,
+          "ms_per_glyph": 23.6750409374622
+        }
+      },
+      "translate_ms": 2.7737589989556,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_8.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 487.9871729990555,
+          "glyphs": 22,
+          "ms_per_glyph": 22.181235136320705
+        },
+        "eng": {
+          "ocr_ms": 461.3701239995862,
+          "glyphs": 30,
+          "ms_per_glyph": 15.37900413331954
+        }
+      },
+      "translate_ms": 2.661440999872866,
+      "translate_terms": 0
+    },
+    {
+      "corpus": "fgo_story",
+      "expected_lang": "eng",
+      "file": "ex_9.jpg",
+      "name": "",
+      "engines": {
+        "jpn": {
+          "ocr_ms": 1036.9519519990718,
+          "glyphs": 65,
+          "ms_per_glyph": 15.953106953831874
+        },
+        "eng": {
+          "ocr_ms": 895.3024109996477,
+          "glyphs": 60,
+          "ms_per_glyph": 14.921706849994129
+        }
+      },
+      "translate_ms": 3.338556000016979,
+      "translate_terms": 0
+    }
+  ]
+}
