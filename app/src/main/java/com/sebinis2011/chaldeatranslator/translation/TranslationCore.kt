@@ -104,9 +104,11 @@ object TranslationCore {
                 )
                 add(
                     "Las formas japonesas e inglesas anteriores son alias de reconocimiento, no traducciones obligatorias. " +
-                        "Traduce al español latinoamericano los nombres de habilidades, Noble Phantasms, objetos, eventos, " +
-                        "capítulos y equipamiento. Conserva únicamente nombres propios de Servants y términos fijos o " +
-                        "preservados del glosario canónico."
+                        "Conserva en inglés los nombres propios y rótulos del juego (Servants, Craft Essences, " +
+                        "Command/Mystic Codes, objetos, materiales, eventos, habilidades, Noble Phantasms y clases) " +
+                        "tal como aparecen en el cliente oficial; traduce al español los capítulos de la historia y los " +
+                        "términos comunes del glosario canónico (Invocación, Ascensión, Puntos de amistad/vínculo, " +
+                        "Habilidades anexables, Interludio y efectos de estado)."
                 )
             }
             glossary.terms.filter { term ->

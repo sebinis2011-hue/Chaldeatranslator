@@ -30,8 +30,14 @@ jobs:
       - name: Regenerate compact names-only Atlas index
         run: python scripts/build_atlas_glossary.py --refresh
 
+      - name: Regenerate es-419 locale policy from the refreshed index
+        run: python scripts/build_atlas_locale_es.py
+
       - name: Validate glossary and Atlas bundles
         run: python scripts/validate_glossary.py
+
+      - name: Contrast curated glossary against the Atlas Academy index
+        run: python scripts/contrast_glossary_atlas.py
 
       - name: Open update pull request
         uses: peter-evans/create-pull-request@v7

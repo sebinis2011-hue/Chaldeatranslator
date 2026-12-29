@@ -19,6 +19,9 @@ ATLAS_TYPES = {
 }
 ATLAS_FIELDS = {"id", "type", "en", "ja", "part", "alt"}
 VALID_MODES = {"fixed", "preserve", "contextual"}
+CANON_STATUS = {"official_confirmed", "community_confirmed", "community_policy"}
+LOCALE_MODULE_PATH = "glossary/modules/fgo_atlas_locale_es.json"
+LOCALE_MODES = {"preserve", "translate"}
 
 
 def fail(message: str, errors: list[str]) -> None:
@@ -131,6 +134,64 @@ def validate_atlas(module: Any, asset: Any, errors: list[str]) -> None:
             fail(f"Atlas Academy: count de {kind} no coincide.", errors)
 
 
+def validate_locale(locale: Any, atlas: Any, errors: list[str]) -> None:
+    """Check the es-419 locale policy covers the Atlas index one-to-one."""
+    if not isinstance(locale, dict):
+        fail(f"{LOCALE_MODULE_PATH}: debe ser un objeto JSON.", errors)
+        return
+    metadata = locale.get("module", {})
+    status = metadata.get("canon_status")
+    if status is not None and status not in CANON_STATUS:
+        fail(f"{LOCALE_MODULE_PATH}: canon_status no reconocido '{status}'.", errors)
+    entries = locale.get("entries")
+    if not isinstance(entries, list):
+        fail(f"{LOCALE_MODULE_PATH}: 'entries' debe ser una lista.", errors)
+        return
+    atlas_ids = {
+        entry.get("id") for entry in (atlas or {}).get("entries", []) if isinstance(entry, dict)
+    }
+    seen: set[str] = set()
+    preserve = translate = 0
+    for index, entry in enumerate(entries):
+        label = f"{LOCALE_MODULE_PATH} entries[{index}]"
+        if not isinstance(entry, dict):
+            fail(f"{label}: la entrada debe ser un objeto.", errors)
+            continue
+        entry_id = entry.get("id")
+        if not isinstance(entry_id, str) or not entry_id.strip():
+            fail(f"{label}: falta id.", errors)
+        elif entry_id in seen:
+            fail(f"{LOCALE_MODULE_PATH}: id duplicado '{entry_id}'.", errors)
+        else:
+            seen.add(entry_id)
+            if atlas_ids and entry_id not in atlas_ids:
+                fail(f"{label}: '{entry_id}' no está en el catálogo Atlas Academy.", errors)
+        mode = entry.get("mode")
+        if mode not in LOCALE_MODES:
+            fail(f"{label}: modo no admitido '{mode}'.", errors)
+        elif mode == "preserve":
+            preserve += 1
+        else:
+            translate += 1
+        target = entry.get("target")
+        if not isinstance(target, str) or not target.strip():
+            fail(f"{label}: falta target.", errors)
+    missing = atlas_ids - seen
+    if missing:
+        fail(
+            f"{LOCALE_MODULE_PATH}: faltan {len(missing)} entradas de Atlas "
+            f"(p. ej. {sorted(missing)[:3]}); regenera con scripts/build_atlas_locale_es.py.",
+            errors,
+        )
+    counts = metadata.get("counts", {})
+    if counts.get("total") != len(entries):
+        fail(f"{LOCALE_MODULE_PATH}: counts.total no coincide con entries.", errors)
+    if counts.get("preserve") != preserve:
+        fail(f"{LOCALE_MODULE_PATH}: counts.preserve no coincide.", errors)
+    if counts.get("translate") != translate:
+        fail(f"{LOCALE_MODULE_PATH}: counts.translate no coincide.", errors)
+
+
 def main() -> int:
     errors: list[str] = []
     glossary_path = ROOT / "glossary/fate.json"
@@ -153,7 +214,12 @@ def main() -> int:
         modules_dir = ROOT / "glossary/modules"
         for path in sorted(modules_dir.glob("*.json")):
             module = read_json(path, errors)
-            if not isinstance(module, dict) or "terms" not in module:
+            if not isinstance(module, dict):
+                continue
+            status = (module.get("module") or {}).get("canon_status")
+            if status is not None and status not in CANON_STATUS:
+                fail(f"{path.name}: canon_status no reconocido '{status}'.", errors)
+            if "terms" not in module:
                 continue
             module_terms = validate_terms(path.relative_to(ROOT).as_posix(), module["terms"], errors)
             for term_id, term in module_terms.items():
@@ -170,6 +236,11 @@ def main() -> int:
         if atlas_module_path.read_bytes() != atlas_asset_path.read_bytes():
             fail("El catálogo Atlas Academy Android debe coincidir byte a byte con el módulo fuente.", errors)
     validate_atlas(atlas_module, atlas_asset, errors)
+
+    locale_path = ROOT / LOCALE_MODULE_PATH
+    if locale_path.exists() and isinstance(atlas_module, dict):
+        locale_module = read_json(locale_path, errors)
+        validate_locale(locale_module, atlas_module, errors)
 
     if errors:
         print("VALIDACIÓN FALLIDA:")

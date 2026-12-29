@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.9.0",
+    "version": "2.0.0",
     "language": "es-419",
-    "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye Human Order, Rayshift, combate avanzado, rótulos de arco de las Partes 1.0, 1.5, 2.0 y Ordeal Call, conceptos transversales y terminología contextual de Edmond Dantès y el evento Prison Tower; sin fanon ni spoilers argumentales. Los nombres propios del juego provienen del módulo Atlas Academy.",
-    "total_terms": 209
+    "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye Human Order, Rayshift, combate avanzado, rótulos de arco de las Partes 1.0, 1.5, 2.0 y Ordeal Call, conceptos transversales, terminología contextual de Edmond Dantès y el evento Prison Tower, y la capa de convención de la comunidad FGO hispana (Invocación, Ascensión, Puntos de amistad/vínculo, Habilidades anexables, Interludio y efectos de estado); sin fanon ni spoilers argumentales. Los nombres propios del juego provienen del módulo Atlas Academy.",
+    "total_terms": 234
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -1453,11 +1453,11 @@
         "フレンドポイント",
         "Friend Points"
       ],
-      "target": "Friend Points",
-      "mode": "preserve",
+      "target": "Puntos de amistad",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Término oficial de FGO. Puntos obtenidos mediante apoyos y recompensas; se utilizan en Friend Point Summon."
+      "notes": "Convención de la comunidad FGO hispana (guía de traducción del wiki en español): Friend Points se traduce como «Puntos de amistad». Se utilizan en Friend Point Summon."
     },
     {
       "id": "command_card",
@@ -1555,13 +1555,14 @@
       "category": "servant_progression",
       "source": [
         "アペンドスキル",
-        "Append Skill"
+        "Append Skill",
+        "Append Skills"
       ],
-      "target": "Append Skill",
-      "mode": "preserve",
+      "target": "Habilidades anexables",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Término oficial de FGO. Habilidad adicional desbloqueable con Servant Coins."
+      "notes": "Convención de la comunidad FGO hispana (guía de traducción del wiki en español): Append Skills se traduce como «Habilidades anexables». Habilidad adicional desbloqueable con Servant Coins."
     },
     {
       "id": "servant_coin",
@@ -1596,11 +1597,11 @@
         "霊基再臨",
         "Ascension"
       ],
-      "target": "Ascension",
-      "mode": "preserve",
+      "target": "Ascensión",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Término oficial de FGO. Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
+      "notes": "Convención de la comunidad FGO hispana (guía de traducción del wiki en español): Ascension se traduce como «Ascensión». Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
     },
     {
       "id": "master_skill",
@@ -2193,11 +2194,11 @@
         "攻撃力アップ",
         "Attack Up"
       ],
-      "target": "Attack Up",
+      "target": "Aumento de ataque",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Efecto de aumento de ataque. El sitio oficial lo describe entre los efectos de Buster Chain y Mighty Chain."
+      "notes": "Efecto de aumento de ataque. Convención de la comunidad FGO hispana (página «Efectos de estado»): Attack Up se traduce como «Aumento de ataque». El sitio oficial lo describe entre los efectos de Buster Chain y Mighty Chain."
     },
     {
       "id": "np_gain_up",
@@ -2800,6 +2801,309 @@
       "scope": "fgo",
       "part": "oc",
       "notes": "Capítulo de Ordeal Call (rótulo público de menú, cliente JP). El cliente NA todavía no publica este capítulo, así que no hay subtítulo inglés oficial; el nombre propio 'Trinity Metatronius' se transcribe del kana y el descriptivo (人類裁決法廷, 'tribunal del juicio de la humanidad') se traduce. Traducción al español propia del proyecto (es-419)."
+    },
+    {
+      "id": "bond_points",
+      "category": "progression",
+      "source": [
+        "Bond Points"
+      ],
+      "target": "Puntos de vínculo",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (guía de traducción del wiki en español): Bond Points se traduce como «Puntos de vínculo». Distinguir de Bond Level, que el glosario conserva como «Bond Level»."
+    },
+    {
+      "id": "interlude",
+      "category": "game_systems",
+      "source": [
+        "Interlude",
+        "Interludes"
+      ],
+      "target": "Interludio",
+      "mode": "fixed",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana: Interlude se traduce como «Interludio»."
+    },
+    {
+      "id": "damage_up",
+      "category": "gameplay",
+      "source": [
+        "Damage Up"
+      ],
+      "target": "Aumento de daño",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Damage Up se traduce como «Aumento de daño»."
+    },
+    {
+      "id": "defense_up",
+      "category": "gameplay",
+      "source": [
+        "Defense Up"
+      ],
+      "target": "Aumento de defensa",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Defense Up se traduce como «Aumento de defensa»."
+    },
+    {
+      "id": "buff_debuff_success_rate_up",
+      "category": "gameplay",
+      "source": [
+        "Buff / Debuff Success Rate Up",
+        "Buff/Debuff Success Rate Up"
+      ],
+      "target": "Aumento de la tasa de éxito de buff/debuff",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): «Aumento de la tasa de éxito de buff/debuff». buff y debuff se conservan en inglés, como indica la guía."
+    },
+    {
+      "id": "received_buff_success_rate_up",
+      "category": "gameplay",
+      "source": [
+        "Received Buff Success Rate Up",
+        "Recieved Buff Success Rate Up"
+      ],
+      "target": "Aumento de la tasa de éxito de buff recibido",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»). buff se conserva en inglés."
+    },
+    {
+      "id": "debuff_resistance_up",
+      "category": "gameplay",
+      "source": [
+        "Debuff Resistance Up"
+      ],
+      "target": "Aumento de resistencia al debuff",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»). debuff se conserva en inglés."
+    },
+    {
+      "id": "np_regen",
+      "category": "gameplay",
+      "source": [
+        "NP Regen"
+      ],
+      "target": "Regeneración de NP",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): NP Regen se traduce como «Regeneración de NP». Se conserva la sigla NP."
+    },
+    {
+      "id": "np_damage_up",
+      "category": "gameplay",
+      "source": [
+        "NP Damage Up"
+      ],
+      "target": "Aumento de daño de NP",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): NP Damage Up se traduce como «Aumento de daño de NP»."
+    },
+    {
+      "id": "np_overcharge",
+      "category": "gameplay",
+      "source": [
+        "NP Overcharge"
+      ],
+      "target": "Sobrecarga de NP",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): NP Overcharge se traduce como «Sobrecarga de NP»."
+    },
+    {
+      "id": "np_card_type_change",
+      "category": "gameplay",
+      "source": [
+        "NP Card Type Change"
+      ],
+      "target": "Cambio de tipo de carta de NP",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»). Se conserva la sigla NP."
+    },
+    {
+      "id": "card_type_change",
+      "category": "gameplay",
+      "source": [
+        "Card Type Change"
+      ],
+      "target": "Cambio de tipo de carta",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Card Type Change se traduce como «Cambio de tipo de carta»."
+    },
+    {
+      "id": "star_absorb_up",
+      "category": "gameplay",
+      "source": [
+        "Star Absorb Up"
+      ],
+      "target": "Aumento de absorción de estrellas",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Star Absorb Up se traduce como «Aumento de absorción de estrellas»."
+    },
+    {
+      "id": "star_generation_up",
+      "category": "gameplay",
+      "source": [
+        "Star Generation Up"
+      ],
+      "target": "Aumento de generación de estrellas",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Star Generation Up se traduce como «Aumento de generación de estrellas»."
+    },
+    {
+      "id": "star_regen",
+      "category": "gameplay",
+      "source": [
+        "Star Regen"
+      ],
+      "target": "Regeneración de estrellas",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Star Regen se traduce como «Regeneración de estrellas»."
+    },
+    {
+      "id": "critical_damage_up",
+      "category": "gameplay",
+      "source": [
+        "Critical Damage Up"
+      ],
+      "target": "Aumento de daño de críticos",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Critical Damage Up se traduce como «Aumento de daño de críticos»."
+    },
+    {
+      "id": "instant_kill_rate_up",
+      "category": "gameplay",
+      "source": [
+        "Instant-Kill Rate Up"
+      ],
+      "target": "Aumento de Muerte-Instantánea",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Instant-Kill Rate Up se traduce como «Aumento de Muerte-Instantánea»."
+    },
+    {
+      "id": "instant_kill",
+      "category": "gameplay",
+      "source": [
+        "Instant-Kill"
+      ],
+      "target": "Muerte-Instantánea",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Instant-Kill se traduce como «Muerte-Instantánea»."
+    },
+    {
+      "id": "instant_kill_resist_up",
+      "category": "gameplay",
+      "source": [
+        "Instant-Kill Resist Up"
+      ],
+      "target": "Resistencia a Muerte-Instantánea",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Instant-Kill Resist Up se traduce como «Resistencia a Muerte-Instantánea»."
+    },
+    {
+      "id": "instant_kill_immunity",
+      "category": "gameplay",
+      "source": [
+        "Instant-Kill Immunity"
+      ],
+      "target": "Inmunidad a Muerte-Instantánea",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Instant-Kill Immunity se traduce como «Inmunidad a Muerte-Instantánea»."
+    },
+    {
+      "id": "damage_resistance",
+      "category": "gameplay",
+      "source": [
+        "Damage Resistance"
+      ],
+      "target": "Resistencia al daño",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Damage Resistance se traduce como «Resistencia al daño»."
+    },
+    {
+      "id": "quick_resistance",
+      "category": "gameplay",
+      "source": [
+        "Quick Resistance"
+      ],
+      "target": "Resistencia a Quick",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): «Resistencia a Quick». Quick se conserva como tipo de Command Card."
+    },
+    {
+      "id": "arts_resistance",
+      "category": "gameplay",
+      "source": [
+        "Arts Resistance"
+      ],
+      "target": "Resistencia a Arts",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): «Resistencia a Arts». Arts se conserva como tipo de Command Card."
+    },
+    {
+      "id": "buster_resistance",
+      "category": "gameplay",
+      "source": [
+        "Buster Resistance"
+      ],
+      "target": "Resistencia a Buster",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): «Resistencia a Buster». Buster se conserva como tipo de Command Card."
+    },
+    {
+      "id": "disable_gender",
+      "category": "gameplay",
+      "source": [
+        "Disable Gender"
+      ],
+      "target": "Género deshabilitado",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Disable Gender se traduce como «Género deshabilitado»."
     }
   ]
 }

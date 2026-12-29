@@ -55,6 +55,12 @@ jobs:
       - name: Validate canonical and Atlas Academy glossary bundles
         run: python scripts/validate_glossary.py
 
+      - name: Ensure es-419 locale policy is up to date
+        run: python scripts/build_atlas_locale_es.py --check
+
+      - name: Contrast curated glossary against the Atlas Academy index
+        run: python scripts/contrast_glossary_atlas.py
+
       - name: Verify Termux shell script syntax
         run: |
           bash -n chaldea-translator.sh
