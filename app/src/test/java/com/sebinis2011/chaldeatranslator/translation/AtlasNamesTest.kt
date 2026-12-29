@@ -32,11 +32,11 @@ class AtlasNamesTest {
     fun `same display name keeps distinct Atlas entry types`() {
         val duplicate = AtlasNamesIndex.from(
             listOf(
-                AtlasNameEntry(id = "servant-duplicate", type = "servant", en = "Merlin"),
-                AtlasNameEntry(id = "skill-duplicate", type = "skill", en = "Merlin"),
+                AtlasNameEntry(id = "servant-duplicate", type = "servant", en = "Avalonian"),
+                AtlasNameEntry(id = "skill-duplicate", type = "skill", en = "Avalonian"),
             )
         )
-        val matches = duplicate.find("Merlin")
+        val matches = duplicate.find("Avalonian")
         assertEquals(setOf("servant", "skill"), matches.map { it.entry.type }.toSet())
         assertEquals(2, matches.map { it.entry.id }.distinct().size)
     }
