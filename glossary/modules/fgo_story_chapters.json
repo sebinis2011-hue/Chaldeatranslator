@@ -1,0 +1,332 @@
+{
+  "module": {
+    "id": "fgo_story_chapters",
+    "name": "Capítulos de la historia principal (Partes 1.0, 1.5 y 2.0)",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "none",
+    "version": "1.0.0",
+    "sources": [
+      "https://fate-go.us/world/cil/",
+      "https://fate-go.us/world/eor/",
+      "https://www.fate-go.jp/world/1st/",
+      "https://typemoon.fandom.com/wiki/Fate/Grand_Order"
+    ]
+  },
+  "terms": [
+    {
+      "id": "singularity_f_fuyuki",
+      "category": "fgo_story",
+      "source": [
+        "特異点F",
+        "冬木",
+        "Fuyuki",
+        "Singularity F"
+      ],
+      "target": "Fuyuki",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Singularidad F (Parte 1.0): «Fuyuki, la Ciudad Contaminada en Llamas» (炎上汚染都市 冬木, Fuyuki, the Contaminated City in Flames). Escenario del prólogo; conservar el nombre propio de la ciudad."
+    },
+    {
+      "id": "singularity_orleans",
+      "category": "fgo_story",
+      "source": [
+        "オルレアン",
+        "Orléans",
+        "Orleans"
+      ],
+      "target": "Orleáns",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Primera Singularidad (Parte 1.0): «Guerra de los Cien Años de los Dragones Malignos» (邪竜百年戦争 オルレアン, Hundred Years' War of the Evil Dragons), Francia de 1431."
+    },
+    {
+      "id": "singularity_septem",
+      "category": "fgo_story",
+      "source": [
+        "セプテム",
+        "Septem"
+      ],
+      "target": "Septem",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Segunda Singularidad (Parte 1.0): «Imperio Eterno de la Locura» (永続狂乱帝国 セプテム, Eternal Madness Empire), Roma antigua."
+    },
+    {
+      "id": "singularity_okeanos",
+      "category": "fgo_story",
+      "source": [
+        "オケアノス",
+        "Okeanos"
+      ],
+      "target": "Okeanos",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Tercera Singularidad (Parte 1.0): «Los Cuatro Mares Sellados del Fin» (封鎖終局四海 オケアノス, Sealed Ends of the Four Seas)."
+    },
+    {
+      "id": "singularity_london",
+      "category": "fgo_story",
+      "source": [
+        "ロンドン",
+        "London"
+      ],
+      "target": "Londres",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Cuarta Singularidad (Parte 1.0): «La Ciudad de la Niebla» (死界魔霧都市 ロンドン, The Mist City), Londres de 1888."
+    },
+    {
+      "id": "singularity_e_pluribus_unum",
+      "category": "fgo_story",
+      "source": [
+        "イ・プルーリバス・ウナム",
+        "E Pluribus Unum"
+      ],
+      "target": "E Pluribus Unum",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Quinta Singularidad (Parte 1.0): «Guerra Mítica de Norteamérica» (北米神話大戦 イ・プルーリバス・ウナム, North American Myth War)."
+    },
+    {
+      "id": "singularity_camelot",
+      "category": "fgo_story",
+      "source": [
+        "キャメロット",
+        "Camelot"
+      ],
+      "target": "Camelot",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Sexta Singularidad (Parte 1.0): «Reino Divino de la Mesa Redonda» (神聖円卓領域 キャメロット, Divine Realm of the Round Table)."
+    },
+    {
+      "id": "singularity_babylonia",
+      "category": "fgo_story",
+      "source": [
+        "バビロニア",
+        "Babylonia"
+      ],
+      "target": "Babilonia",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Séptima Singularidad (Parte 1.0): «Frente Demoníaco Absoluto» (絶対魔獣戦線 バビロニア, Absolute Demonic Front)."
+    },
+    {
+      "id": "singularity_solomon",
+      "category": "fgo_story",
+      "source": [
+        "終局特異点",
+        "冠位時間神殿",
+        "ソロモン",
+        "Solomon"
+      ],
+      "target": "Salomón",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Singularidad Final (Parte 1.0): «Templo del Tiempo, Salomón» (冠位時間神殿 ソロモン, Temple of Time, Solomon)."
+    },
+    {
+      "id": "pseudo_singularity_shinjuku",
+      "category": "fgo_story",
+      "source": [
+        "新宿",
+        "Shinjuku"
+      ],
+      "target": "Shinjuku",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Pseudo-Singularidad I (Parte 1.5): «Territorio Aislado de la Maldad» (悪性隔絶魔境 新宿, Quarantined Territory of Malice), Tokio de 1999."
+    },
+    {
+      "id": "pseudo_singularity_seraph",
+      "category": "fgo_story",
+      "source": [
+        "深海電脳楽土",
+        "SE.RA.PH"
+      ],
+      "target": "SE.RA.PH",
+      "mode": "preserve",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Pseudo-Singularidad EX (Parte 1.5): «Paraíso Cibernético Abisal» (深海電脳楽土 SE.RA.PH, Abyssal Cyber Paradise), crossover con Fate/EXTRA. Conservar el acrónimo SE.RA.PH."
+    },
+    {
+      "id": "pseudo_singularity_agartha",
+      "category": "fgo_story",
+      "source": [
+        "アガルタ",
+        "Agartha"
+      ],
+      "target": "Agartha",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Pseudo-Singularidad II (Parte 1.5): «Mundo Subterráneo del Folclore» (伝承地底世界 アガルタ, Subterranean World of Folklore)."
+    },
+    {
+      "id": "pseudo_singularity_shimousa",
+      "category": "fgo_story",
+      "source": [
+        "下総国",
+        "Shimousa"
+      ],
+      "target": "Shimousa",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Pseudo-Singularidad III (Parte 1.5): «El Escenario del Monte de Cadáveres y Ríos de Sangre» (屍山血河舞台 下総国, The Stage of Carnage), Japón del período Edo."
+    },
+    {
+      "id": "pseudo_singularity_salem",
+      "category": "fgo_story",
+      "source": [
+        "セイレム",
+        "Salem"
+      ],
+      "target": "Salem",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Pseudo-Singularidad IV (Parte 1.5): «Jardín de la Llegada Prohibida» (禁忌降臨庭園 セイレム, Forbidden Advent Garden)."
+    },
+    {
+      "id": "lostbelt_anastasia",
+      "category": "fgo_story",
+      "source": [
+        "アナスタシア",
+        "Anastasia"
+      ],
+      "target": "Anastasia",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.1 (Parte 2.0): «Imperio del Permafrost» (永久凍土帝国 アナスタシア, Permafrost Empire), Rusia de 1570."
+    },
+    {
+      "id": "lostbelt_gotterdammerung",
+      "category": "fgo_story",
+      "source": [
+        "ゲッテルデメルング",
+        "Götterdämmerung",
+        "Gotterdammerung"
+      ],
+      "target": "Götterdämmerung",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.2 (Parte 2.0): «Siglo de Hielo y Llama sin Interrupción» (無間氷焔世紀 ゲッテルデメルング, Eternal Icy Flames Century), Escandinavia."
+    },
+    {
+      "id": "lostbelt_sin",
+      "category": "fgo_story",
+      "source": [
+        "人智統合真国",
+        "人智統合真国 シン"
+      ],
+      "target": "SIN",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.3 (Parte 2.0): «La Nación Verdadera de la Inteligencia Unificada» (人智統合真国 シン, The Synchronized Intellect Nation), China. El nombre oficial en inglés es SIN."
+    },
+    {
+      "id": "lostbelt_yuga_kshetra",
+      "category": "fgo_story",
+      "source": [
+        "ユガ・クシェートラ",
+        "Yuga Kshetra"
+      ],
+      "target": "Yuga Kshetra",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.4 (Parte 2.0): «Samsara de la Creación y la Destrucción» (創世滅亡輪廻 ユガ・クシェートラ, Saṃsāra of Genesis and Terminus), India."
+    },
+    {
+      "id": "lostbelt_atlantis",
+      "category": "fgo_story",
+      "source": [
+        "アトランティス",
+        "Atlantis"
+      ],
+      "target": "Atlantis",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.5, primera mitad (Parte 2.0): «Océano Antiguo de los Dioses Colosales» (神代巨神海洋 アトランティス, Ancient Ocean of the Dreadnought Gods)."
+    },
+    {
+      "id": "lostbelt_olympus",
+      "category": "fgo_story",
+      "source": [
+        "オリュンポス",
+        "Olympus"
+      ],
+      "target": "Olimpo",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.5, segunda mitad (Parte 2.0): «Cordillera de la Ciudad Interestelar» (星間都市山脈 オリュンポス, Interstellar Mountainous City)."
+    },
+    {
+      "id": "lostbelt_avalon_le_fae",
+      "category": "fgo_story",
+      "source": [
+        "アヴァロン・ル・フェ",
+        "Avalon le Fae"
+      ],
+      "target": "Avalon le Fae",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.6 (Parte 2.0): «Dominio Feérico de la Mesa Redonda» (妖精円卓領域 アヴァロン・ル・フェ, Fae Round Table Domain), Gran Bretaña."
+    },
+    {
+      "id": "lostbelt_nahui_mictlan",
+      "category": "fgo_story",
+      "source": [
+        "ナウイ・ミクトラン",
+        "Nahui Mictlān",
+        "Nahui Mictlan"
+      ],
+      "target": "Nahui Mictlān",
+      "mode": "contextual",
+      "confidence": "high",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Lostbelt No.7 (Parte 2.0): «Relato del Mar de Árboles Dorados» (黄金樹海紀行 ナウイ・ミクトラン, Golden Sea of Trees Travelogue), Sudamérica."
+    }
+  ]
+}

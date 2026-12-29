@@ -43,9 +43,18 @@ data class TranslationOutput(
  */
 class TranslationPipeline(
     private val engine: InferenceEngine,
-    private val glossary: GlossaryDocument
+    private val glossary: GlossaryDocument,
+    private val atlasNames: AtlasNamesDocument? = null
 ) {
     private val inferenceMutex = Mutex()
+
+    /**
+     * Built once per pipeline from the Atlas Academy names (thousands of
+     * entries); reused by every translation request.
+     */
+    private val atlasIndex: AtlasNamesIndex? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        atlasNames?.let { AtlasNamesIndex.from(it.entries) }
+    }
 
     /**
      * Limpia artefactos de OCR antes de traducir. Aplica la misma barrera de
@@ -74,17 +83,56 @@ class TranslationPipeline(
                     input.eventProfile?.prompt
                 ).joinToString("\n\n").ifBlank { null }
             )
+            val atlasMatches = atlasIndex?.find(input.text).orEmpty()
+            val properNouns = atlasMatches
+                .asSequence()
+                .filter { it.entry.type == "servant" }
+                .map { it.display }
+                .distinct()
+                .take(AtlasNamesIndex.PROMPT_LIMIT)
+                .toList()
+            val atlasReferences = atlasMatches
+                .asSequence()
+                .filter { it.entry.type != "servant" }
+                .take(16)
+                .map { match ->
+                    val entry = match.entry
+                    "tipo=${entry.type}; japonés=${entry.ja ?: "no disponible"}; " +
+                        "inglés oficial=${entry.en ?: "no disponible"}"
+                }
+                .toList()
+            val modelText = TermEnforcer.protect(
+                effectiveInput.text,
+                glossary,
+                atlasMatches.filter { it.entry.type == "servant" }.take(AtlasNamesIndex.PROMPT_LIMIT),
+            )
             val prompt = TranslationCore.buildPrompt(
-                text = effectiveInput.text,
+                text = modelText,
                 glossary = glossary,
                 profile = effectiveInput.profile,
                 context = effectiveInput.context,
-                character = effectiveInput.character
+                character = effectiveInput.character,
+                forcedGlossaryTermIds = effectiveInput.eventProfile?.glossaryTermIds.orEmpty(),
+                properNouns = properNouns,
+                atlasReferences = atlasReferences
             )
-            val translated = engine.translate(prompt, maxTokens).trim()
-            require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+            val firstPass = engine.translate(prompt, maxTokens).trim()
+            // Un modelo pequeño de traducción puede contestar al prompt con una
+            // salida vacía o repitiendo el propio prompt (eco). Ambos casos se
+            // tratan como fallo y se reintentan una vez con el disparo oficial
+            // mínimo que documentan estos GGUF antes de descartar el segmento.
+            val rawTranslated = if (firstPass.isNotEmpty() && !TranslationCore.isPromptEcho(firstPass)) {
+                firstPass
+            } else {
+                engine.translate(TranslationCore.buildFallbackPrompt(modelText), maxTokens)
+                    .trim()
+                    .takeUnless { TranslationCore.isPromptEcho(it) }
+                    .orEmpty()
+            }
+            require(rawTranslated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+            val translated = TermEnforcer.enforce(rawTranslated, input.text, glossary)
 
-            val validation = TranslationCore.validate(input.text, translated, glossary)
+            val validation = TranslationCore.validate(input.text, translated, glossary, properNouns)
             val review = if (input.requestReview) {
                 try {
                     val reviewPrompt = buildReviewPrompt(effectiveInput, translated, validation)

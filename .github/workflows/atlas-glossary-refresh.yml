@@ -1,0 +1,52 @@
+name: Refresh Atlas Academy glossary index
+
+on:
+  schedule:
+    # Atlas Academy's JP export is refreshed around 15:00 UTC.
+    - cron: "15 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: atlas-glossary-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate compact names-only Atlas index
+        run: python scripts/build_atlas_glossary.py --refresh
+
+      - name: Validate glossary and Atlas bundles
+        run: python scripts/validate_glossary.py
+
+      - name: Open update pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/atlas-academy-refresh
+          delete-branch: true
+          commit-message: "chore: refresh Atlas Academy name index"
+          title: "chore: refresh Atlas Academy name index"
+          body: |
+            Automated daily update from the public Atlas Academy API.
+
+            This change includes display names only: Servants, items, events,
+            chapters, Skills, passive Skills and Noble Phantasms. Profiles,
+            detail text, functions, buffs and story/lore content are excluded.
+          labels: |
+            data
+            automated

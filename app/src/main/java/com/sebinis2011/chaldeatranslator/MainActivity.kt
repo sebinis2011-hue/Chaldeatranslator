@@ -75,6 +75,7 @@ import java.nio.file.StandardCopyOption
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -119,13 +120,13 @@ private enum class RoiPreset(val label: String, val ratio: Float) {
 }
 
 /**
- * Which OCR engine the floating service prepares. [FUSION] runs the project's
- * own MeikiOCR-first pipeline and falls back to PaddleOCR; [PADDLE] keeps the
- * previous PaddleOCR-only behaviour.
+ * Language of the game screen. It only hints the single unified OCR engine
+ * (MeikiOCR + PaddleOCR) where to look first; both routes use the same engine.
  */
-private enum class OcrEngineOption(val label: String, val value: String) {
-    FUSION("Meiki + Paddle", FloatingTranslatorService.OCR_ENGINE_FUSION),
-    PADDLE("Solo PaddleOCR", FloatingTranslatorService.OCR_ENGINE_PADDLE)
+private enum class SourceModeOption(val label: String, val value: Int) {
+    AUTO("Automático", 0),
+    ENGLISH("Inglés (NA)", 1),
+    JAPANESE("Japonés (JP)", 2)
 }
 
 class MainActivity : ComponentActivity() {
@@ -149,7 +150,8 @@ private fun ChaldeaApp() {
     }
     var selectedModelId by remember {
         mutableStateOf(
-            modelPrefs.getString(ModelSelection.KEY_MODEL_ID, null) ?: ModelCatalog.defaultId
+            modelPrefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultId
         )
     }
     var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
@@ -189,7 +191,8 @@ private fun ChaldeaApp() {
                 )
             }
             if (resolved.isFile && resolved.length() > 0L) {
-                activate(resolved, profile.displayName)
+                modelLoaded = engine.runtimeInfo().modelLoaded
+                modelStatus = "${profile.displayName} disponible. Se cargará al traducir para ahorrar RAM."
             } else if (announceMissing) {
                 modelLoaded = false
                 modelStatus = "Importa el GGUF de ${profile.displayName}."
@@ -256,7 +259,8 @@ private fun ChaldeaApp() {
                         .putString(ModelSelection.KEY_MODEL_ID, profile.id)
                         .apply()
                     selectedModelId = profile.id
-                    activate(imported, profile.displayName)
+                    modelLoaded = false
+                    modelStatus = "${profile.displayName} importado. Se cargará al traducir para ahorrar RAM."
                 } catch (error: Exception) {
                     modelLoaded = false
                     modelStatus = error.message ?: "No se pudo cargar el modelo."
@@ -314,6 +318,25 @@ private fun ChaldeaApp() {
                     modelLoaded = modelLoaded,
                     modelBusy = modelBusy,
                     modelStatus = modelStatus,
+                    ensureModelLoaded = {
+                        val modelProfile = ModelCatalog.byId(selectedModelId)
+                        val modelFile = withContext(Dispatchers.IO) {
+                            ModelSelection.resolveModelFile(
+                                modelsDir(),
+                                selectedModelId,
+                                modelPrefs.getString(ModelSelection.KEY_MODEL_PATH, null)
+                            )
+                        }
+                        check(modelFile.isFile && modelFile.length() > 0L) {
+                            "Importa el GGUF de ${modelProfile.displayName} antes de traducir."
+                        }
+                        if (!engine.runtimeInfo().modelLoaded) {
+                            activate(modelFile, modelProfile.displayName)
+                        }
+                        check(engine.runtimeInfo().modelLoaded) {
+                            "No se pudo cargar el modelo GGUF."
+                        }
+                    },
                     profiles = ModelCatalog.profiles,
                     selectedModelId = selectedModelId,
                     onSelectProfile = onSelectProfile,
@@ -348,6 +371,7 @@ private fun TranslationDashboard(
     modelLoaded: Boolean,
     modelBusy: Boolean,
     modelStatus: String,
+    ensureModelLoaded: suspend () -> Unit,
     profiles: List<TranslationModelProfile>,
     selectedModelId: String,
     onSelectProfile: (String) -> Unit,
@@ -496,9 +520,7 @@ private fun TranslationDashboard(
                 }
                 Button(
                     onClick = {
-                        if (!modelLoaded) {
-                            status = "Primero importa y carga el modelo GGUF."
-                        } else if (sourceText.isBlank()) {
+                        if (sourceText.isBlank()) {
                             status = "Añade un texto para traducir."
                         } else {
                             scope.launch {
@@ -507,6 +529,8 @@ private fun TranslationDashboard(
                                 translation = ""
                                 reviewFeedback = ""
                                 try {
+                                    ensureModelLoaded()
+                                    status = if (review) "Traduciendo y preparando revisión auxiliar…" else "Traduciendo localmente…"
                                     val glossary = withContext(Dispatchers.IO) {
                                         UserGlossary.loadMerged(context)
                                     }
@@ -897,6 +921,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var captureDiagnostic by remember { mutableStateOf("Todavía no hay una sesión OCR registrada.") }
+    var translationDiagnostic by remember { mutableStateOf("Todavía no hay una traducción registrada.") }
     val capturePrefs = remember {
         context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
@@ -920,7 +945,8 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
     val selectedModelName = remember {
         val prefs = context.getSharedPreferences(ModelSelection.PREFS, android.content.Context.MODE_PRIVATE)
         ModelCatalog.byId(
-            prefs.getString(ModelSelection.KEY_MODEL_ID, null) ?: ModelCatalog.defaultId
+            prefs.getString(ModelSelection.KEY_MODEL_ID, null)
+                ?: ModelCatalog.defaultId
         ).displayName
     }
     val ocrEnginePrefs = remember {
@@ -929,26 +955,38 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             android.content.Context.MODE_PRIVATE
         )
     }
-    var ocrEngine by remember {
-        mutableStateOf(
-            ocrEnginePrefs.getString(
-                FloatingTranslatorService.PREF_OCR_ENGINE,
-                FloatingTranslatorService.OCR_ENGINE_FUSION
-            ) ?: FloatingTranslatorService.OCR_ENGINE_FUSION
-        )
+    var sourceMode by remember {
+        mutableStateOf(ocrEnginePrefs.getInt(FloatingTranslatorService.PREF_SOURCE_MODE, 0))
     }
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(
             FloatingTranslatorService.DIAGNOSTICS_PREFS,
             android.content.Context.MODE_PRIVATE
         )
-        val status = prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_STATUS, null)
-        val updated = prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_UPDATED_AT, 0L)
-        captureDiagnostic = if (status.isNullOrBlank()) {
-            "Todavía no hay una sesión OCR registrada."
-        } else {
-            val time = if (updated > 0L) DateFormat.getTimeInstance().format(Date(updated)) else "hora desconocida"
-            "$status\nActualizado: $time"
+        while (true) {
+            val status = prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_STATUS, null)
+            val updated = prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_UPDATED_AT, 0L)
+            captureDiagnostic = if (status.isNullOrBlank()) {
+                "Todavía no hay una sesión OCR registrada."
+            } else {
+                val time = if (updated > 0L) DateFormat.getTimeInstance().format(Date(updated)) else "hora desconocida"
+                "$status\nActualizado: $time"
+            }
+            val translation =
+                prefs.getString(FloatingTranslatorService.DIAGNOSTICS_LAST_TRANSLATION, null)
+            val translationUpdated =
+                prefs.getLong(FloatingTranslatorService.DIAGNOSTICS_TRANSLATION_UPDATED_AT, 0L)
+            translationDiagnostic = if (translation.isNullOrBlank()) {
+                "Todavía no hay una traducción registrada. Activa el traductor flotante sobre el juego."
+            } else {
+                val time = if (translationUpdated > 0L) {
+                    DateFormat.getTimeInstance().format(Date(translationUpdated))
+                } else {
+                    "hora desconocida"
+                }
+                "$translation\nActualizado: $time"
+            }
+            delay(2000)
         }
     }
 
@@ -1123,18 +1161,36 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("MOTOR OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(
-                    "Fusión propia (MeikiOCR + PaddleOCR) o solo PaddleOCR.",
+                    "Chaldea OCR (motor único)",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "Un solo motor que combina lo mejor de cada lector: MeikiOCR para el japonés renderizado del juego y PaddleOCR para el texto latino y el chino (cliente CN/TW) y como segunda opinión. Si MeikiOCR no se puede preparar, cae a PaddleOCR para no dejar de traducir. Este motor se usa siempre; no hay que elegir entre dos.",
+                    color = ChaldeaMuted,
+                    fontSize = 10.sp
+                )
+            }
+        }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("IDIOMA DE LA PANTALLA", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(
+                    "Inglés usa ML Kit (Google, propietario) con respaldo al motor principal; japonés y automático usan el motor principal.",
                     color = ChaldeaMuted,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OcrEngineOption.entries.forEach { option ->
+                    SourceModeOption.entries.forEach { option ->
                         FilterChip(
-                            selected = ocrEngine == option.value,
+                            selected = sourceMode == option.value,
                             onClick = {
-                                ocrEngine = option.value
+                                sourceMode = option.value
                                 ocrEnginePrefs.edit()
-                                    .putString(FloatingTranslatorService.PREF_OCR_ENGINE, option.value)
+                                    .putInt(FloatingTranslatorService.PREF_SOURCE_MODE, option.value)
                                     .apply()
                             },
                             label = { Text(option.label) }
@@ -1142,7 +1198,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 Text(
-                    "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante.",
+                    "Se aplica la próxima vez que actives el traductor flotante.",
                     color = ChaldeaMuted,
                     fontSize = 10.sp
                 )
@@ -1155,6 +1211,15 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("ÚLTIMO DIAGNÓSTICO OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(captureDiagnostic, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = ChaldeaPanel),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("ÚLTIMO DIAGNÓSTICO DE TRADUCCIÓN", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(translationDiagnostic, color = Color.White, style = MaterialTheme.typography.bodyMedium)
             }
         }
         Text(
