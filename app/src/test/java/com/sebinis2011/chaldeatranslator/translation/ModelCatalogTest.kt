@@ -28,11 +28,6 @@ class ModelCatalogTest {
         assertTrue(profile.note.contains("experimental") || profile.displayName.contains("experimental"))
     }
 
-    @Test fun lowMemoryDevicesSelectTheCompactExperimentalProfile() {
-        assertEquals("qwen2.5-0.5b-q4", ModelCatalog.defaultIdForLowMemory(true))
-        assertEquals(ModelCatalog.defaultId, ModelCatalog.defaultIdForLowMemory(false))
-    }
-
     @Test fun instructModelsUseTheirOwnChatTemplate() {
         assertTrue(ModelCatalog.requiresChatTemplate("qwen2.5-0.5b-instruct-q4_0.gguf"))
         assertTrue(ModelCatalog.requiresChatTemplate("custom-instruct-model.gguf"))

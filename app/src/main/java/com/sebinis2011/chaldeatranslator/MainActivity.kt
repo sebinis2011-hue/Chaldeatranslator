@@ -120,18 +120,8 @@ private enum class RoiPreset(val label: String, val ratio: Float) {
 }
 
 /**
- * Which OCR engine the floating service prepares. [FUSION] runs the project's
- * own MeikiOCR-first pipeline and falls back to PaddleOCR; [PADDLE] keeps the
- * previous PaddleOCR-only behaviour.
- */
-private enum class OcrEngineOption(val label: String, val value: String) {
-    FUSION("Meiki + Paddle", FloatingTranslatorService.OCR_ENGINE_FUSION),
-    PADDLE("Solo PaddleOCR", FloatingTranslatorService.OCR_ENGINE_PADDLE)
-}
-
-/**
- * Language of the game screen. English (NA) goes directly to PaddleOCR;
- * Japanese and automatic use MeikiOCR with Paddle fallback unless low-RAM.
+ * Language of the game screen. It only hints the single unified OCR engine
+ * (MeikiOCR + PaddleOCR) where to look first; both routes use the same engine.
  */
 private enum class SourceModeOption(val label: String, val value: Int) {
     AUTO("Automático", 0),
@@ -161,7 +151,7 @@ private fun ChaldeaApp() {
     var selectedModelId by remember {
         mutableStateOf(
             modelPrefs.getString(ModelSelection.KEY_MODEL_ID, null)
-                ?: ModelCatalog.defaultIdForLowMemory(FloatingTranslatorService.isLowMemoryDevice(context))
+                ?: ModelCatalog.defaultId
         )
     }
     var modelStatus by remember { mutableStateOf("Buscando el modelo guardado…") }
@@ -956,21 +946,13 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
         val prefs = context.getSharedPreferences(ModelSelection.PREFS, android.content.Context.MODE_PRIVATE)
         ModelCatalog.byId(
             prefs.getString(ModelSelection.KEY_MODEL_ID, null)
-                ?: ModelCatalog.defaultIdForLowMemory(FloatingTranslatorService.isLowMemoryDevice(context))
+                ?: ModelCatalog.defaultId
         ).displayName
     }
     val ocrEnginePrefs = remember {
         context.getSharedPreferences(
             FloatingTranslatorService.OCR_ENGINE_PREFS,
             android.content.Context.MODE_PRIVATE
-        )
-    }
-    var ocrEngine by remember {
-        val defaultEngine = FloatingTranslatorService.defaultOcrEngine(context)
-        val savedEngine = ocrEnginePrefs.getString(FloatingTranslatorService.PREF_OCR_ENGINE, null)
-        mutableStateOf(
-            if (FloatingTranslatorService.isLowMemoryDevice(context)) defaultEngine
-            else savedEngine ?: defaultEngine
         )
     }
     var sourceMode by remember {
@@ -1179,35 +1161,12 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("MOTOR OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(
-                    "Fusión propia (MeikiOCR + PaddleOCR) o solo PaddleOCR.",
-                    color = ChaldeaMuted,
-                    style = MaterialTheme.typography.bodySmall
+                    "Chaldea OCR (motor único)",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
                 )
-                val availableOcrOptions = if (FloatingTranslatorService.isLowMemoryDevice(context)) {
-                    listOf(OcrEngineOption.PADDLE)
-                } else {
-                    OcrEngineOption.entries
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    availableOcrOptions.forEach { option ->
-                        FilterChip(
-                            selected = ocrEngine == option.value,
-                            onClick = {
-                                ocrEngine = option.value
-                                ocrEnginePrefs.edit()
-                                    .putString(FloatingTranslatorService.PREF_OCR_ENGINE, option.value)
-                                    .apply()
-                            },
-                            label = { Text(option.label) }
-                        )
-                    }
-                }
                 Text(
-                    if (FloatingTranslatorService.isLowMemoryDevice(context)) {
-                        "Modo de poca memoria: se utiliza solo PaddleOCR con un hilo de inferencia para reducir el consumo. La traducción GGUF sigue necesitando memoria adicional."
-                    } else {
-                        "La fusión usa MeikiOCR primero y recurre a PaddleOCR si no detecta texto; si MeikiOCR no se puede preparar, cae a PaddleOCR. Se aplica la próxima vez que actives el traductor flotante."
-                    },
+                    "Un solo motor que combina lo mejor de cada lector: MeikiOCR para el japonés renderizado del juego y PaddleOCR para el texto latino y como segunda opinión. Si MeikiOCR no se puede preparar, cae a PaddleOCR para no dejar de traducir. Este motor se usa siempre; no hay que elegir entre dos.",
                     color = ChaldeaMuted,
                     fontSize = 10.sp
                 )

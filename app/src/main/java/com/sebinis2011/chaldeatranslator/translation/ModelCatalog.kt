@@ -45,10 +45,6 @@ object ModelCatalog {
     )
 
     val defaultId: String = profiles.first { it.recommended }.id
-    const val LOW_MEMORY_ID = "qwen2.5-0.5b-q4"
-
-    fun defaultIdForLowMemory(lowMemory: Boolean): String =
-        if (lowMemory) LOW_MEMORY_ID else defaultId
 
     fun requiresChatTemplate(fileName: String): Boolean =
         fileName.contains("qwen", ignoreCase = true) ||

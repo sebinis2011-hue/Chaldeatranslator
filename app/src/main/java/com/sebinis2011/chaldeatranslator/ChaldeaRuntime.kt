@@ -1,6 +1,5 @@
 package com.sebinis2011.chaldeatranslator
 
-import android.app.ActivityManager
 import android.content.Context
 import com.sebinis2011.chaldeatranslator.inference.LlamaCppEngine
 
@@ -9,25 +8,30 @@ import com.sebinis2011.chaldeatranslator.inference.LlamaCppEngine
  * translator service. This avoids loading a second copy of a multi-GB GGUF.
  */
 object ChaldeaRuntime {
-    @Volatile
-    private var threads: Int = ChaldeaPrefs.DEFAULT_THREADS
+    /**
+     * Contexto de la ventana de inferencia. Se mantiene en 2048 para todos los
+     * equipos: reducirlo en dispositivos de poca RAM truncaba las respuestas
+     * largas (el prompt incluye instrucciones y terminología), lo que degradaba
+     * la traducción. La memoria se protege liberando el OCR antes de mapear el
+     * GGUF, no recortando el contexto.
+     */
+    private const val CONTEXT_SIZE = 2048
 
     @Volatile
-    private var contextSize: Int = 2048
+    private var threads: Int = ChaldeaPrefs.DEFAULT_THREADS
 
     /**
      * Lee el ajuste de hilos guardado. Debe invocarse en onCreate, antes de la
      * primera lectura de [engine], porque el número de hilos se fija al cargar
-     * el modelo nativo.
+     * el modelo nativo. No se fuerza un número bajo en equipos de poca RAM: la
+     * detección de núcleos grandes de [ChaldeaPrefs.effectiveThreads] ya evita
+     * los núcleos lentos sin sacrificar velocidad.
      */
     fun applyPreferences(context: Context) {
-        val lowRam = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)
-            ?.isLowRamDevice == true
-        threads = if (lowRam) 1 else ChaldeaPrefs.effectiveThreads(context)
-        contextSize = if (lowRam) 1024 else 2048
+        threads = ChaldeaPrefs.effectiveThreads(context)
     }
 
     val engine: LlamaCppEngine by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        LlamaCppEngine(contextSize = contextSize, threads = threads)
+        LlamaCppEngine(contextSize = CONTEXT_SIZE, threads = threads)
     }
 }

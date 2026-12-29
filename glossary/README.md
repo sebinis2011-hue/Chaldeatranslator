@@ -22,13 +22,13 @@ El archivo `fate.json` es el glosario agregado que consume la aplicación. Los a
 
 ## Versionado
 
-- Glosario agregado curado: 1.7.0; catálogo Atlas: 2.1.0 (5.514 registros)
-- Total de entradas: 180 (unión de `main` 1.6.1 y del PR #48 1.6.0)
+- Glosario agregado curado: 1.7.2; catálogo Atlas: 2.1.0 (5.514 registros)
+- Total de entradas: 202 (unión de `main` 1.6.1, del PR #48 1.6.0 y de `fgo_story_chapters` 1.0.0: 22 capítulos de las Partes 1.0, 1.5 y 2.0)
 - `modules/fgo_atlas_academy.json` y `app/src/main/assets/glossary/atlas_names.json`: catálogo Atlas 2.1.0 con 5.514 registros de nombres. Esta revisión corrige la clasificación de 386 entradas de eventos de JP; la exportación localizada aportará el alias EN durante la siguiente regeneración.
 - El catálogo Atlas es un índice auxiliar de nombres, no un diccionario de traducción completa ni una copia de toda la base de datos.
 - El catálogo empaquetado 2.1.0 todavía no incluye Skills, pasivas ni Noble Phantasms. El generador 3.0.0 ya extrae esos nombres desde el export localizado JP, solo usando id/name/originalName; es necesario ejecutar `python scripts/build_atlas_glossary.py --refresh` para regenerar ambos archivos y obtenerlos.
 - No incluye perfiles, descripciones, funciones, buffs, diálogos, scripts ni texto de historia. Las exportaciones completas de Atlas pueden contener lore y datos argumentales que no se deben empaquetar como terminología spoiler-free.
-- `glossary/fate.json` conserva el glosario curado de 180 términos. El catálogo de nombres Atlas se mantiene separado para no convertir miles de nombres en reglas obligatorias de traducción.
+- `glossary/fate.json` conserva el glosario curado de 202 términos. El catálogo de nombres Atlas se mantiene separado para no convertir miles de nombres en reglas obligatorias de traducción.
 - El catálogo no contiene perfiles ni texto argumental, pero los nombres JP-only de eventos y capítulos pueden revelar contenido de la versión japonesa. Por eso no debe describirse como absolutamente libre de spoilers.
 
 

@@ -489,9 +489,10 @@ class FloatingTranslatorService : Service() {
     }
 
     /**
-     * All language routes use the same open-source, on-device OCR stack.
-     * The fusion engine falls back to PaddleOCR for Latin-only text; low-RAM
-     * devices select PaddleOCR alone so only one OCR session stays resident.
+     * All language routes use the same unified, on-device OCR engine
+     * (MeikiOCR + PaddleOCR). The fusion engine consults PaddleOCR directly for
+     * Latin-only screens and as a secondary opinion for Japanese; the language
+     * hint only tells it where to look first.
      */
     private fun engineFor(mode: Int): Pair<OcrEngine?, List<String>> {
         val language = if (mode == SOURCE_NA) LANGUAGE_HINT_EN else LANGUAGE_HINT_JA
@@ -930,7 +931,7 @@ class FloatingTranslatorService : Service() {
                 if (ocrReleasedForTranslation && captureEnabled.get()) {
                     runCatching {
                         withContext(NonCancellable) {
-                            ocrEngine = createOcrEngine(selectedOcrEngine())
+                            ocrEngine = createOcrEngine()
                         }
                         recordDiagnostic("OCR restaurado tras liberar el GGUF para ahorrar memoria.")
                     }.onFailure { error ->
@@ -1153,7 +1154,7 @@ class FloatingTranslatorService : Service() {
                     withContext(Dispatchers.IO) { sharedEngine.unloadModel() }
                 }
                 ocrEngine?.close()
-                ocrEngine = createOcrEngine(selectedOcrEngine())
+                ocrEngine = createOcrEngine()
                 // Load the GGUF only after the first stable dialogue arrives.
                 // The translator can capture and inspect OCR without reserving
                 // the much larger language-model memory upfront.
@@ -1176,22 +1177,15 @@ class FloatingTranslatorService : Service() {
         }
     }
 
-    private fun selectedOcrEngine(): String {
-        // Avoid keeping Meiki and Paddle sessions resident on Android Go / low-RAM.
-        if (isLowMemoryDevice(this)) return OCR_ENGINE_PADDLE
-        return getSharedPreferences(OCR_ENGINE_PREFS, MODE_PRIVATE)
-            .getString(PREF_OCR_ENGINE, defaultOcrEngine(this))
-            ?: defaultOcrEngine(this)
-    }
-
     /**
-     * Builds the OCR engine from the persisted selection. The fused engine runs
-     * MeikiOCR first with PaddleOCR as a secondary opinion; if MeikiOCR cannot be
-     * prepared (for example, a failed model download), it degrades to PaddleOCR-only
-     * so translation keeps working.
+     * Builds the single, unified Chaldea OCR engine. It runs MeikiOCR first
+     * (tuned for rendered Japanese game text) and uses the multilingual
+     * PaddleOCR as a secondary opinion for Latin-only text; if MeikiOCR cannot
+     * be prepared (for example, a failed model download), it degrades to
+     * PaddleOCR-only so translation keeps working. There is no separate engine
+     * to choose: this is the one OCR of the app.
      */
-    private suspend fun createOcrEngine(selection: String): OcrEngine {
-        if (selection == OCR_ENGINE_PADDLE) return PaddleOcrModelManager.createEngine(this)
+    private suspend fun createOcrEngine(): OcrEngine {
         return try {
             val meiki = MeikiOcrModelManager.createEngine(this)
             try {
@@ -1214,7 +1208,7 @@ class FloatingTranslatorService : Service() {
         return ModelSelection.resolveModelFile(
             modelsDir = java.io.File(filesDir, "models"),
             selectedId = prefs.getString(ModelSelection.KEY_MODEL_ID, null)
-                ?: ModelCatalog.defaultIdForLowMemory(isLowMemoryDevice(this)),
+                ?: ModelCatalog.defaultId,
             savedPath = prefs.getString(ModelSelection.KEY_MODEL_PATH, null),
         )
     }
@@ -1230,7 +1224,7 @@ class FloatingTranslatorService : Service() {
         val required = model.length() + LOW_RAM_MODEL_HEADROOM_BYTES
         check(memory.availMem >= required) {
             "RAM libre insuficiente para ${model.name}. Se necesitan aproximadamente " +
-                "${required / (1024 * 1024)} MB libres. Prueba Qwen2.5 0.5B Q4_0, cierra otras apps o elige un GGUF más pequeño."
+                "${required / (1024 * 1024)} MB libres. Cierra otras apps o importa un GGUF más ligero."
         }
     }
 
@@ -1383,7 +1377,9 @@ class FloatingTranslatorService : Service() {
         const val DIAGNOSTICS_LAST_TRANSLATION = "last_translation"
         const val DIAGNOSTICS_TRANSLATION_UPDATED_AT = "translation_updated_at"
         const val PREF_SERVICE_ACTIVE = "floating_service_active"
-        // OCR engine selection (see SettingsScreen). Low-RAM defaults to Paddle-only.
+        // OCR: un solo motor unificado (MeikiOCR + PaddleOCR). Las claves se
+        // conservan porque también guardan el idioma de pantalla y las usa el
+        // banco de pruebas (BatchBenchmark) para medir motores por separado.
         const val OCR_ENGINE_PREFS = "chaldea_ocr"
         const val PREF_OCR_ENGINE = "ocr_engine"
         // Screen language: 0 auto, 1 English (NA), 2 Japanese.
@@ -1395,8 +1391,5 @@ class FloatingTranslatorService : Service() {
         fun isLowMemoryDevice(context: Context): Boolean =
             (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)
                 ?.isLowRamDevice == true
-
-        fun defaultOcrEngine(context: Context): String =
-            if (isLowMemoryDevice(context)) OCR_ENGINE_PADDLE else OCR_ENGINE_FUSION
     }
 }
