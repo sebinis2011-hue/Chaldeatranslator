@@ -1,6 +1,6 @@
 # Evaluación de motores OCR: japonés e inglés (FGO)
 
-Rama: `fix/traduccion-es-ocr-terminologia` · Issue: #13 (hallazgo 5) · Actualizado: 25 dic 2026
+Rama: `fix/traduccion-es-ocr-terminologia` · Issue: #13 (hallazgo 5) · Actualizado: 30 dic 2026
 
 ## Objetivo
 
@@ -22,12 +22,45 @@ Decidir qué motor OCR lee japonés y cuál inglés en la pantalla de FGO, adopt
 - **`PP-OCRv6-tiny` no soporta japonés** (sí lo hace la variante small, que es la que se usa). No se debe sustituir por tiny para ahorrar tamaño.
 - **Rol:** respaldo dentro de la fusión y motor único si el usuario elige «Solo PaddleOCR» o si MeikiOCR no se puede preparar.
 
-### 3. Fusión Meiki + Paddle (`FusionOcrEngine`, PR #43)
+### 3. Fusión Meiki + Paddle por región (`FusionOcrEngine`)
 
-- MeikiOCR primero; Paddle se consulta cuando Meiki no devuelve texto reconocible, falla o **solo lee letras latinas, sin ningún carácter japonés**. En ese último caso se usa Paddle salvo que falle o devuelva menos de la mitad de las letras que vio Meiki.
-- Motivo, medido en escritorio con los modelos fijados y las capturas de `ocr-tests/`: Meiki lee inglés sin espacios y con erratas («Butwemightbeabletogetsomeinformationfomthe»), y Paddle lo lee bien («But we might be able to get some information from the»). No se filtra por confianza: el inglés sin espacios de Meiki puntúa 0,78-0,82 y el japonés bien leído desde 0,90, un margen estrecho y medido con muy pocas capturas; el alfabeto es una señal más directa.
-- Coste: una segunda pasada de OCR en pantallas sin japonés. Un diálogo japonés con SKIP/LOG/AUTO no la activa.
-- Límite: una pantalla inglesa en la que Meiki lea por error un solo carácter japonés conserva el resultado de Meiki. Para jugar en NA sigue siendo mejor elegir el modo Inglés (NA).
+Un único motor unificado. No se elige el resultado de un motor entero: cuando ambos
+se ejecutan, sus regiones se emparejan por solape de caja (`overlapRatio` ≥ 0,3,
+intersección sobre la caja menor) y **cada línea conserva la mejor lectura**
+(`chooseRegion`):
+
+- Solo un lado leyó japonés → gana ese lado (Meiki es el especialista JP; Paddle recupera japonés que Meiki perdió).
+- Ambos leyeron japonés → gana Meiki, salvo que su línea llegue al límite de ajuste (~48 caracteres) y Paddle haya leído más: entonces Meiki la truncó.
+- Ninguno leyó japonés → gana Paddle (consciente de espacios), pero solo si no perdió más de la mitad de las letras que Meiki vio. Esto repara el inglés sin espacios y con erratas de Meiki («Butwemightbeabletogetsomeinformationfomthe» → «But we might be able to get some information from the»).
+
+Las líneas que solo aparecen en Paddle recuperan texto que Meiki no detectó (se
+descartan si son ruido de un solo carácter o duplican una línea con solape).
+
+**Cuándo se paga la segunda pasada.** Por defecto es perezosa (`needsSecondaryOpinion`):
+solo se ejecuta Paddle cuando el resultado de Meiki es poco fiable — vacío, solo latino
+sin japonés, alcanza el tope de 64 cajas, o tiene una línea cerca del límite de ajuste.
+Un diálogo japonés normal con SKIP/LOG/AUTO **no** la activa.
+
+**Modo precisión.** `OcrOptions.preferAccurateRecognition` fuerza la segunda pasada en
+cada fotograma y fusiona siempre. Medido en escritorio sobre 38 imágenes reales de
+capítulos (Fuyuki→Solomón de la Parte 1.0, Pseudo-Singularidades 1.5 y Lostbelts 2.0)
+descargadas de Atlas Academy: el recall sube de **0,916** (perezoso) a **0,958**
+(forzado). La mejora viene de líneas que Meiki descarta o lee mal en arte estilizado
+(p. ej. `war101_header`: Meiki leyó `邪竜有年戦争オルレアン` y perdió `第一特異点 A.D.1431`;
+Paddle leyó `邪竜百年戦争オルレアン` + la línea que faltaba).
+
+**Por qué no es el modo por defecto.** El coste de la segunda pasada es real: medido en
+la misma máquina, Paddle tarda aproximadamente lo mismo que Meiki (≈0,5-1,3 s por
+captura), de modo que fusionar siempre **duplica la latencia por fotograma**. Además,
+en el diálogo de historia (el caso de uso real) fusionar siempre produce **el mismo
+texto** que la política perezosa —el emparejamiento JP/JP devuelve la línea de Meiki—,
+así que no aporta nada ahí. Por eso el modo precisión queda opt-in para pantallas con
+arte estilizado, no activado por defecto.
+
+**Límite conocido:** una pantalla inglesa donde Meiki lea por error un carácter japonés
+conserva el resultado de Meiki. Para jugar en NA sigue siendo mejor elegir el modo
+Inglés (NA).
+
 - **Rol:** motor por defecto en AUTO y JP.
 
 ### 4. ML Kit Text Recognition v2 Latin (`MlKitLatinOcrEngine`)

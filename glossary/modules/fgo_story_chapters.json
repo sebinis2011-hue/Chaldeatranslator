@@ -1,0 +1,406 @@
+{
+  "module": {
+    "id": "fgo_story_chapters",
+    "name": "Capítulos de la historia principal de Fate/Grand Order (Partes 1.0, 1.5 y 2.0)",
+    "canon_status": "official_confirmed",
+    "spoiler_level": "none",
+    "version": "1.0.0",
+    "sources": [
+      "https://api.atlasacademy.io/",
+      "https://fategrandorder.fandom.com/es/wiki/Categor%C3%ADa:Singularidades"
+    ]
+  },
+  "terms": [
+    {
+      "id": "singularity_f",
+      "category": "fgo_story",
+      "source": [
+        "特異点F",
+        "炎上汚染都市 冬木",
+        "Singularity F",
+        "Flame Contaminated City: Fuyuki",
+        "Fuyuki"
+      ],
+      "target": "Singularidad F - Ciudad Contaminada en Llamas: Fuyuki",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia. Es la singularidad inicial, en Fuyuki."
+    },
+    {
+      "id": "singularity_orleans",
+      "category": "fgo_story",
+      "source": [
+        "第一特異点",
+        "邪竜百年戦争 オルレアン",
+        "First Singularity",
+        "Hundred Years' War of the Evil Dragons: Orleans",
+        "Orleans"
+      ],
+      "target": "Primera Singularidad - La Guerra de los Cien Años de los Dragones Malvados: Orleans",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "singularity_septem",
+      "category": "fgo_story",
+      "source": [
+        "第二特異点",
+        "永続狂気帝国 セプテム",
+        "Second Singularity",
+        "Eternal Madness Empire: Septem",
+        "Septem"
+      ],
+      "target": "Segunda Singularidad - El Imperio de la Locura Eterna: Septem",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "singularity_okeanos",
+      "category": "fgo_story",
+      "source": [
+        "第三特異点",
+        "封鎖終局四海 オケアノス",
+        "Third Singularity",
+        "Sealed Ends of the Four Seas: Okeanos",
+        "Okeanos"
+      ],
+      "target": "Tercera Singularidad - Los Cuatro Mares del Fin Bloqueado: Okeanos",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "singularity_london",
+      "category": "fgo_story",
+      "source": [
+        "第四特異点",
+        "死界魔霧都市 ロンドン",
+        "Fourth Singularity",
+        "The Mist City: London",
+        "London"
+      ],
+      "target": "Cuarta Singularidad - La Ciudad de la Niebla Mortal: London",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "singularity_e_pluribus_unum",
+      "category": "fgo_story",
+      "source": [
+        "第五特異点",
+        "北米神話大戦 イ・プルーリバス・ウナム",
+        "Fifth Singularity",
+        "North American Myth War: E Pluribus Unum",
+        "E Pluribus Unum"
+      ],
+      "target": "Quinta Singularidad - La Gran Guerra Mítica de Norteamérica: E Pluribus Unum",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "singularity_camelot",
+      "category": "fgo_story",
+      "source": [
+        "第六特異点",
+        "神聖円卓領域 キャメロット",
+        "Sixth Singularity",
+        "Divine Realm of the Round Table: Camelot",
+        "Camelot"
+      ],
+      "target": "Sexta Singularidad - El Reino Sagrado de la Mesa Redonda: Camelot",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "singularity_babylonia",
+      "category": "fgo_story",
+      "source": [
+        "第七特異点",
+        "絶対魔獣戦線 バビロニア",
+        "Seventh Singularity",
+        "Absolute Demonic Front: Babylonia",
+        "Babylonia"
+      ],
+      "target": "Séptima Singularidad - El Frente Absoluto de las Bestias Demoníacas: Babylonia",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "singularity_solomon",
+      "category": "fgo_story",
+      "source": [
+        "終局特異点",
+        "冠位時間神殿 ソロモン",
+        "Final Singularity",
+        "The Grand Temple of Time: Solomon",
+        "Solomon"
+      ],
+      "target": "Singularidad Final - El Gran Templo del Tiempo: Solomon",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia. Cierre de la Parte 1.0."
+    },
+    {
+      "id": "pseudo_singularity_shinjuku",
+      "category": "fgo_story",
+      "source": [
+        "亜種特異点Ⅰ",
+        "悪性隔絶魔境 新宿",
+        "Pseudo-Singularity I",
+        "Quarantined Territory of Malice, Shinjuku",
+        "Shinjuku"
+      ],
+      "target": "Pseudo-Singularidad I - Territorio Aislado de la Malicia: Shinjuku",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "pseudo_singularity_agartha",
+      "category": "fgo_story",
+      "source": [
+        "亜種特異点Ⅱ",
+        "伝承地底世界 アガルタ",
+        "Pseudo-Singularity II",
+        "Subterranean World of Folklore, Agartha",
+        "Agartha"
+      ],
+      "target": "Pseudo-Singularidad II - El Mundo Subterráneo del Folclore: Agartha",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "pseudo_parallel_world_shimousa",
+      "category": "fgo_story",
+      "source": [
+        "亜種並行世界",
+        "屍山血河舞台 下総国",
+        "Pseudo-Parallel World",
+        "The Stage of Carnage, Shimousa",
+        "Shimousa",
+        "下総国"
+      ],
+      "target": "Pseudo-Mundo Paralelo - El Escenario de la Carnicería: Shimousa",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "pseudo_singularity_salem",
+      "category": "fgo_story",
+      "source": [
+        "亜種特異点Ⅳ",
+        "禁忌降臨庭園 セイレム",
+        "Pseudo-Singularity IV",
+        "The Forbidden Advent Garden, Salem",
+        "Salem"
+      ],
+      "target": "Pseudo-Singularidad IV - El Jardín del Advenimiento Prohibido: Salem",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "1.5",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_1_anastasia",
+      "category": "fgo_story",
+      "source": [
+        "Lostbelt No.1",
+        "永久凍土帝国 アナスタシア",
+        "Permafrost Empire, Anastasia",
+        "Anastasia"
+      ],
+      "target": "Lostbelt N.º 1 - El Imperio del Permafrost: Anastasia",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_2_gotterdammerung",
+      "category": "fgo_story",
+      "source": [
+        "Lostbelt No.2",
+        "無間氷焔世紀 ゲッテルデメルング",
+        "The Eternal Icy Fire Century, Götterdämmerung"
+      ],
+      "target": "Lostbelt N.º 2 - El Siglo Eterno del Hielo y el Fuego: Götterdämmerung",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_3_sin",
+      "category": "fgo_story",
+      "source": [
+        "Lostbelt No.3",
+        "人智統合真国 シン",
+        "The Synchronized Intellect Nation, SIN"
+      ],
+      "target": "Lostbelt N.º 3 - La Nación de la Inteligencia Sincronizada: SIN",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia. Evitar usar SIN como alias aislado: colisiona con la preposición española «sin»."
+    },
+    {
+      "id": "lostbelt_4_yugakshetra",
+      "category": "fgo_story",
+      "source": [
+        "Lostbelt No.4",
+        "創世滅亡輪廻 ユガ・クシェートラ",
+        "Saṃsāra of Genesis and Terminus, Yugakshetra",
+        "Yuga Kshetra"
+      ],
+      "target": "Lostbelt N.º 4 - El Saṃsāra de la Creación y la Destrucción: Yugakshetra",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_5_atlantis",
+      "category": "fgo_story",
+      "source": [
+        "神代巨神海洋 アトランティス",
+        "Ancient Ocean of the Dreadnought Gods, Atlantis",
+        "Atlantis"
+      ],
+      "target": "Lostbelt N.º 5 - El Antiguo Océano de los Dioses Colosales: Atlantis",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_5_olympus",
+      "category": "fgo_story",
+      "source": [
+        "星間都市山脈 オリュンポス",
+        "Interstellar Mountainous City, Olympus",
+        "Olympus"
+      ],
+      "target": "Lostbelt N.º 5 - La Ciudad Montañosa Interestelar: Olympus",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_heian_kyo",
+      "category": "fgo_story",
+      "source": [
+        "地獄界曼荼羅 平安京",
+        "Naraka Mandala, Heian-kyo",
+        "Heian-kyo"
+      ],
+      "target": "El Mandala del Mundo Infernal: Heian-kyo",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_6_avalon_le_fae",
+      "category": "fgo_story",
+      "source": [
+        "Lostbelt No.6",
+        "妖精円卓領域 アヴァロン・ル・フェ",
+        "Fae Round Table Domain, Avalon le Fae",
+        "Avalon le Fae"
+      ],
+      "target": "Lostbelt N.º 6 - El Dominio de la Mesa Redonda Feérica: Avalon le Fae",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "tunguska_sanctuary",
+      "category": "fgo_story",
+      "source": [
+        "非霊長生存圏 ツングースカ・サンクチュアリ",
+        "Anti-Primate Biosphere, Tunguska Sanctuary",
+        "Tunguska Sanctuary"
+      ],
+      "target": "La Biosfera Anti-Primate: Tunguska Sanctuary",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "traum",
+      "category": "fgo_story",
+      "source": [
+        "死想顕現界域 トラオム",
+        "Realm of the Thanatos Impulse, Traum",
+        "Traum"
+      ],
+      "target": "El Dominio de la Manifestación del Pensamiento de Muerte: Traum",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "lostbelt_7_nahui_mictlan",
+      "category": "fgo_story",
+      "source": [
+        "Lostbelt No.7",
+        "黄金樹海紀行 ナウイ・ミクトラン",
+        "Golden Sea of Trees, Nahui Mictlān",
+        "Nahui Mictlan"
+      ],
+      "target": "Lostbelt N.º 7 - La Travesía por el Mar Dorado de Árboles: Nahui Mictlān",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "2.0",
+      "notes": "Capítulo de la historia principal (rótulo público de menú). Los nombres propios del lugar se conservan en su forma canónica en inglés; solo se traduce el designador y el subtítulo descriptivo. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    }
+  ]
+}
