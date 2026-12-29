@@ -46,4 +46,26 @@ class GlossarySyncTest {
     fun returnsEmptyForInvalidJson() {
         assertTrue(GlossarySync.servantTermsFromExports("no-json", na).isEmpty())
     }
+
+    @Test
+    fun counterpartUrlReplacesTheRegionCaseInsensitively() {
+        assertEquals(
+            "https://api.atlasacademy.io/export/NA/basic_servant.json",
+            GlossarySync.counterpartUrl("https://api.atlasacademy.io/export/JP/basic_servant.json", "JP", "NA")
+        )
+        // Una URL pegada en minúsculas ya no se devuelve idéntica (antes las
+        // dos regiones descargadas eran la misma y no se añadía ningún término).
+        assertEquals(
+            "https://api.atlasacademy.io/export/NA/basic_servant.json",
+            GlossarySync.counterpartUrl("https://api.atlasacademy.io/export/jp/basic_servant.json", "JP", "NA")
+        )
+    }
+
+    @Test
+    fun counterpartUrlKeepsTheRestOfTheUrlIntact() {
+        assertEquals(
+            "https://api.atlasacademy.io/export/JP/basic_equip.json?lang=en",
+            GlossarySync.counterpartUrl("https://api.atlasacademy.io/export/NA/basic_equip.json?lang=en", "NA", "JP")
+        )
+    }
 }

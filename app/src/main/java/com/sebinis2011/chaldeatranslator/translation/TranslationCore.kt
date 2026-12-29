@@ -53,6 +53,7 @@ data class ValidationResult(
 object TranslationCore {
     private val baseRules = listOf(
         "Traduce al español latino natural (es-419).",
+        "El texto original puede estar en japonés o en inglés; traduce cualquiera de los dos idiomas al español latino.",
         "Conserva exactamente el significado del texto original.",
         "No inventes acontecimientos, explicaciones ni información.",
         "No resumas, omitas ni repitas contenido.",
