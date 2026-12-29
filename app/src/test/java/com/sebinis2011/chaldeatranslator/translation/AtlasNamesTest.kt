@@ -123,7 +123,7 @@ class AtlasNamesTest {
     }
 
     @Test
-    fun `Atlas skill aliases are contextual and explicitly translated`() {
+    fun `Atlas references follow the community convention`() {
         val prompt = TranslationCore.buildPrompt(
             text = "忠誠の誓いを使う",
             glossary = GlossaryDocument(),
@@ -133,7 +133,9 @@ class AtlasNamesTest {
         )
         assertTrue(prompt.contains("japonés=忠誠の誓い"))
         assertTrue(prompt.contains("inglés oficial=Faithful Promise"))
-        assertTrue(prompt.contains("Traduce al español latinoamericano"))
+        // Convención de la comunidad FGO hispana: los rótulos del juego se
+        // conservan en inglés y solo se traducen capítulos y términos comunes.
+        assertTrue(prompt.contains("Convención de la comunidad FGO hispana"))
         assertFalse(prompt.contains("Conserva exactamente estas formas"))
     }
 

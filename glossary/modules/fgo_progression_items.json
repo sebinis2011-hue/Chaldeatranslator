@@ -30,24 +30,25 @@
         "フレンドポイント",
         "Friend Points"
       ],
-      "target": "Friend Points",
-      "mode": "preserve",
+      "target": "Puntos de amistad",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Término oficial de FGO. Puntos obtenidos mediante apoyos y recompensas; se utilizan en Friend Point Summon."
+      "notes": "Convención de la comunidad FGO hispana: Friend Points se traduce como «Puntos de amistad». Puntos obtenidos mediante apoyos y recompensas; se utilizan en Friend Point Summon."
     },
     {
       "id": "append_skill",
       "category": "servant_progression",
       "source": [
         "アペンドスキル",
-        "Append Skill"
+        "Append Skill",
+        "Append Skills"
       ],
-      "target": "Append Skill",
-      "mode": "preserve",
+      "target": "Habilidades anexables",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Término oficial de FGO. Habilidad adicional desbloqueable con Servant Coins."
+      "notes": "Convención de la comunidad FGO hispana: Append Skills se traduce como «Habilidades anexables». Habilidad adicional desbloqueable con Servant Coins."
     },
     {
       "id": "servant_coin",
@@ -82,11 +83,11 @@
         "霊基再臨",
         "Ascension"
       ],
-      "target": "Ascension",
-      "mode": "preserve",
+      "target": "Ascensión",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Término oficial de FGO. Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
+      "notes": "Convención de la comunidad FGO hispana: Ascension se traduce como «Ascensión». Sistema que eleva el límite de nivel del Servant y puede desbloquear habilidades o cambios visuales."
     },
     {
       "id": "code_opener",

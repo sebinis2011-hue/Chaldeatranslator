@@ -30,6 +30,12 @@ jobs:
       - name: Regenerate compact names-only Atlas index
         run: python scripts/build_atlas_glossary.py --refresh
 
+      - name: Regenerate the es-419 Atlas locale layer
+        run: python scripts/build_atlas_locale_es.py
+
+      - name: Contrast the glossary against the refreshed Atlas index
+        run: python scripts/contrast_glossary_atlas.py
+
       - name: Validate glossary and Atlas bundles
         run: python scripts/validate_glossary.py
 

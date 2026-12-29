@@ -22,14 +22,25 @@ El archivo `fate.json` es el glosario agregado que consume la aplicación. Los a
 
 ## Versionado
 
-- Glosario agregado curado: 1.9.0; catálogo Atlas: 3.0.0 (8.735 registros)
-- Total de entradas: 209 (180 previas de `main` más los 24 capítulos de `modules/fgo_story_chapters.json` y 5 capítulos de Ordeal Call)
+- Glosario agregado curado: 2.0.0; capa de localización es-419: 1.0.0; catálogo Atlas: 3.0.0 (8.735 registros)
+- Total de entradas: 234 (209 previas de `main` más los 25 términos de `modules/fgo_community_es.json`)
 - `modules/fgo_story_chapters.json`: rótulos de arco de los capítulos de la historia principal, con `canon_status: official_confirmed`, `spoiler_level: none`, `mode: contextual` y `confidence: medium`. Cubre la Parte 1.0 (Singularidades Fuyuki→Solomón, wars 100–108), la Parte 1.5 (Epic of Remnant, wars 201–204), la Parte 2.0 (Lostbelts, wars 300–311) y Ordeal Call (wars 400–405). Los nombres de capítulo provienen del `originalName`/`name` de Atlas Academy y se traducen al español (es-419) preservando los nombres propios de lugar.
+- `modules/fgo_community_es.json`: convención de la comunidad FGO hispana (`canon_status: community_confirmed`). Recoge lo que el wiki en español sí traduce (Puntos de amistad, Puntos de vínculo, Habilidades anexables, Interludio y los efectos de estado) frente a lo que conserva en inglés (Servants, Craft Essences, clases, habilidades, Noble Phantasms, objetos, eventos y rótulos del juego).
+- `modules/fgo_atlas_locale_es.json`: capa de localización es-419 generada por `scripts/build_atlas_locale_es.py` (`canon_status: community_policy`). Asigna a cada una de las 8.735 entradas del catálogo Atlas un `target` y un `mode` (`preserve` para nombres propios y rótulos; `translate` para capítulos y arcos). Es un artefacto generado: no se edita a mano.
 - `modules/fgo_atlas_academy.json` y `app/src/main/assets/glossary/atlas_names.json`: catálogo Atlas 3.0.0 con 8.735 registros de nombres (arcos, capítulos, Servants, Craft Essences, Command Codes, Mystic Codes, objetos, eventos, Skills, pasivas y Noble Phantasms). El generador 3.0.0 extrae los nombres de Skills, pasivas y Noble Phantasms desde el export localizado JP usando solo id/name/originalName.
 - El catálogo Atlas es un índice auxiliar de nombres JP/EN, no un diccionario de traducción completa ni una copia de toda la base de datos. Cubre los nombres públicos desde la Parte 1.0 (Fuyuki→Solomón) hasta Ordeal Call, incluyendo los eventos publicados en NA y JP. Los eventos JP usan el export localizado (`name` = inglés oficial, `originalName` = japonés) y aportan el alias EN.
 - No incluye perfiles, descripciones, funciones, buffs, diálogos, scripts ni texto de historia. Las exportaciones completas de Atlas pueden contener lore y datos argumentales que no se deben empaquetar como terminología spoiler-free.
-- `glossary/fate.json` conserva el glosario curado de 209 términos. El catálogo de nombres Atlas se mantiene separado para no convertir miles de nombres en reglas obligatorias de traducción.
+- `glossary/fate.json` conserva el glosario curado de 234 términos. El catálogo de nombres Atlas se mantiene separado para no convertir miles de nombres en reglas obligatorias de traducción.
 - El catálogo no contiene perfiles ni texto argumental, pero los nombres JP-only de eventos y capítulos pueden revelar contenido de la versión japonesa. Por eso no debe describirse como absolutamente libre de spoilers.
+
+## Contraste continuo con Atlas
+
+`scripts/contrast_glossary_atlas.py` compara el glosario curado y la capa de localización es-419 contra el catálogo Atlas (la fuente de verdad) y avisa de cualquier divergencia:
+
+- Errores: la localización no cubre 1:1 el índice, cambia el tipo de una entrada, traduce algo que no es capítulo/arco, traduce un capítulo sin respaldo del glosario curado, o no conserva el nombre oficial en las entradas `preserve`.
+- Avisos: rótulos de capítulo/arco todavía en japonés (pendientes de forma española) y términos curados que traducen un nombre propio sin citar la convención de la comunidad.
+
+Se ejecuta en CI (`python-ci.yml`) y tras cada actualización del catálogo (`atlas-glossary-refresh.yml`). Usa `--strict` para tratar los avisos como errores y `--json` para un informe legible por máquina. La comparación es offline y determinista: la descarga de datos en vivo la hace `build_atlas_glossary.py --refresh`.
 
 
 ## Licencia y atribución de datos
@@ -42,6 +53,6 @@ La licencia de los datos de Atlas Academy no sustituye ni modifica la licencia d
 
 ## Uso de las localizaciones JP/EN
 
-Los alias japoneses e ingleses de Atlas Academy sirven para reconocer la entidad del juego. No obligan a conservar el inglés en el resultado español: los nombres de habilidades, Noble Phantasms, objetos, eventos, capítulos y equipamiento se traducen según el contexto. Los nombres propios de Servants y los términos fijos o preservados del glosario curado mantienen sus formas canónicas.
+Los alias japoneses e ingleses de Atlas Academy sirven para reconocer la entidad del juego. Siguiendo la convención de la comunidad FGO hispana (guía de traducción del wiki en español), el resultado en español conserva en inglés los nombres propios y los rótulos del juego —Servants, Craft Essences, Command/Mystic Codes, objetos, materiales, eventos, habilidades, Noble Phantasms, clases, rasgos, atributos y alineaciones— y traduce al español los rótulos de capítulos y arcos de la historia principal (Singularidad, Pseudo-Singularidad, Lostbelt, Ordeal Call) junto con los términos comunes ya establecidos del glosario (Invocación, Ascensión, Puntos de amistad, Puntos de vínculo, Habilidades anexables, Interludio y los efectos de estado). La capa `modules/fgo_atlas_locale_es.json` materializa esa política para el catálogo completo.
 
-El generador requiere Python 3.10 o posterior y debe ejecutarse con --refresh después de modificar su esquema para regenerar el módulo de origen y el recurso empaquetado.
+El generador requiere Python 3.10 o posterior y debe ejecutarse con --refresh después de modificar su esquema para regenerar el módulo de origen y el recurso empaquetado. Tras actualizar el catálogo, `build_atlas_locale_es.py` regenera la capa es-419 y `contrast_glossary_atlas.py` verifica la coherencia.

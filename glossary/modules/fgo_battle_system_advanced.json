@@ -160,11 +160,11 @@
         "攻撃力アップ",
         "Attack Up"
       ],
-      "target": "Attack Up",
+      "target": "Aumento de ataque",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
-      "notes": "Efecto de aumento de ataque. El sitio oficial lo describe entre los efectos de Buster Chain y Mighty Chain."
+      "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Attack Up se traduce como «Aumento de ataque». El sitio oficial lo describe entre los efectos de Buster Chain y Mighty Chain."
     },
     {
       "id": "np_gain_up",
