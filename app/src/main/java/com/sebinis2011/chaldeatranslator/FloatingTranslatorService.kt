@@ -59,6 +59,7 @@ import com.sebinis2011.chaldeatranslator.translation.TranslationCore
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
 import com.sebinis2011.chaldeatranslator.translation.TranslationPipeline
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -772,6 +773,7 @@ class FloatingTranslatorService : Service() {
                         continue
                     }
 
+                    controlBubble?.text = "…"
                     recordTranslationDiagnostic("Traducción solicitada: ${blocks.size} bloque(s). Preparando motor…")
 
                     val engine = ChaldeaRuntime.engine
@@ -781,7 +783,7 @@ class FloatingTranslatorService : Service() {
                         "No se encontró el GGUF. Importa el modelo en ChaldeaTranslator."
                     }
                     if (!engine.runtimeInfo().modelLoaded) {
-                        if (!ocrReleasedForTranslation) {
+                        if (!ocrReleasedForTranslation && isLowMemoryDevice(this@FloatingTranslatorService)) {
                             // FGO is still running underneath this overlay. Release
                             // OCR before mapping the GGUF so two inference engines
                             // are never resident together.
@@ -789,7 +791,7 @@ class FloatingTranslatorService : Service() {
                             ocrEngine = null
                             withContext(Dispatchers.IO) { oldOcr?.close() }
                             ocrReleasedForTranslation = true
-                            if (isLowMemoryDevice(this@FloatingTranslatorService)) ensureLowMemoryHeadroom(model)
+                            ensureLowMemoryHeadroom(model)
                         }
                         recordTranslationDiagnostic("Cargando modelo GGUF: ${model.name}…")
                         withContext(Dispatchers.IO) { engine.loadModel(model) }
@@ -820,6 +822,7 @@ class FloatingTranslatorService : Service() {
                         blocks
                     }
                     var renderedTranslations = 0
+                    var failedTranslations = 0
                     translationBlocks.withIndex().toList().chunked(translationBatchSize()).forEach { batch ->
                         val uncached = batch.filter { (_, block) ->
                             translationCache.get(sourceMode.toString() + "|" + block.text) == null
@@ -833,7 +836,7 @@ class FloatingTranslatorService : Service() {
                                 "Devuelve una línea marcada por segmento; no combines ni elimines segmentos."
                             val batchBudget = TranslationCore.outputTokenBudget(markedSource)
                             val batchStartedAt = SystemClock.elapsedRealtime()
-                            val translatedBatch = withContext(Dispatchers.IO) {
+                            val translatedBatch = runCatching { withContext(Dispatchers.IO) {
                                 pipeline.translate(
                                     TranslationInput(
                                         text = markedSource,
@@ -841,7 +844,7 @@ class FloatingTranslatorService : Service() {
                                         maxTokens = batchBudget
                                     )
                                 ).translation
-                            }
+                            } }.getOrDefault("")
                             recordTranslationTiming("bloque de ${uncached.size} segmentos", batchStartedAt, batchBudget)
                             parseMarkedTranslations(translatedBatch)
                         } else {
@@ -851,7 +854,8 @@ class FloatingTranslatorService : Service() {
                         batch.forEach { (index, block) ->
                             val cacheKey = sourceMode.toString() + "|" + block.text
                             val cached = translationCache.get(cacheKey)
-                            val translated = cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
+                            val translated = try {
+                                cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
                                 ?: withContext(Dispatchers.IO) {
                                     val budget = TranslationCore.outputTokenBudget(block.text)
                                     val startedAt = SystemClock.elapsedRealtime()
@@ -864,6 +868,15 @@ class FloatingTranslatorService : Service() {
                                         recordTranslationTiming("línea", startedAt, budget)
                                     }
                                 }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                failedTranslations++
+                                recordTranslationDiagnostic(
+                                    "Error en un bloque: ${error.message ?: error.javaClass.simpleName}"
+                                )
+                                ""
+                            }
                             if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
                             if (translated.isNotBlank()) {
                                 renderedTranslations++
@@ -879,7 +892,6 @@ class FloatingTranslatorService : Service() {
                         }
                     }
                     if (renderedTranslations > 0) {
-                        controlBubble?.text = if (captureEnabled.get()) "CC" else "Ⅱ"
                         recordTranslationDiagnostic(
                             "Traducción OK: $renderedTranslations de ${translationBlocks.size} bloque(s)."
                         )
@@ -892,7 +904,13 @@ class FloatingTranslatorService : Service() {
                     // The newest stable frame always wins: a later batch overwrites
                     // these views, so it is safe to finish the whole dialogue here
                     // instead of aborting mid-batch when the scene keeps animating.
-                    lastTranslatedFingerprint = fingerprint
+                    // With failures the same screen is tried again; good lines come from cache.
+                    if (failedTranslations == 0) lastTranslatedFingerprint = fingerprint
+                    controlBubble?.text = when {
+                        failedTranslations > 0 -> "!"
+                        captureEnabled.get() -> "CC"
+                        else -> "Ⅱ"
+                    }
                     removeStaleTranslatedViews(blocks)
                     releaseUnrenderedPatches(blocks)
                 }
@@ -902,10 +920,10 @@ class FloatingTranslatorService : Service() {
                 controlBubble?.text = "!"
                 controlBubble?.contentDescription = "Error de traducción: $detail"
             } finally {
-                // Keep the foreground game responsive: the GGUF is resident only
-                // during translation. Recreate OCR after the model is unloaded.
+                // Reloading the GGUF for every line takes far longer than a dialogue
+                // stays on screen, so only low-RAM phones unload it here.
                 withContext(NonCancellable + Dispatchers.IO) {
-                    runCatching {
+                    if (isLowMemoryDevice(this@FloatingTranslatorService)) runCatching {
                         if (modelEngine?.runtimeInfo()?.modelLoaded == true) modelEngine?.unloadModel()
                     }
                 }
@@ -1273,6 +1291,9 @@ class FloatingTranslatorService : Service() {
         frameChangeGate.reset()
         // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching { ChaldeaRuntime.engine.unloadModel() }
+        }
         val engineToClose = ocrEngine
         ocrEngine = null
         if (engineToClose != null) {
