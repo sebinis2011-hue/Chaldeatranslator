@@ -91,7 +91,7 @@ object GlossarySync {
     }
 
     private fun counterpart(url: String, from: String, to: String): String =
-        url.replace("/$from/", "/$to/")
+        url.replace(Regex("/$from/", RegexOption.IGNORE_CASE), "/$to/")
 
     private fun fetch(url: String): String {
         require(url.startsWith("http://") || url.startsWith("https://")) {

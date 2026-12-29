@@ -22,11 +22,58 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GLOSSARY_PATH = PROJECT_ROOT / "glossary" / "fate.json"
 
 
+def _merge_glossary(base: dict, modules: list[dict]) -> dict:
+    """Fusiona modulos en el glosario canonico; el canonico tiene prioridad."""
+    terms = list(base.get("terms", []))
+    seen_ids = {term.get("id") for term in terms if isinstance(term, dict)}
+    seen_sources = {
+        str(source).strip().casefold()
+        for term in terms
+        if isinstance(term, dict)
+        for source in term.get("source", [])
+    }
+    for module in modules:
+        for term in module.get("terms", []):
+            if not isinstance(term, dict):
+                continue
+            term_id = term.get("id")
+            target = term.get("target")
+            sources = term.get("source", [])
+            if not term_id or not target or not sources:
+                continue
+            if any(str(source).strip().casefold() in seen_sources for source in sources):
+                continue
+            if term_id in seen_ids:
+                continue
+            seen_ids.add(term_id)
+            terms.append(term)
+    merged = dict(base)
+    merged["terms"] = terms
+    return merged
+
+
 def load_fate_glossary():
     try:
-        return json.loads(GLOSSARY_PATH.read_text(encoding="utf-8"))
+        base = json.loads(GLOSSARY_PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise RuntimeError("No se pudo cargar el glosario Fate.") from exc
+    modules_dir = PROJECT_ROOT / "glossary" / "modules"
+    modules = []
+    if modules_dir.is_dir():
+        for path in sorted(modules_dir.glob("*.json")):
+            try:
+                modules.append(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+    # El modulo de nombres de Atlas se versiona comprimido (assets Android).
+    gz_path = PROJECT_ROOT / "app" / "src" / "main" / "assets" / "glossary" / "modules" / "atlas_names.json.gz"
+    if gz_path.is_file():
+        try:
+            import gzip
+            modules.append(json.loads(gzip.decompress(gz_path.read_bytes()).decode("utf-8")))
+        except (OSError, json.JSONDecodeError):
+            pass
+    return _merge_glossary(base, modules)
 
 
 app = FastAPI(
@@ -186,13 +233,14 @@ def translate_text(
     glossary: dict,
     engine: LlamaCppServerEngine,
     max_tokens: int = 512,
+    character: str | None = None,
 ):
     prompt = build_translation_prompt(
         text,
         glossary=glossary,
         content_type=content_type,
         context=context,
-        character=None,
+        character=character,
     )
     try:
         translated = engine.translate(prompt, max_tokens=max_tokens)
@@ -245,6 +293,7 @@ def translate(
         glossary=glossary,
         engine=engine,
         max_tokens=payload.max_tokens,
+        character=payload.character,
     )
     return TranslationResponse(
         translation=translated,
