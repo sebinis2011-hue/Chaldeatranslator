@@ -116,10 +116,14 @@ class FusionOcrEngineTest {
     fun forceSecondaryConsultsTheSecondaryEvenForCleanJapanese() {
         var consulted = false
         val chosen = resolveFusion(
-            Result.success(ocrResult("meiki", region("SKIP"), region("はい。"))),
+            Result.success(
+                ocrResult("meiki", region("SKIP", 0, 0, 100, 20), region("はい。", 0, 40, 100, 60)),
+            ),
             {
                 consulted = true
-                Result.success(ocrResult("paddle", region("SKIP"), region("はい。")))
+                Result.success(
+                    ocrResult("paddle", region("SKIP", 0, 0, 100, 20), region("はい。", 0, 40, 100, 60)),
+                )
             },
             fusionId,
             forceSecondary = true,
