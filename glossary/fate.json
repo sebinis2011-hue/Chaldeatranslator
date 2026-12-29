@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "1.7.0",
+    "version": "1.7.1",
     "language": "es-419",
     "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye Human Order, Rayshift, combate avanzado, rótulos de arco de las Partes 1.0, 1.5 y 2.0, conceptos transversales y terminología contextual de Edmond Dantès y el evento Prison Tower; sin fanon ni spoilers argumentales. Los nombres propios del juego provienen del módulo Atlas Academy.",
     "total_terms": 180
@@ -33,8 +33,7 @@
       "id": "master",
       "category": "summoning",
       "source": [
-        "Master"
-      ],
+        "Master", "マスター"],
       "target": "Master",
       "mode": "preserve",
       "confidence": "high",
@@ -44,8 +43,7 @@
       "id": "servant",
       "category": "summoning",
       "source": [
-        "Servant"
-      ],
+        "Servant", "サーヴァント"],
       "target": "Servant",
       "mode": "preserve",
       "confidence": "high",
@@ -569,8 +567,7 @@
       "id": "craft_essence",
       "category": "game_systems",
       "source": [
-        "Craft Essence"
-      ],
+        "Craft Essence", "概念礼装"],
       "target": "Craft Essence",
       "mode": "preserve",
       "confidence": "high",
@@ -580,8 +577,7 @@
       "id": "command_code",
       "category": "game_systems",
       "source": [
-        "Command Code"
-      ],
+        "Command Code", "コマンドコード"],
       "target": "Command Code",
       "mode": "preserve",
       "confidence": "high",
@@ -591,8 +587,7 @@
       "id": "mystic_code",
       "category": "game_systems",
       "source": [
-        "Mystic Code"
-      ],
+        "Mystic Code", "魔術礼装"],
       "target": "Mystic Code",
       "mode": "preserve",
       "confidence": "high",
@@ -602,8 +597,7 @@
       "id": "saint_quartz",
       "category": "game_systems",
       "source": [
-        "Saint Quartz"
-      ],
+        "Saint Quartz", "聖晶石"],
       "target": "Saint Quartz",
       "mode": "preserve",
       "confidence": "high",
@@ -1419,8 +1413,7 @@
       "id": "grand_order",
       "category": "fgo_story",
       "source": [
-        "Grand Order"
-      ],
+        "Grand Order", "グランドオーダー", "冠位指定"],
       "target": "Grand Order",
       "mode": "preserve",
       "confidence": "high",

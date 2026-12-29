@@ -94,7 +94,7 @@ object TranslationCore {
             if (properNouns.isNotEmpty()) {
                 add(
                     "Nombres propios de Servants de Fate/Grand Order: ${properNouns.joinToString(", ")}. " +
-                        "Conserva exactamente estas formas; no las traduzcas ni las alteres."
+                        "Conserva exactamente estas formas; no los traduzcas ni los alteres."
                 )
             }
             if (atlasReferences.isNotEmpty()) {

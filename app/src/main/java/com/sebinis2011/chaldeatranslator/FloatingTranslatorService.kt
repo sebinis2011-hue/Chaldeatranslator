@@ -212,16 +212,9 @@ class FloatingTranslatorService : Service() {
             .getFloat(PREF_ROI_TOP_RATIO, DEFAULT_ROI_TOP_RATIO)
             .coerceIn(0f, 0.8f)
         val metrics = resources.displayMetrics
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Maximum window metrics match the full display capture more reliably
-            // than the current app-window metrics on Android 11+.
-            val bounds = windowManager.maximumWindowMetrics.bounds
-            screenWidth = bounds.width()
-            screenHeight = bounds.height()
-        } else {
-            screenWidth = metrics.widthPixels
-            screenHeight = metrics.heightPixels
-        }
+        val (width, height) = currentScreenSize()
+        screenWidth = width
+        screenHeight = height
         densityDpi = metrics.densityDpi
         require(screenWidth > 0 && screenHeight > 0 && densityDpi > 0) {
             "Dimensiones de pantalla inválidas."
@@ -435,6 +428,54 @@ class FloatingTranslatorService : Service() {
         return samples
     }
 
+    private fun resizeCapture(width: Int, height: Int) {
+        worker.post {
+            if (width == screenWidth && height == screenHeight) return@post
+            try {
+                val replacement = createImageReader(width, height)
+                virtualDisplay?.resize(width, height, densityDpi)
+                virtualDisplay?.setSurface(replacement.surface)
+                val previous = imageReader
+                imageReader = replacement
+                previous?.setOnImageAvailableListener(null, null)
+                previous?.close()
+                screenWidth = width
+                screenHeight = height
+                frameChangeGate.reset()
+                candidateFingerprint = ""
+                candidateCount = 0
+                stabilityConfirmationNeeded = false
+                // Old patches use the previous coordinates.
+                mainHandler.post {
+                    clearTranslatedViews()
+                    lastTranslatedFingerprint = ""
+                }
+            } catch (_: Exception) {
+                stopSelf()
+            }
+        }
+    }
+
+    /** Full display size, including system bars and cutouts. */
+    private fun currentScreenSize(): Pair<Int, Int> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            bounds.width() to bounds.height()
+        } else {
+            val metrics = android.util.DisplayMetrics()
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.getRealMetrics(metrics)
+            metrics.widthPixels to metrics.heightPixels
+        }
+
+    /** Android 13 and older do not report rotation through the projection callback. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (virtualDisplay == null) return
+        val (width, height) = currentScreenSize()
+        if (width > 0 && height > 0) resizeCapture(width, height)
+    }
+
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
             stopSelf()
@@ -442,26 +483,7 @@ class FloatingTranslatorService : Service() {
 
         override fun onCapturedContentResize(width: Int, height: Int) {
             if (Build.VERSION.SDK_INT < 34 || width <= 0 || height <= 0) return
-            worker.post {
-                if (width == screenWidth && height == screenHeight) return@post
-                try {
-                    val replacement = createImageReader(width, height)
-                    virtualDisplay?.resize(width, height, densityDpi)
-                    virtualDisplay?.setSurface(replacement.surface)
-                    val previous = imageReader
-                    imageReader = replacement
-                    previous?.setOnImageAvailableListener(null, null)
-                    previous?.close()
-                    screenWidth = width
-                    screenHeight = height
-                    frameChangeGate.reset()
-                    candidateFingerprint = ""
-                    candidateCount = 0
-                    stabilityConfirmationNeeded = false
-                } catch (_: Exception) {
-                    stopSelf()
-                }
-            }
+            resizeCapture(width, height)
         }
     }
 
@@ -681,8 +703,10 @@ class FloatingTranslatorService : Service() {
 
         if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
             stabilityConfirmationNeeded = false
-            // Keep the previous overlay until replacement translations arrive.
-            // This avoids blanking the whole dialogue on every small scene update.
+            // Lines that did not change keep their patch. Patches whose line is gone
+            // (two identical readings) are removed now: translating the new text can
+            // take seconds and the old Spanish must not cover it meanwhile.
+            removeOutdatedViews(candidateBlocks.mapTo(HashSet(), ::overlayKey))
             pendingTranslation?.forEach { block ->
                 block.backgroundPatch?.let { if (!it.isRecycled) it.recycle() }
             }
@@ -738,6 +762,13 @@ class FloatingTranslatorService : Service() {
                     val fingerprint = blocks.joinToString("\n") { overlayKey(it).toString() }
                     if (fingerprint == lastTranslatedFingerprint) {
                         releaseUnrenderedPatches(blocks)
+                        continue
+                    }
+
+                    // Pantalla sin texto: retirar parches sin cargar el GGUF ni soltar el OCR.
+                    if (blocks.isEmpty()) {
+                        lastTranslatedFingerprint = fingerprint
+                        removeStaleTranslatedViews(blocks)
                         continue
                     }
 
@@ -837,12 +868,18 @@ class FloatingTranslatorService : Service() {
                             if (translated.isNotBlank()) {
                                 renderedTranslations++
                                 block.backgroundPatch?.let { patch ->
-                                    showTranslatedBlock(blocks[index], translated, patch)
+                                    val source = blocks[index].bounds
+                                    val nextTop = blocks.map { it.bounds }
+                                        .filter { it.top >= source.bottom - source.height() / 4 &&
+                                            it.left < source.right && it.right > source.left }
+                                        .minOfOrNull { it.top }
+                                    showTranslatedBlock(blocks[index], translated, patch, nextTop)
                                 }
                             }
                         }
                     }
                     if (renderedTranslations > 0) {
+                        controlBubble?.text = if (captureEnabled.get()) "CC" else "Ⅱ"
                         recordTranslationDiagnostic(
                             "Traducción OK: $renderedTranslations de ${translationBlocks.size} bloque(s)."
                         )
@@ -901,6 +938,7 @@ class FloatingTranslatorService : Service() {
         sourceBlock: DetectedTextBlock,
         translated: String,
         backgroundPatch: Bitmap,
+        nextTop: Int? = null,
     ) {
         val layer = translationLayer ?: return
         // Overlay identity must use the original OCR text, not the optional
@@ -930,6 +968,7 @@ class FloatingTranslatorService : Service() {
 
         view.text = translated
         val layout = OverlayLayoutSolver.compute(
+            limitBottom = nextTop,
             source = IntBox(sourceBounds.left, sourceBounds.top, sourceBounds.right, sourceBounds.bottom),
             textLength = translated.length,
             params = OverlayLayoutSolver.Parameters(
@@ -973,6 +1012,22 @@ class FloatingTranslatorService : Service() {
             IntBox(block.bounds.left, block.bounds.top, block.bounds.right, block.bounds.bottom),
         )
 
+    private fun removeOutdatedViews(validKeys: Set<OverlayBlockKey>) {
+        val outdated = translatedViews.keys.filter { it !in validKeys }
+        if (outdated.isEmpty()) return
+        outdated.forEach(::removeTranslatedView)
+        // If the previous scene comes back it has to be drawn again.
+        lastTranslatedFingerprint = ""
+        refreshOverlayBounds()
+    }
+
+    private fun removeTranslatedView(key: OverlayBlockKey) {
+        translatedViews.remove(key)?.let { view -> translationLayer?.removeView(view) }
+        translatedViewBounds.remove(key)
+        translatedBackgrounds.remove(key)?.let { if (!it.isRecycled) it.recycle() }
+        translatedSeenAt.remove(key)
+    }
+
     private fun removeStaleTranslatedViews(validBlocks: List<DetectedTextBlock>) {
         val validKeys = validBlocks.mapTo(HashSet(), ::overlayKey)
         val now = SystemClock.elapsedRealtime()
@@ -983,12 +1038,7 @@ class FloatingTranslatorService : Service() {
             key !in validKeys &&
                 now - (translatedSeenAt[key] ?: now) >= TRANSLATED_OVERLAY_GRACE_MS
         }
-        staleKeys.forEach { key ->
-            translatedViews.remove(key)?.let { view -> translationLayer?.removeView(view) }
-            translatedViewBounds.remove(key)
-            translatedBackgrounds.remove(key)?.let { if (!it.isRecycled) it.recycle() }
-            translatedSeenAt.remove(key)
-        }
+        staleKeys.forEach(::removeTranslatedView)
         refreshOverlayBounds()
     }
 
@@ -1019,6 +1069,22 @@ class FloatingTranslatorService : Service() {
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         )
+        // Window origin must match capture coordinates: cover cutouts and system bars.
+        translationParams.flags = translationParams.flags or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+        translationParams.gravity = Gravity.TOP or Gravity.LEFT
+        if (Build.VERSION.SDK_INT >= 28) {
+            translationParams.layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= 30) {
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else {
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 30) translationParams.fitInsetsTypes = 0
+        // Android 12+ blocks taps that pass through a more opaque overlay.
+        if (Build.VERSION.SDK_INT >= 31) {
+            translationParams.alpha = getSystemService(android.hardware.input.InputManager::class.java)
+                .maximumObscuringOpacityForTouch
+        }
         windowManager.addView(layer, translationParams)
 
         val bubble = TextView(this).apply {

@@ -13,6 +13,25 @@ class OverlayLayoutSolverTest {
     )
 
     @Test
+    fun shortTextKeepsTheSourceWidth() {
+        val result = OverlayLayoutSolver.compute(IntBox(100, 1500, 700, 1540), 20, params)
+        assertEquals(600, result.width)
+    }
+
+    @Test
+    fun patchStopsAtTheNextLineWhenTheTextFits() {
+        val result = OverlayLayoutSolver.compute(IntBox(100, 1500, 300, 1540), 400, params, limitBottom = 1550)
+        assertEquals(50, result.height)
+        assertEquals(980, result.width)
+    }
+
+    @Test
+    fun veryLongTextGrowsPastTheNextLineInsteadOfBeingCut() {
+        val result = OverlayLayoutSolver.compute(IntBox(100, 1500, 300, 1540), 2000, params, limitBottom = 1550)
+        assertEquals(125, result.height)
+    }
+
+    @Test
     fun placesPatchOverSourceWithSpanishGrowth() {
         val source = IntBox(100, 1500, 300, 1540)
         val result = OverlayLayoutSolver.compute(source, textLength = 48, params = params)
@@ -22,14 +41,15 @@ class OverlayLayoutSolverTest {
         // Spanish runs longer than the Japanese source line.
         assertEquals(260, result.width)
         // Two estimated lines plus vertical padding fit without a fixed-height cap.
-        assertEquals(60, result.height)
+        assertEquals(48, result.height)
     }
 
     @Test
     fun longSpanishTextIsCappedByTheMaxWidth() {
         val source = IntBox(100, 1500, 700, 1540)
         val result = OverlayLayoutSolver.compute(source, textLength = 5000, params = params)
-        assertEquals(360, result.width)
+        // The patch never gets narrower than the line it has to cover.
+        assertEquals(600, result.width)
         assertEquals(420, result.height)
     }
 
@@ -54,7 +74,7 @@ class OverlayLayoutSolverTest {
         val source = IntBox(500, 900, 560, 920)
         val result = OverlayLayoutSolver.compute(source, textLength = 0, params = params)
         assertEquals(150, result.width)
-        assertEquals(40, result.height)
+        assertEquals(28, result.height)
     }
 
     @Test
