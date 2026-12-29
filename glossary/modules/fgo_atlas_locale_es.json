@@ -28,11 +28,11 @@
    "note": "Los nombres propios y rótulos del juego se conservan en inglés tal como en el cliente oficial (NA). El glosario curado (fate.json) tiene prioridad y aporta las traducciones establecidas de capítulos y términos fijos."
   },
   "attribution": "Contains data from Atlas Academy API (https://api.atlasacademy.io/), licensed under ODC-BY 1.0.",
-  "generated": "2026-12-29T21:42:35.708781+00:00",
+  "generated": "2026-12-29T22:38:02.553952+00:00",
   "counts": {
    "total": 8735,
-   "preserve": 8707,
-   "translate": 28,
+   "preserve": 8699,
+   "translate": 36,
    "by_type": {
     "arc": {
      "preserve": 3,
@@ -43,8 +43,8 @@
      "translate": 0
     },
     "chapter": {
-     "preserve": 12,
-     "translate": 28
+     "preserve": 4,
+     "translate": 36
     },
     "command_code": {
      "preserve": 239,
@@ -423,8 +423,8 @@
    "source": [
     "奏章Ⅲ 新霊長後継戦 アーキタイプ・インセプション"
    ],
-   "target": "奏章Ⅲ 新霊長後継戦 アーキタイプ・インセプション",
-   "mode": "preserve"
+   "target": "Ordeal Call III - Bellum Novae Humanitatis: Archetype Inception",
+   "mode": "translate"
   },
   {
    "id": "war-40501",
@@ -432,8 +432,8 @@
    "source": [
     "奏章Ⅳ 人類裁決法廷 トリニティ・メタトロニオス"
    ],
-   "target": "奏章Ⅳ 人類裁決法廷 トリニティ・メタトロニオス",
-   "mode": "preserve"
+   "target": "Ordeal Call IV - El Tribunal del Juicio de la Humanidad: Trinity Metatronius",
+   "mode": "translate"
   },
   {
    "id": "war-406",
@@ -441,8 +441,8 @@
    "source": [
     "終章_序"
    ],
-   "target": "終章_序",
-   "mode": "preserve"
+   "target": "Prólogo del Capítulo Final",
+   "mode": "translate"
   },
   {
    "id": "war-40601",
@@ -450,8 +450,8 @@
    "source": [
     "終章_序"
    ],
-   "target": "終章_序",
-   "mode": "preserve"
+   "target": "Prólogo del Capítulo Final",
+   "mode": "translate"
   },
   {
    "id": "war-407",
@@ -459,8 +459,8 @@
    "source": [
     "終章"
    ],
-   "target": "終章",
-   "mode": "preserve"
+   "target": "Capítulo Final",
+   "mode": "translate"
   },
   {
    "id": "war-40701",
@@ -468,8 +468,8 @@
    "source": [
     "終章"
    ],
-   "target": "終章",
-   "mode": "preserve"
+   "target": "Capítulo Final",
+   "mode": "translate"
   },
   {
    "id": "war-500",
@@ -477,8 +477,8 @@
    "source": [
     "アフタータイムのはじまり"
    ],
-   "target": "アフタータイムのはじまり",
-   "mode": "preserve"
+   "target": "El comienzo de After Time",
+   "mode": "translate"
   },
   {
    "id": "war-501",
@@ -486,8 +486,8 @@
    "source": [
     "？？？編 郷愁永巡刻盤 パスト・カルデア"
    ],
-   "target": "？？？編 郷愁永巡刻盤 パスト・カルデア",
-   "mode": "preserve"
+   "target": "Capítulo ??? - Past Chaldea",
+   "mode": "translate"
   },
   {
    "id": "svt-1000100",

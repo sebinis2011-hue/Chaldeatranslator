@@ -1,10 +1,10 @@
 {
   "metadata": {
     "name": "Chaldea Translator - Fate Glossary",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "language": "es-419",
     "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye Orden Humano, Rayshift, combate avanzado, rótulos de arco de las Partes 1.0, 1.5, 2.0 y Ordeal Call, conceptos transversales, terminología contextual de Edmond Dantès y el evento Prison Tower, la capa de convención de la comunidad FGO hispana (Invocación, Ascensión, Puntos de amistad/vínculo, Habilidades anexables, Interludio y efectos de estado) y las formas adoptadas del parche en español (Proyecto Grand Order / Rayshift Translate); sin fanon ni spoilers argumentales. Los nombres propios del juego provienen del módulo Atlas Academy.",
-    "total_terms": 241
+    "total_terms": 245
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -2877,6 +2877,7 @@
       "category": "fgo_story",
       "source": [
         "奏章Ⅲ",
+        "奏章Ⅲ 新霊長後継戦 アーキタイプ・インセプション",
         "新霊長後継戦 アーキタイプ・インセプション",
         "Ordeal Call III",
         "Bellum Novae Humanitatis, Archetype Inception",
@@ -2887,13 +2888,14 @@
       "confidence": "medium",
       "scope": "fgo",
       "part": "oc",
-      "notes": "Capítulo de Ordeal Call (rótulo público de menú). El subtítulo canónico en latín/inglés ('Bellum Novae Humanitatis', 'Archetype Inception') se conserva; no se traduce. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+      "notes": "Capítulo de Ordeal Call (rótulo público de menú). El subtítulo canónico en latín/inglés ('Bellum Novae Humanitatis', 'Archetype Inception') se conserva; no se traduce. Se sigue la convención de la comunidad hispana de traducir los rótulos de capítulo/arco conservando los nombres propios. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
     },
     {
       "id": "ordeal_call_iv_trinity_metatronius",
       "category": "fgo_story",
       "source": [
         "奏章Ⅳ",
+        "奏章Ⅳ 人類裁決法廷 トリニティ・メタトロニオス",
         "人類裁決法廷 トリニティ・メタトロニオス"
       ],
       "target": "Ordeal Call IV - El Tribunal del Juicio de la Humanidad: Trinity Metatronius",
@@ -2902,6 +2904,60 @@
       "scope": "fgo",
       "part": "oc",
       "notes": "Capítulo de Ordeal Call (rótulo público de menú, cliente JP). El cliente NA todavía no publica este capítulo, así que no hay subtítulo inglés oficial; el nombre propio 'Trinity Metatronius' se transcribe del kana y el descriptivo (人類裁決法廷, 'tribunal del juicio de la humanidad') se traduce. Traducción al español propia del proyecto (es-419)."
+    },
+    {
+      "id": "final_chapter_prologue",
+      "category": "fgo_story",
+      "source": [
+        "終章_序",
+        "Final Chapter Prologue"
+      ],
+      "target": "Prólogo del Capítulo Final",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Rótulo público de menú del prólogo del capítulo final (contenido en curso en el cliente JP). 終章 es 'Capítulo Final' y 序 es 'prólogo'. Se sigue la convención de la comunidad hispana de traducir los rótulos de capítulo/arco conservando los nombres propios. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "final_chapter",
+      "category": "fgo_story",
+      "source": [
+        "終章",
+        "Final Chapter"
+      ],
+      "target": "Capítulo Final",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Rótulo público de menú del capítulo final (contenido en curso en el cliente JP). 終章 es 'Capítulo Final'. Se sigue la convención de la comunidad hispana de traducir los rótulos de capítulo/arco conservando los nombres propios. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "after_time_beginning",
+      "category": "fgo_story",
+      "source": [
+        "アフタータイムのはじまり"
+      ],
+      "target": "El comienzo de After Time",
+      "mode": "contextual",
+      "confidence": "medium",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Rótulo público de menú del inicio del arco posterior a Ordeal Call. El nombre propio 'After Time' se conserva y solo se traduce 'のはじまり' ('el comienzo'). Se sigue la convención de la comunidad hispana. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
+    },
+    {
+      "id": "past_chaldea",
+      "category": "fgo_story",
+      "source": [
+        "？？？編 郷愁永巡刻盤 パスト・カルデア"
+      ],
+      "target": "Capítulo ??? - Past Chaldea",
+      "mode": "contextual",
+      "confidence": "low",
+      "scope": "fgo",
+      "part": "oc",
+      "notes": "Rótulo público de menú con el número de capítulo aún oculto ('？？？'). Se conserva la marca de título no revelado y el nombre propio 'Past Chaldea'; el descriptivo 郷愁永巡刻盤 se deja sin traducir por tratarse de un título no revelado. Traducción al español propia del proyecto (es-419), sin localización oficial de referencia."
     },
     {
       "id": "bond_points",
