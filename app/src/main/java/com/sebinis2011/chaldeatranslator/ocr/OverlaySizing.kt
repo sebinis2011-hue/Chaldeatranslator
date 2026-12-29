@@ -57,13 +57,11 @@ object OverlaySizing {
 
         val neededHeight = ceil(lineCount * lineHeightPx.toFloat()).toInt()
             .coerceAtLeast(sourceHeight)
+        // Crece hasta el menor de los dos topes (factor y líneas), sin quedar
+        // nunca por debajo de la caja original que debe cubrir.
         val growthCap = (sourceHeight * maxExpansionFactor).toInt()
-            .coerceAtLeast(sourceHeight)
-        val lineCap = lineCount.coerceAtMost(MAX_LINES) * lineHeightPx
-        // El tope real es el más permisivo entre el factor relativo y el límite
-        // de líneas: un bloque de una línea puede crecer hasta MAX_LINES líneas,
-        // pero nunca más allá de factor × su altura original.
-        val allowedHeight = min(neededHeight, maxOf(growthCap, lineCap))
+        val lineCap = MAX_LINES * lineHeightPx
+        val allowedHeight = maxOf(sourceHeight, min(growthCap, lineCap))
         val height = min(neededHeight, allowedHeight).coerceIn(1, screenHeight)
         val truncated = neededHeight > height
         var top = sourceTop

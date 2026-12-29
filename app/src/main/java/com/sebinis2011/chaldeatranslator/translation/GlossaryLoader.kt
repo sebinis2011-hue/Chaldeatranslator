@@ -31,7 +31,7 @@ object GlossaryLoader {
     private fun parse(context: Context, path: String): GlossaryDocument =
         context.assets.open(path)
             .bufferedReader(Charsets.UTF_8)
-            .use { parser.decodeFromString<GlossaryDocument>(it) }
+            .use { parser.decodeFromString<GlossaryDocument>(it.readText()) }
 
     /**
      * Fusiona el documento base con los módulos. El glosario canónico siempre

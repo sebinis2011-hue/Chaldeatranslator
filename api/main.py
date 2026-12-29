@@ -23,8 +23,22 @@ GLOSSARY_PATH = PROJECT_ROOT / "glossary" / "fate.json"
 
 
 def load_fate_glossary():
+    """Glosario canónico más los módulos; el canon siempre tiene prioridad."""
     try:
-        return json.loads(GLOSSARY_PATH.read_text(encoding="utf-8"))
+        glossary = json.loads(GLOSSARY_PATH.read_text(encoding="utf-8"))
+        ids = {term["id"] for term in glossary["terms"]}
+        sources = {s.strip().lower() for term in glossary["terms"] for s in term["source"]}
+        for path in sorted((GLOSSARY_PATH.parent / "modules").glob("*.json")):
+            for term in json.loads(path.read_text(encoding="utf-8")).get("terms", []):
+                if not (term.get("id") and term.get("source") and term.get("target")):
+                    continue
+                new_sources = {s.strip().lower() for s in term["source"]}
+                if term["id"] in ids or new_sources & sources:
+                    continue
+                ids.add(term["id"])
+                sources |= new_sources
+                glossary["terms"].append(term)
+        return glossary
     except (OSError, json.JSONDecodeError) as exc:
         raise RuntimeError("No se pudo cargar el glosario Fate.") from exc
 
