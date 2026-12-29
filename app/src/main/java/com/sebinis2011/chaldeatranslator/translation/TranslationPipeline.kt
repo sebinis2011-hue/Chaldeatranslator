@@ -121,16 +121,28 @@ class TranslationPipeline(
             // salida vacía o repitiendo el propio prompt (eco). Ambos casos se
             // tratan como fallo y se reintentan una vez con el disparo oficial
             // mínimo que documentan estos GGUF antes de descartar el segmento.
-            val rawTranslated = if (firstPass.isNotEmpty() && !TranslationCore.isPromptEcho(firstPass)) {
+            val firstPassUsable = firstPass.isNotEmpty() &&
+                !TranslationCore.isPromptEcho(firstPass) &&
+                !TranslationCore.isDegenerateRepetition(firstPass)
+            val rawTranslated = if (firstPassUsable) {
                 firstPass
             } else {
                 engine.translate(TranslationCore.buildFallbackPrompt(modelText), maxTokens)
                     .trim()
-                    .takeUnless { TranslationCore.isPromptEcho(it) }
+                    .takeUnless {
+                        TranslationCore.isPromptEcho(it) ||
+                            TranslationCore.isDegenerateRepetition(it)
+                    }
                     .orEmpty()
             }
             require(rawTranslated.isNotEmpty()) { "El motor devolvió una traducción vacía." }
-            val translated = TermEnforcer.enforce(rawTranslated, input.text, glossary)
+            // Barrera de seguridad previa a la validación: quita etiquetas de
+            // plantilla filtradas (<translated_text>, <|im_end|>…) y líneas
+            // repetidas. Si tras limpiar no queda nada, se descarta el segmento
+            // en vez de mostrar basura en pantalla.
+            val cleaned = TranslationCore.sanitizeTranslation(rawTranslated)
+            require(cleaned.isNotEmpty()) { "El motor devolvió una traducción vacía." }
+            val translated = TermEnforcer.enforce(cleaned, input.text, glossary)
 
             val validation = TranslationCore.validate(input.text, translated, glossary, properNouns)
             val review = if (input.requestReview) {

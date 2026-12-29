@@ -50,9 +50,9 @@ class TranslationCoreTest {
         val first = TranslationCore.buildPrompt("ここから先へ進むのですね", emptyGlossary)
         val second = TranslationCore.buildPrompt("足元に気をつけて", emptyGlossary)
         val shared = first.commonPrefixWith(second)
-        val sourceHeader = first.indexOf("TEXTO ORIGINAL")
-        assertTrue(sourceHeader > 0)
-        assertTrue("El preámbulo estable debe cubrir las instrucciones", shared.length >= sourceHeader)
+        val triggerAt = first.indexOf(TranslationCore.officialInstruction())
+        assertTrue(triggerAt > 0)
+        assertTrue("El preámbulo estable debe cubrir las instrucciones", shared.length >= triggerAt)
     }
 
     @Test fun stableStoryContextPrecedesVolatileGlossaryTerms() {
@@ -94,21 +94,56 @@ class TranslationCoreTest {
         assertEquals(64, TranslationCore.outputTokenBudget("はい"))
     }
 
-    @Test fun promptLeadsWithTheOfficialModelInstruction() {
-        // Los GGUF de traducción (HY-MT / Index-Translate) son completion-style:
-        // el prompt debe empezar por el disparo oficial en inglés, no por una
-        // cabecera en español, o el modelo devuelve vacío.
-        val prompt = TranslationCore.buildPrompt("足元に気をつけて", GlossaryDocument(terms = emptyList()))
-        assertTrue(prompt.startsWith("Translate the following segment into"))
-        assertTrue(prompt.contains("without additional explanation"))
+    @Test fun promptClosesWithTheOfficialTriggerImmediatelyBeforeTheSource() {
+        // Los GGUF de traducción (Hy-MT3 / Index-Translate) esperan el formato
+        // oficial "Translate the following text into <idioma>. ...:" seguido del
+        // texto original. El disparo debe ir justo antes del texto (no al
+        // principio, separado por cabeceras y etiquetas) o el modelo repite la
+        // plantilla en vez de traducir.
+        val source = "足元に気をつけて"
+        val prompt = TranslationCore.buildPrompt(source, GlossaryDocument(terms = emptyList()))
+        assertTrue(prompt.contains(TranslationCore.officialInstruction()))
+        assertTrue(prompt.contains("only output the translated result"))
+        assertTrue(prompt.trimEnd().endsWith(source))
+        assertTrue(prompt.indexOf(TranslationCore.officialInstruction()) < prompt.indexOf(source))
     }
 
     @Test fun fallbackPromptMatchesTheDocumentedMinimalFormat() {
         val source = "令呪を使い、宝具を解放する。"
         val prompt = TranslationCore.buildFallbackPrompt(source)
-        assertTrue(prompt.startsWith("Translate the following segment into"))
-        assertTrue(prompt.contains("without additional explanation"))
+        assertTrue(prompt.startsWith("Translate the following text into"))
+        assertTrue(prompt.contains("only output the translated result"))
         assertTrue(prompt.endsWith(source))
+    }
+
+    @Test fun sanitizeTranslationStripsTemplateArtifactsAndRepeatedLines() {
+        assertEquals("Hola", TranslationCore.sanitizeTranslation("<translated_text>Hola</translated_text>"))
+        assertEquals("Hola\nAdiós", TranslationCore.sanitizeTranslation("Hola\nHola\nAdiós"))
+        assertEquals("Hola", TranslationCore.sanitizeTranslation("Hola<|im_end|>"))
+    }
+
+    @Test fun detectsBogusLoopOutputAsEcho() {
+        // La salida que reportaba el usuario: bucle de "TRADUCCIÓN:" y la
+        // etiqueta de cierre filtrada. Debe tratarse como eco para reintentar.
+        assertTrue(TranslationCore.isPromptEcho("Mostrados en contacto\nTRADUCCIÓN:"))
+        assertTrue(TranslationCore.isPromptEcho("hola\n</translated_text>"))
+    }
+
+    @Test fun detectsDegenerateRepetitionLoop() {
+        // Un bucle alternado sin ninguna cabecera conocida tampoco es una
+        // traducción válida y debe forzar el reintento.
+        assertTrue(TranslationCore.isDegenerateRepetition("A\nB\nA\nB\nA\nB"))
+        assertTrue(
+            TranslationCore.isDegenerateRepetition(
+                "Mostrados en contacto\nTRADUCCIÓN:\nMostrados en contacto\nTRADUCCIÓN:"
+            )
+        )
+        assertFalse(TranslationCore.isDegenerateRepetition("Una línea normal"))
+        assertFalse(
+            TranslationCore.isDegenerateRepetition(
+                "El Master usa su Command Spell.\nEl Servant responde con su Noble Phantasm."
+            )
+        )
     }
 
     @Test fun detectsPromptEcho() {

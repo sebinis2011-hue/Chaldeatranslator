@@ -33,11 +33,13 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.defaultId, ModelCatalog.defaultIdForLowMemory(false))
     }
 
-    @Test fun instructModelsUseTheirOwnChatTemplate() {
+    @Test fun translationModelsUseTheirOwnChatTemplate() {
+        // Hy-MT3 aplica su plantilla con --jinja e Index-Translate es instruct,
+        // así que ambos deben activar la plantilla declarada por el GGUF.
         assertTrue(ModelCatalog.requiresChatTemplate("qwen2.5-0.5b-instruct-q4_0.gguf"))
         assertTrue(ModelCatalog.requiresChatTemplate("custom-instruct-model.gguf"))
-        assertFalse(ModelCatalog.requiresChatTemplate("hy-mt3-1.8b.gguf"))
-        assertFalse(ModelCatalog.requiresChatTemplate("index-translate-2b.gguf"))
+        assertTrue(ModelCatalog.requiresChatTemplate("hy-mt3-1.8b.gguf"))
+        assertTrue(ModelCatalog.requiresChatTemplate("index-translate-2b.gguf"))
     }
 
     @Test fun defaultIsRecommendedProfile() {

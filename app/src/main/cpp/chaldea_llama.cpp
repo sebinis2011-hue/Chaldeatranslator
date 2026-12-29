@@ -38,11 +38,21 @@ constexpr const char * kStopMarkers[] = {
     // "\n"-prefixed marker would miss the echo and it would be shown on screen
     // as a bogus "translation". (The batch tag "[[OCR_" is intentionally NOT a
     // stop marker: legitimate batch output starts with it.)
+    "Translate the following text into",
     "Translate the following segment",
     "INSTRUCCIONES DE TRADUCCIÓN",
     "TEXTO ORIGINAL",
     "INSTRUCCIONES DE CORRECCIÓN OCR",
     "TEXTO OCR",
+    // Marcas propias del formato de traducción: algunos modelos envuelven el
+    // resultado en <translated_text>…</translated_text> y un modelo pequeño
+    // devuelve también el cierre de estas cabeceras como eco. Cortarlas evita
+    // mostrar "TRADUCCIÓN:" o "</translated_text>" en pantalla.
+    "TRADUCCIÓN:",
+    "<translated_text>",
+    "</translated_text>",
+    "TEXTO CORREGIDO:",
+    "INFORME DEL REVISOR",
     // Chat turn terminators. Some GGUF conversions do not register the model's
     // end-of-turn token as EOG, so generation keeps going until the token
     // budget is exhausted. Matching these strings stops it right after the
@@ -330,10 +340,21 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
         throw_java(env, "No se pudo crear la cadena de muestreo de llama.cpp.");
         return nullptr;
     }
-    // Greedy decoding: llama_sampler_init_greedy() picks the argmax token
-    // directly. The previous top_k(20)+temp(0.0)+dist chain produced the same
-    // deterministic result but sorted the whole vocabulary on every step.
-    llama_sampler_chain_add(sampler, llama_sampler_init_greedy());
+    // Muestreo recomendado por la tarjeta oficial de Hy-MT3
+    // (temperature 0.7, top_p 0.6, top_k 20, repetition_penalty 1.05). El
+    // decodificado puramente greedy anterior entraba en bucles de repetición:
+    // un modelo pequeño de traducción se quedaba repitiendo la misma frase y
+    // las cabeceras del prompt en vez de traducir. La penalización rompe esas
+    // repeticiones y el muestreo por temperatura impide que vuelva a colapsar
+    // en el token más probable una y otra vez.
+    const int32_t vocab_size = llama_vocab_n_tokens(vocab);
+    llama_sampler_chain_add(sampler, llama_sampler_init_penalties(
+        vocab_size, /*penalty_last_n=*/64, /*penalty_repeat=*/1.05f,
+        /*penalty_freq=*/0.0f, /*penalty_present=*/0.0f));
+    llama_sampler_chain_add(sampler, llama_sampler_init_top_k(20));
+    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.6f, 1));
+    llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.7f));
+    llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
 
     std::string output;
     const int32_t requested_limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);

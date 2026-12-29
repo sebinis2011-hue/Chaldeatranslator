@@ -50,9 +50,20 @@ object ModelCatalog {
     fun defaultIdForLowMemory(lowMemory: Boolean): String =
         if (lowMemory) LOW_MEMORY_ID else defaultId
 
-    fun requiresChatTemplate(fileName: String): Boolean =
-        fileName.contains("qwen", ignoreCase = true) ||
-            fileName.contains("instruct", ignoreCase = true)
+    /**
+     * Los GGUF de traducción de este catálogo son modelos de instrucciones que
+     * esperan su propia plantilla de chat (Hy-MT3 la aplica con `--jinja`;
+     * Index-Translate y Qwen2.5 son instruct). Se activa la plantilla declarada
+     * por el propio GGUF; si el archivo no trae ninguna, el motor nativo usa el
+     * prompt tal cual, así que no hay riesgo de inventarse un formato.
+     */
+    fun requiresChatTemplate(fileName: String): Boolean {
+        val name = fileName.lowercase()
+        return name.contains("qwen") ||
+            name.contains("instruct") ||
+            name.contains("hy-mt") ||
+            name.contains("index-translate")
+    }
 
     fun byId(id: String?): TranslationModelProfile =
         profiles.firstOrNull { it.id == id } ?: profiles.first { it.id == defaultId }
