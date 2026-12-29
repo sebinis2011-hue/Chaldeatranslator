@@ -491,8 +491,9 @@ class FloatingTranslatorService : Service() {
     /**
      * All language routes use the same unified, on-device OCR engine
      * (MeikiOCR + PaddleOCR). The fusion engine consults PaddleOCR directly for
-     * Latin-only screens and as a secondary opinion for Japanese; the language
-     * hint only tells it where to look first.
+     * Latin-only screens and for Chinese (Han ideographs without the kana a
+     * Japanese read carries), and as a secondary opinion for Japanese; the
+     * language hint only tells it where to look first.
      */
     private fun engineFor(mode: Int): Pair<OcrEngine?, List<String>> {
         val language = if (mode == SOURCE_NA) LANGUAGE_HINT_EN else LANGUAGE_HINT_JA

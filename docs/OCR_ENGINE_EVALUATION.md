@@ -12,22 +12,23 @@ Decidir qué motor OCR lee japonés y cuál inglés en la pantalla de FGO, adopt
 
 - Especialista en texto japonés de videojuegos (`meiki.text.detect.v0` + `meiki.text.recognition.v0`, ONNX Runtime), re-implementado de forma independiente en `dev/chaldea/ocr/meiki/`.
 - **Licencias:** el código de referencia del proyecto MeikiOCR es Apache-2.0 y aquí no se copia ningún fichero suyo; los **pesos de los modelos son LGPL-3.0**. No van dentro del APK: se descargan en el primer uso a almacenamiento privado, con verificación SHA-256 (`MeikiOcrModelManager`). Quien distribuya una compilación con los pesos incluidos debe cumplir la LGPL-3.0 para esos ficheros (véase `THIRD_PARTY_NOTICES.md`).
-- **Límites documentados:** máximo **64 cajas** por imagen y **48 caracteres por línea**; texto vertical en beta (menos preciso que el horizontal); sin soporte documentado de inglés.
+- **Límites documentados:** máximo **64 cajas** por imagen y **48 caracteres por línea**; texto vertical en beta (menos preciso que el horizontal); sin soporte documentado de inglés **ni de chino**.
 - **Rol:** motor principal de japonés dentro de la fusión.
 
 ### 2. PaddleOCR PP-OCRv6 ONNX (integrado)
 
-- Cubre japonés e inglés con un único modelo det+rec fijado por SHA-256; no depende de Google Play Services. Código vendorizado bajo Apache-2.0.
+- Cubre **chino, japonés e inglés** con un único modelo det+rec fijado por SHA-256 (el diccionario de PP-OCRv6 incluye los ideogramas Han, compartidos por chino y kanji); no depende de Google Play Services. Código vendorizado bajo Apache-2.0.
 - La detección por cuadriláteros reconoce cajas horizontales y rotadas/verticales, pero el motor no expone la dirección de escritura y el texto vertical largo pierde precisión.
 - **`PP-OCRv6-tiny` no soporta japonés** (sí lo hace la variante small, que es la que se usa). No se debe sustituir por tiny para ahorrar tamaño.
 - **Rol:** respaldo dentro de la fusión y motor único si el usuario elige «Solo PaddleOCR» o si MeikiOCR no se puede preparar.
 
 ### 3. Fusión Meiki + Paddle (`FusionOcrEngine`, PR #43)
 
-- MeikiOCR primero; Paddle se consulta cuando Meiki no devuelve texto reconocible, falla o **solo lee letras latinas, sin ningún carácter japonés**. En ese último caso se usa Paddle salvo que falle o devuelva menos de la mitad de las letras que vio Meiki.
+- MeikiOCR primero, pero **solo se confía en él cuando la lectura parece japonés natural**: al menos dos kana y kana al menos la mitad de frecuentes que los ideogramas. MeikiOCR solo conoce japonés, así que en cualquier otro caso (sin texto, fallo, solo letras latinas o **ideogramas Han sin la proporción de kana propia del japonés, es decir chino**) se consulta Paddle. Se usa Paddle salvo que falle o devuelva menos de la mitad de las letras que vio Meiki.
 - Motivo, medido en escritorio con los modelos fijados y las capturas de `ocr-tests/`: Meiki lee inglés sin espacios y con erratas («Butwemightbeabletogetsomeinformationfomthe»), y Paddle lo lee bien («But we might be able to get some information from the»). No se filtra por confianza: el inglés sin espacios de Meiki puntúa 0,78-0,82 y el japonés bien leído desde 0,90, un margen estrecho y medido con muy pocas capturas; el alfabeto es una señal más directa.
+- **Chino (cliente CN/TW), hallazgo de la simulación Fuyuki→Salomón:** las capturas de `ocr-tests/fgo_story/` son chinas. MeikiOCR las destroza («Dr要曼», «汰・芳奇», «戈介徳島夫») y Paddle las lee bien («Dr.罗曼», «达·芬奇», «戈尔德鲁夫»). Antes de este arreglo la fusión elegía siempre Meiki —cualquier ideograma Han se clasificaba como japonés— y sobrescribía el chino correcto. Con la regla de la proporción de kana, 11 de 13 capturas usan ya Paddle.
 - Coste: una segunda pasada de OCR en pantallas sin japonés. Un diálogo japonés con SKIP/LOG/AUTO no la activa.
-- Límite: una pantalla inglesa en la que Meiki lea por error un solo carácter japonés conserva el resultado de Meiki. Para jugar en NA sigue siendo mejor elegir el modo Inglés (NA).
+- Límite: una pantalla **bilingüe chino + japonés** real (misma proporción de kana que el japonés auténtico, p. ej. `ex_5.jpg`/`ex_13.jpg`) conserva el resultado de Meiki; el japonés queda correcto y la parte china puede quedar maltrecha. Para jugar en NA sigue siendo mejor elegir el modo Inglés (NA).
 - **Rol:** motor por defecto en AUTO y JP.
 
 ### 4. ML Kit Text Recognition v2 Latin (`MlKitLatinOcrEngine`)

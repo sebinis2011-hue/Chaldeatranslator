@@ -101,6 +101,35 @@ class FusionOcrEngineTest {
     }
 
     @Test
+    fun chineseHanOnlyPrimaryIsReplacedByTheMultilingualSecondary() {
+        // Real output of both pinned models on ocr-tests/fgo_story/ex_1.jpg (CN
+        // client): MeikiOCR shreds the Chinese ideographs because it only knows
+        // Japanese, while PaddleOCR reads them correctly. A Han-only read has no
+        // kana, so the Japanese specialist must not win.
+        val chosen = selectFusedResult(
+            Result.success(ocrResult("meiki", "SKIPK", "Dr要曼", "理由我不清楚、不叫起来口。")),
+        ) {
+            Result.success(ocrResult("paddle", "SKIPH", "Dr.罗曼", "理由我不清楚，不过叫起来顺口，"))
+        }
+
+        assertEquals("paddle", chosen.engineId)
+    }
+
+    @Test
+    fun chineseWithAHallucinatedKanaIsStillRoutedToTheSecondary() {
+        // ocr-tests/fgo_story/ex_6.jpg: MeikiOCR misreads Chinese but hallucinates
+        // one stray katakana (オ). A single kana among Han ideographs is not
+        // natural Japanese, so the read must still go to PaddleOCR.
+        val chosen = selectFusedResult(
+            Result.success(ocrResult("meiki", "暑偶作業最後オ做的派……", "是肥,前輩??")),
+        ) {
+            Result.success(ocrResult("paddle", "暑假作業最後才做的派", "是吧，前輩？？"))
+        }
+
+        assertEquals("paddle", chosen.engineId)
+    }
+
+    @Test
     fun japaneseDialogueWithLatinUiStaysOnPrimary() {
         var consulted = false
         val chosen = selectFusedResult(

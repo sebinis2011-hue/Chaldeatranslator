@@ -1166,7 +1166,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "Un solo motor que combina lo mejor de cada lector: MeikiOCR para el japonés renderizado del juego y PaddleOCR para el texto latino y como segunda opinión. Si MeikiOCR no se puede preparar, cae a PaddleOCR para no dejar de traducir. Este motor se usa siempre; no hay que elegir entre dos.",
+                    "Un solo motor que combina lo mejor de cada lector: MeikiOCR para el japonés renderizado del juego y PaddleOCR para el texto latino y el chino (cliente CN/TW) y como segunda opinión. Si MeikiOCR no se puede preparar, cae a PaddleOCR para no dejar de traducir. Este motor se usa siempre; no hay que elegir entre dos.",
                     color = ChaldeaMuted,
                     fontSize = 10.sp
                 )

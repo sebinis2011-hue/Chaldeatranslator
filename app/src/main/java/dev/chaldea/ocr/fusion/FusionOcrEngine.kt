@@ -14,8 +14,10 @@ import dev.chaldea.ocr.OcrResult
  * The MeikiOCR models are purpose-built for rendered Japanese video-game text, so the
  * primary engine handles the common case. When the primary returns no recognizable
  * text (or fails outright), the secondary engine is consulted before giving up. It is
- * also consulted when the primary read Latin letters but no Japanese at all: MeikiOCR
- * has no documented English support and drops the spaces between words.
+ * also consulted when the primary read something that does not look like natural
+ * Japanese: Latin letters (MeikiOCR has no documented English support and drops
+ * spaces) or Han ideographs without the kana a Japanese read would carry — the
+ * Chinese FGO client, which MeikiOCR mangles because it only knows Japanese.
  *
  * Both engines receive the same input; the fused result reports this engine's
  * [engineId] so callers can attribute output to the fusion. Threaded exactly like the
@@ -87,11 +89,14 @@ class FusionOcrEngine(
 /**
  * Fusion policy, extracted so it can be unit-tested without Android plumbing.
  *
- * The primary engine wins whenever it read any Japanese. The secondary engine is
- * consulted lazily (via [recognizeSecondary], only when needed) in two cases:
- *  - the primary failed or found no text: the secondary is used when it found text; or
- *  - the primary read only Latin text: the secondary is used unless it lost most of
- *    the letters the primary had seen, in which case the primary result is kept.
+ * MeikiOCR is a Japanese specialist, so it wins only when it actually read
+ * natural Japanese (kana in a plausible proportion). The secondary engine is
+ * consulted lazily (via [recognizeSecondary], only when needed) in the other cases:
+ *  - the primary failed or found no text: the secondary is used when it found text;
+ *  - the primary read CJK ideographs that do not look Japanese — i.e. Chinese (no
+ *    kana) or a kanji-only fragment — or only Latin text: the secondary is used
+ *    unless it lost most of the characters the primary had seen, in which case the
+ *    primary result is kept.
  *
  * If neither found text, whatever succeeded is kept; if both failed, the secondary
  * failure is propagated. A cancellation of the secondary pass is always propagated.
@@ -101,8 +106,8 @@ internal fun selectFusedResult(
     recognizeSecondary: (() -> Result<OcrResult>)?,
 ): OcrResult {
     val primaryValue = primary.getOrNull()
-    val primaryIsLatinOnly = primaryValue != null && primaryValue.isLatinOnly()
-    if (primaryValue != null && primaryValue.hasRecognizedText() && !primaryIsLatinOnly) {
+    val primaryIsTrustedJapanese = primaryValue != null && primaryValue.looksJapanese()
+    if (primaryValue != null && primaryValue.hasRecognizedText() && primaryIsTrustedJapanese) {
         return primaryValue
     }
     if (recognizeSecondary == null) return primary.getOrThrow()
@@ -112,7 +117,10 @@ internal fun selectFusedResult(
         ?.takeIf { it.code == OcrErrorCode.CANCELLED }
         ?.let { throw it }
     val secondaryValue = secondary.getOrNull()
-    if (primaryValue != null && primaryIsLatinOnly) {
+    if (primaryValue != null && primaryValue.hasRecognizedText()) {
+        // The primary read text but no Japanese kana: Han ideographs only (the
+        // Chinese client, which MeikiOCR shreds) or Latin. Prefer the
+        // multilingual PaddleOCR reader unless it clearly dropped content.
         val keepsEnoughText = secondaryValue != null &&
             secondaryValue.letterCount() * 2 >= primaryValue.letterCount()
         return if (secondaryValue != null && keepsEnoughText) secondaryValue else primaryValue
@@ -129,18 +137,39 @@ internal fun isEnglishLanguage(tag: String): Boolean =
 
 private fun OcrResult.hasRecognizedText(): Boolean = regions.any { it.text.isNotBlank() }
 
-/** One Japanese character anywhere is enough to trust the Japanese specialist. */
-private fun OcrResult.isLatinOnly(): Boolean =
-    regions.any { region -> region.text.any(::isLatinLetter) } &&
-        regions.none { region -> region.text.any(::isJapanese) }
+/**
+ * Whether the primary read looks like natural Japanese rather than Chinese.
+ *
+ * MeikiOCR is a Japanese specialist; a Chinese (CN/TW client) read has no kana,
+ * and Meiki merely hallucinates the odd kana inside it. Trusting Meiki whenever
+ * it read a Han ideograph overwrote correct Chinese with mangled Japanese, so it
+ * is trusted only when the read carries at least two kana and kana are at least
+ * half as frequent as the ideographs. Otherwise the multilingual PaddleOCR pass
+ * is consulted.
+ */
+private fun OcrResult.looksJapanese(): Boolean {
+    val kana = kanaCount()
+    return kana >= 2 && kana * 2 >= ideographCount()
+}
+
+private fun OcrResult.kanaCount(): Int =
+    regions.sumOf { region -> region.text.count(::isKana) }
+
+private fun OcrResult.ideographCount(): Int =
+    regions.sumOf { region -> region.text.count(::isIdeograph) }
 
 private fun OcrResult.letterCount(): Int =
     regions.sumOf { region -> region.text.count { isLatinLetter(it) || isJapanese(it) } }
 
 private fun isLatinLetter(char: Char): Boolean = char in 'a'..'z' || char in 'A'..'Z'
 
-private fun isJapanese(char: Char): Boolean =
+/** Kana: hiragana, katakana (without the middle dot) and halfwidth katakana. */
+private fun isKana(char: Char): Boolean =
     char in '\u3041'..'\u3096' || // hiragana
         char in '\u30A1'..'\u30FA' || // katakana, without the middle dot
-        char in '\u3400'..'\u9FFF' || // CJK ideographs
         char in '\uFF66'..'\uFF9D' // halfwidth katakana
+
+/** Han ideographs, shared by Japanese kanji and Chinese characters. */
+private fun isIdeograph(char: Char): Boolean = char in '\u3400'..'\u9FFF'
+
+private fun isJapanese(char: Char): Boolean = isKana(char) || isIdeograph(char)
