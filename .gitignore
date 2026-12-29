@@ -29,3 +29,10 @@ backups/
 *.bak
 *.swp
 .DS_Store
+
+# Android build outputs (generados por Gradle; no versionar)
+app/build/
+build/
+*.iml
+.gradle/
+local.properties

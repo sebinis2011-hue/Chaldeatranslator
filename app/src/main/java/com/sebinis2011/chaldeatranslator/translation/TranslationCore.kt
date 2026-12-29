@@ -91,6 +91,7 @@ object TranslationCore {
             }
             glossary.terms.filter { term ->
                 term.source.any { containsTerm(text, it) } ||
+                    term.id in forcedGlossaryTermIds ||
                     (context?.contains("CONTEXTO DE HISTORIA ACTIVO: FGO - PRISON TOWER") == true &&
                         term.id in setOf("edmond_dantes", "dantes_epithet", "chateau_dif", "prison_tower_event", "avenger"))
             }.forEach { term ->

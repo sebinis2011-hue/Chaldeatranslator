@@ -79,7 +79,8 @@ class TranslationPipeline(
                 glossary = glossary,
                 profile = effectiveInput.profile,
                 context = effectiveInput.context,
-                character = effectiveInput.character
+                character = effectiveInput.character,
+                forcedGlossaryTermIds = effectiveInput.eventProfile?.glossaryTermIds ?: emptySet()
             )
             val translated = engine.translate(prompt, maxTokens).trim()
             require(translated.isNotEmpty()) { "El motor devolvió una traducción vacía." }

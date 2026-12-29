@@ -24,6 +24,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -35,12 +36,14 @@ import com.sebinis2011.chaldeatranslator.capture.FrameChangeGate
 import com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssembler
 import com.sebinis2011.chaldeatranslator.ocr.GameTextKind
 import com.sebinis2011.chaldeatranslator.ocr.GameTextLayout
+import com.sebinis2011.chaldeatranslator.ocr.OverlaySizing
 import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
 import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
 import dev.chaldea.ocr.fusion.FusionOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.UserGlossary
 import com.sebinis2011.chaldeatranslator.translation.TermCandidateExtractor
 import com.sebinis2011.chaldeatranslator.translation.FgoStoryProfile
+import com.sebinis2011.chaldeatranslator.translation.MarkedBatchParser
 import com.sebinis2011.chaldeatranslator.translation.ModelSelection
 import com.sebinis2011.chaldeatranslator.translation.TranslationCore
 import com.sebinis2011.chaldeatranslator.translation.TranslationInput
@@ -59,6 +62,7 @@ private data class CaptureFrame(
     val roiTop: Int,
     val screenWidth: Int,
     val screenHeight: Int,
+    val cleanCapture: Boolean = false,
 )
 
 private data class DetectedTextBlock(
@@ -129,6 +133,15 @@ class FloatingTranslatorService : Service() {
     // Fraction of the screen height skipped before the OCR crop. Loaded from
     // preferences so the capture window can be widened without rebuilding.
     @Volatile private var roiTopRatio = DEFAULT_ROI_TOP_RATIO
+    // Set when OCR only saw our own translation layer. The next capture hides
+    // the layer for a short settle window so the game text underneath is read
+    // again and the Spanish overlay is actually replaced.
+    @Volatile private var needsCleanCapture = false
+    // Frames left to read with the translation layer hidden. A change is only
+    // confirmed by two consecutive clean readings: a single clean frame would
+    // be reset by the very next (covered) reading.
+    @Volatile private var cleanCaptureRemaining = 0
+    private var lastCleanCaptureAt = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -235,18 +248,53 @@ class FloatingTranslatorService : Service() {
             if (!ocrBusy.compareAndSet(false, true)) return
             claimedOcrSlot = true
 
-            val roiLeft = image.width / 10
-            val roiTop = (image.height * roiTopRatio).toInt().coerceIn(0, image.height - 1)
-            val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
-            val roiHeight = (image.height - roiTop).coerceAtLeast(1)
-            val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
-            val changed = frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)
-            if (!changed && !claimStabilityConfirmation()) {
+            // The translation layer sits on top of the game text, so OCR reads
+            // our own Spanish patch and the dialogue never updates. When that
+            // happens, hide the layer for a short sequence of clean frames and
+            // restore it right after the last one is copied.
+            if (needsCleanCapture && cleanCaptureRemaining == 0) {
+                needsCleanCapture = false
+                cleanCaptureRemaining = CLEAN_CAPTURE_FRAMES
+                lastCleanCaptureAt = now
+                lastFrameAt = 0L
+                frameChangeGate.reset()
+                // La lectura tapada no cuenta: el lote limpio empieza de cero.
+                candidateFingerprint = ""
+                candidateCount = 0
+                stabilityConfirmationNeeded = false
+                // Con la capa oculta, su geometria tampoco puede descartar los
+                // bloques nuevos como "ya cubiertos".
+                refreshOverlayBounds(includeTranslations = false)
+                scope.launch(Dispatchers.Main.immediate) {
+                    translationLayer?.visibility = View.INVISIBLE
+                }
                 ocrBusy.set(false)
                 claimedOcrSlot = false
                 return
             }
-            val candidate = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight)
+
+            val roiLeft = image.width / 10
+            val roiTop = (image.height * roiTopRatio).toInt().coerceIn(0, image.height - 1)
+            val roiWidth = (image.width - roiLeft * 2).coerceAtLeast(1)
+            val roiHeight = (image.height - roiTop).coerceAtLeast(1)
+            val cleanFrame = cleanCaptureRemaining > 0
+            val samples = sampleRoiLuminance(image, roiLeft, roiTop, roiWidth, roiHeight)
+            val changed = frameChangeGate.shouldProcess(roiWidth, roiHeight, samples)
+            if (!cleanFrame && !changed && !claimStabilityConfirmation()) {
+                ocrBusy.set(false)
+                claimedOcrSlot = false
+                return
+            }
+            val candidate = imageToRoiFrame(image, roiLeft, roiTop, roiWidth, roiHeight, cleanFrame)
+            if (cleanFrame) {
+                cleanCaptureRemaining -= 1
+                if (cleanCaptureRemaining == 0) {
+                    scope.launch(Dispatchers.Main.immediate) {
+                        translationLayer?.visibility = View.VISIBLE
+                        refreshOverlayBounds()
+                    }
+                }
+            }
             frame = candidate
             lastFrameAt = now
             runOcr(candidate)
@@ -268,6 +316,7 @@ class FloatingTranslatorService : Service() {
         roiTop: Int,
         roiWidth: Int,
         roiHeight: Int,
+        cleanCapture: Boolean = false,
     ): CaptureFrame {
         val plane = image.planes.firstOrNull() ?: error("La captura no contiene un plano de imagen.")
         val pixels = IntArray(roiWidth * roiHeight)
@@ -291,6 +340,7 @@ class FloatingTranslatorService : Service() {
             roiTop = roiTop,
             screenWidth = image.width,
             screenHeight = image.height,
+            cleanCapture = cleanCapture,
         )
     }
 
@@ -388,7 +438,7 @@ class FloatingTranslatorService : Service() {
                 withContext(Dispatchers.Main.immediate) {
                     // Empty OCR results are meaningful: after two stable frames they
                     // retire stale translations from the previous dialogue.
-                    acceptOcrBlocks(extraction, frame.bitmap)
+                    acceptOcrBlocks(extraction, frame.bitmap, frame.cleanCapture)
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -521,17 +571,23 @@ class FloatingTranslatorService : Service() {
         )
     }
 
-    private fun refreshOverlayBounds() {
+    private fun refreshOverlayBounds(includeTranslations: Boolean = true) {
         val bounds = mutableListOf<Rect>()
         controlBubble?.let { view ->
             val rect = Rect()
             if (view.getGlobalVisibleRect(rect) && !rect.isEmpty) bounds += rect
         }
-        translatedViewBounds.values.forEach { bounds += Rect(it) }
+        if (includeTranslations) {
+            translatedViewBounds.values.forEach { bounds += Rect(it) }
+        }
         overlayBoundsSnapshot = bounds
     }
 
-    private fun acceptOcrBlocks(extraction: ScreenBlockExtraction, sourceBitmap: Bitmap) {
+    private fun acceptOcrBlocks(
+        extraction: ScreenBlockExtraction,
+        sourceBitmap: Bitmap,
+        cleanCapture: Boolean = false,
+    ) {
         val blocks = extraction.blocks
         // Everything the OCR detected was already hidden under our own overlay.
         // That is not an empty dialogue: keep the current translation instead of
@@ -541,6 +597,12 @@ class FloatingTranslatorService : Service() {
             candidateCount = 0
             candidateBlocks = emptyList()
             stabilityConfirmationNeeded = false
+            // Everything OCR saw was our own overlay: ask the capture loop for
+            // clean frames with the layer hidden so the new dialogue is read.
+            // Throttled so a static dialogue does not re-capture on every tick.
+            if (SystemClock.elapsedRealtime() - lastCleanCaptureAt >= CLEAN_CAPTURE_MIN_INTERVAL_MS) {
+                needsCleanCapture = true
+            }
             return
         }
         val fingerprint = blocks.joinToString("\n") {
@@ -665,7 +727,6 @@ class FloatingTranslatorService : Service() {
                                     TranslationInput(
                                         text = markedSource,
                                         context = context,
-                                        eventProfile = FgoStoryProfile.PRISON_TOWER,
                                         maxTokens = batchBudget
                                     )
                                 ).translation
@@ -686,7 +747,6 @@ class FloatingTranslatorService : Service() {
                                     pipeline.translate(
                                         TranslationInput(
                                             text = block.text,
-                                            eventProfile = FgoStoryProfile.PRISON_TOWER,
                                             maxTokens = budget
                                         )
                                     ).translation.also {
@@ -721,35 +781,8 @@ class FloatingTranslatorService : Service() {
         }
     }
 
-    private fun parseMarkedTranslations(output: String): Map<Int, String> {
-        val marker = Regex("""^\s*\[\[OCR_(\d{3})]]\s*(.*)$""")
-        val parsed = linkedMapOf<Int, String>()
-        var currentId: Int? = null
-        val currentText = StringBuilder()
-
-        fun flush() {
-            val id = currentId ?: return
-            val value = currentText.toString().trim()
-            if (value.isNotBlank()) parsed[id] = value
-            currentId = null
-            currentText.setLength(0)
-        }
-
-        output.lineSequence().forEach { rawLine ->
-            val line = rawLine.trim().removePrefix("```").removeSuffix("```").trim()
-            val match = marker.matchEntire(line)
-            if (match != null) {
-                flush()
-                currentId = match.groupValues[1].toIntOrNull()
-                currentText.append(match.groupValues[2])
-            } else if (currentId != null && line.isNotBlank()) {
-                if (currentText.isNotEmpty()) currentText.append(' ')
-                currentText.append(line)
-            }
-        }
-        flush()
-        return parsed
-    }
+    private fun parseMarkedTranslations(output: String): Map<Int, String> =
+        MarkedBatchParser.parse(output)
 
     private fun releaseUnrenderedPatches(blocks: List<DetectedTextBlock>) {
         blocks.forEach { block ->
@@ -785,10 +818,19 @@ class FloatingTranslatorService : Service() {
         }
 
         view.text = translated
-        val left = sourceBounds.left.coerceIn(0, (screenWidth - 1).coerceAtLeast(0))
-        val top = sourceBounds.top.coerceIn(0, (screenHeight - 1).coerceAtLeast(0))
-        val width = sourceBounds.width().coerceIn(1, (screenWidth - left).coerceAtLeast(1))
-        val height = sourceBounds.height().coerceIn(1, (screenHeight - top).coerceAtLeast(1))
+        val placed = OverlaySizing.place(
+            left = sourceBounds.left,
+            top = sourceBounds.top,
+            width = sourceBounds.width(),
+            height = sourceBounds.height(),
+            screenWidth = screenWidth,
+            screenHeight = screenHeight,
+            textLength = translated.length,
+        )
+        val left = placed.left
+        val top = placed.top
+        val width = placed.width
+        val height = placed.height
         val luminance = 0.2126 * android.graphics.Color.red(backgroundColor) +
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
@@ -1058,6 +1100,8 @@ class FloatingTranslatorService : Service() {
         // being read, so a transient OCR miss on a still dialogue does not make
         // the Spanish text blink back to Japanese.
         private const val TRANSLATED_OVERLAY_GRACE_MS = 2000L
+        private const val CLEAN_CAPTURE_FRAMES = 2
+        private const val CLEAN_CAPTURE_MIN_INTERVAL_MS = 700L
         private const val SOURCE_AUTO = 0
         private const val SOURCE_NA = 1
         private const val SOURCE_JP = 2
