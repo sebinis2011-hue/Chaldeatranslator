@@ -124,6 +124,9 @@ class FloatingTranslatorService : Service() {
     private var imageReader: ImageReader? = null
     private var translationLayer: FrameLayout? = null
     private var overlayAlpha = 1f
+    private var inFlightTexts: Set<String> = emptySet()
+    // True once the running generation was cut short: its output is partial.
+    private var generationAborted = false
     // Single-app capture (Android 14+) never contains our windows, so nothing has
     // to be hidden. There is no API for the user's choice: it is probed once.
     @Volatile private var overlayInCapture: Boolean? = null
@@ -838,6 +841,11 @@ class FloatingTranslatorService : Service() {
             } else {
                 null
             }
+            // A different dialogue: cut the generation of the one that left the screen.
+            if (translationBusy.get() && candidateBlocks.none { it.text in inFlightTexts }) {
+                generationAborted = true
+                scope.launch { ChaldeaRuntime.engine.cancel() }
+            }
             pendingTranslation = candidateBlocks.map { block ->
                 DetectedTextBlock(
                     text = block.text,
@@ -960,6 +968,9 @@ class FloatingTranslatorService : Service() {
                             break
                         }
                         val cacheKey = sourceMode.toString() + "|" + block.text
+                        inFlightTexts = blocks.mapTo(HashSet()) { it.text }
+                        generationAborted = false
+                        engine.resume()
                         val cached = translationCache.get(cacheKey)
                         val translated = try {
                             cached ?: withContext(Dispatchers.IO) {
@@ -977,14 +988,14 @@ class FloatingTranslatorService : Service() {
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (error: Exception) {
-                            failedTranslations++
+                            if (!generationAborted) failedTranslations++
                             recordTranslationDiagnostic(
                                 "Error en un bloque: ${error.message ?: error.javaClass.simpleName}"
                             )
                             ""
                         }
-                        if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
-                        if (translated.isNotBlank() && !isSuperseded(fingerprint)) {
+                        if (cached == null && !generationAborted && translated.isNotBlank()) translationCache.put(cacheKey, translated)
+                        if (translated.isNotBlank() && !generationAborted && !isSuperseded(fingerprint)) {
                             renderedTranslations++
                             block.backgroundPatch?.takeUnless { it.isRecycled }?.let { patch ->
                                 val source = blocks[index].bounds

@@ -36,6 +36,9 @@ class LlamaCppEngine(
                 require(modelFile.exists() && modelFile.isFile && modelFile.canRead()) {
                     "No se puede leer el archivo GGUF: ${modelFile.absolutePath}"
                 }
+                check(cpuSupportsDotProduct()) {
+                    "Este procesador no admite las instrucciones (dotprod) que necesita esta versión."
+                }
                 check(!loaded) { "Ya hay un modelo cargado. Descárgalo antes de cargar otro." }
                 backendInfo = nativeLoadModel(
                     modelFile.absolutePath,
@@ -66,11 +69,10 @@ class LlamaCppEngine(
             }
         }
 
-    override suspend fun cancel() = withContext(Dispatchers.IO) {
-        // llama_decode is synchronous in this initial JNI adapter. Cancellation
-        // is observed between requests; native mid-token abort is a later step.
-        Unit
-    }
+    // Not behind the mutex: it must reach a generation that is running.
+    override suspend fun cancel() = nativeSetAbort(true)
+
+    override fun resume() = nativeSetAbort(false)
 
     override suspend fun unloadModel() = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -97,6 +99,13 @@ class LlamaCppEngine(
     ): String
     private external fun nativeGenerate(prompt: String, maxTokens: Int): String
     private external fun nativeUnloadModel()
+    private external fun nativeSetAbort(abortGeneration: Boolean)
+
+    private fun cpuSupportsDotProduct(): Boolean {
+        if (android.os.Build.SUPPORTED_ABIS.firstOrNull() != "arm64-v8a") return true
+        val info = runCatching { File("/proc/cpuinfo").readText() }.getOrNull() ?: return true
+        return "asimddp" in info
+    }
 
     private companion object {
         // Prompt trivial para la generación de calentamiento; no importa su

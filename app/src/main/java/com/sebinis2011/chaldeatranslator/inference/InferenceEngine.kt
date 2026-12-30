@@ -11,6 +11,8 @@ interface InferenceEngine {
     suspend fun loadModel(modelFile: File)
     suspend fun translate(prompt: String, maxTokens: Int): String
     suspend fun cancel()
+    /** Clears a previous [cancel] before starting a new batch of work. */
+    fun resume() {}
     suspend fun unloadModel()
     fun runtimeInfo(): RuntimeInfo
 }

@@ -1,3 +1,4 @@
+#include <atomic>
 #include <jni.h>
 #include <android/log.h>
 #include <algorithm>
@@ -19,6 +20,8 @@ llama_context * g_context = nullptr;
 int32_t g_context_size = 2048;
 int32_t g_threads = 4;
 bool g_use_chat_template = false;
+// Set from Kotlin when the line being translated has already left the screen.
+std::atomic<bool> g_abort{false};
 bool g_backend_initialized = false;
 
 // Tokens of the prompt whose key/value pairs are currently resident in the
@@ -360,7 +363,7 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
     const int32_t requested_limit = std::clamp(static_cast<int32_t>(max_tokens), 1, 2048);
     const int32_t limit = std::min(requested_limit, context_remaining);
     std::vector<char> piece(8192);
-    for (int32_t i = 0; i < limit; ++i) {
+    for (int32_t i = 0; i < limit && !g_abort.load(); ++i) {
         const llama_token token = llama_sampler_sample(sampler, g_context, -1);
         llama_sampler_accept(sampler, token);
         if (llama_vocab_is_eog(vocab, token)) break;
@@ -398,6 +401,13 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
     }
     llama_sampler_free(sampler);
     return new_java_string(env, output);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeSetAbort(
+    JNIEnv *, jobject, jboolean abort_generation
+) {
+    g_abort.store(abort_generation == JNI_TRUE);
 }
 
 extern "C" JNIEXPORT void JNICALL

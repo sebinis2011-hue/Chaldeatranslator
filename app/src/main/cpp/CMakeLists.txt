@@ -25,6 +25,9 @@ set(GGML_CUDA OFF CACHE BOOL "" FORCE)
 set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
 if(ANDROID_ABI STREQUAL "arm64-v8a")
     set(GGML_CPU_KLEIDIAI ON CACHE BOOL "" FORCE)
+    # Without this ggml is built for plain armv8-a and quantized inference is
+    # several times slower. LlamaCppEngine rejects CPUs that lack dotprod.
+    set(GGML_CPU_ARM_ARCH "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)
 endif()
 
 FetchContent_MakeAvailable(llama_cpp)
