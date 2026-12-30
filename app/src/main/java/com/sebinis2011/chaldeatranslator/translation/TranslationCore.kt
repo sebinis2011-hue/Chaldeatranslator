@@ -59,6 +59,7 @@ object TranslationCore {
         "Respeta la personalidad y la voz individual de cada personaje.",
         "Conserva sarcasmo, ironía, humor y dobles sentidos.",
         "Adapta expresiones cuando la traducción literal resulte artificial.",
+        "Escribe como una novela visual bien localizada: frases fluidas, con el orden natural del español y sin calcos del japonés.",
         "No alteres nombres propios, títulos ni relaciones entre personajes.",
         "Conserva saltos de línea y estructura.",
         "Si existe ambigüedad, no inventes una interpretación.",
