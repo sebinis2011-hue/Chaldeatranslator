@@ -42,6 +42,7 @@ import com.sebinis2011.chaldeatranslator.overlay.PatchBackgroundDrawable
 import com.sebinis2011.chaldeatranslator.screen.IntBox
 import com.sebinis2011.chaldeatranslator.screen.LanguageHeuristics
 import com.sebinis2011.chaldeatranslator.screen.OverlayLayoutSolver
+import com.sebinis2011.chaldeatranslator.screen.OverlayPresence
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockIdentity
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockKey
 import com.sebinis2011.chaldeatranslator.screen.ReadingOrderSorter
@@ -124,6 +125,7 @@ class FloatingTranslatorService : Service() {
     private var imageReader: ImageReader? = null
     private var translationLayer: FrameLayout? = null
     private var overlayAlpha = 1f
+    private val overlayPresence = OverlayPresence()
     private var controlBubble: TextView? = null
     // Translated overlays are keyed by their source text, not by the OCR block
     // index: the block list composition can change between passes (a name plate
@@ -698,6 +700,13 @@ class FloatingTranslatorService : Service() {
             candidateBlocks = emptyList()
             stabilityConfirmationNeeded = false
             return
+        }
+        val gone = overlayPresence.update(translatedViews.keys, blocks.map(::overlayKey))
+        if (gone.isNotEmpty()) {
+            gone.forEach(::removeTranslatedView)
+            // If the previous scene comes back it has to be drawn again.
+            lastTranslatedFingerprint = ""
+            refreshOverlayBounds()
         }
         val fingerprint = blocks.joinToString("\n") { overlayKey(it).toString() }
         if (fingerprint == candidateFingerprint) {
