@@ -85,6 +85,16 @@ object TranslationCore {
             // terms go last. Consecutive prompts then share a longer prefix, so
             // the native KV-cache reuse skips the prefill of the instructions
             // and the story context instead of only the base rules.
+            add(
+                "Convención de la comunidad FGO hispana (parche Proyecto Grand Order / Rayshift Translate): las " +
+                    "formas japonesas e inglesas de referencia son alias de reconocimiento. Conserva en inglés los " +
+                    "nombres propios y rótulos del juego (Servants, Craft Essences, Command/Mystic Codes, objetos, " +
+                    "materiales, eventos, habilidades, Noble Phantasms, clases, rasgos, atributos y alineaciones) tal " +
+                    "como aparecen en el cliente oficial. Traduce al español latinoamericano los rótulos de capítulos " +
+                    "y arcos de la historia principal y los términos comunes ya establecidos del glosario (p. ej. " +
+                    "Invocación, Ascensión, Puntos de amistad, Puntos de vínculo, Habilidades anexables, Interludio " +
+                    "y los efectos de estado)."
+            )
             context?.takeIf { it.isNotBlank() }?.let {
                 add("Contexto narrativo de referencia: $it")
             }
@@ -101,16 +111,6 @@ object TranslationCore {
                 add(
                     "Referencias bilingües de Atlas Academy (solo para identificar conceptos): " +
                         atlasReferences.joinToString(" | ") + "."
-                )
-                add(
-                    "Convención de la comunidad FGO hispana (parche Proyecto Grand Order / Rayshift Translate): las " +
-                        "formas japonesas e inglesas anteriores son alias de reconocimiento. Conserva en inglés los " +
-                        "nombres propios y rótulos del juego (Servants, Craft Essences, Command/Mystic Codes, objetos, " +
-                        "materiales, eventos, habilidades, Noble Phantasms, clases, rasgos, atributos y alineaciones) tal " +
-                        "como aparecen en el cliente oficial. Traduce al español latinoamericano los rótulos de capítulos " +
-                        "y arcos de la historia principal y los términos comunes ya establecidos del glosario (p. ej. " +
-                        "Invocación, Ascensión, Puntos de amistad, Puntos de vínculo, Habilidades anexables, Interludio " +
-                        "y los efectos de estado)."
                 )
             }
             glossary.terms.filter { term ->

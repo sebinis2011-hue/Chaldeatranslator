@@ -280,7 +280,14 @@ class FloatingTranslatorService : Service() {
                 reader?.acquireLatestImage()?.close()
                 return
             }
-            if (reader == null || translationBusy.get() || !ocrBusy.compareAndSet(false, true)) return
+            if (reader == null) return
+            if (translationBusy.get()) {
+                // Keep reading so the next dialogue is noticed, but sparingly: OCR
+                // competes with the model for the CPU. Low-RAM phones never overlap them.
+                if (isLowMemoryDevice(this)) return
+                if (SystemClock.elapsedRealtime() - lastFrameAt < BUSY_READ_INTERVAL_MS) return
+            }
+            if (!ocrBusy.compareAndSet(false, true)) return
             if (overlayInCapture == null) {
                 ocrBusy.set(false)
                 probeStream(reader)
@@ -891,6 +898,7 @@ class FloatingTranslatorService : Service() {
                     if (blocks.isEmpty()) {
                         lastTranslatedFingerprint = fingerprint
                         removeStaleTranslatedViews(blocks)
+                        controlBubble?.text = if (captureEnabled.get()) "CC" else "Ⅱ"
                         continue
                     }
 
@@ -944,73 +952,53 @@ class FloatingTranslatorService : Service() {
                     }
                     var renderedTranslations = 0
                     var failedTranslations = 0
-                    translationBlocks.withIndex().toList().chunked(translationBatchSize()).forEach { batch ->
-                        val uncached = batch.filter { (_, block) ->
-                            translationCache.get(sourceMode.toString() + "|" + block.text) == null
+                    var superseded = false
+                    for ((index, block) in translationBlocks.withIndex()) {
+                        // The player moved on: finish with this screen and take the new one.
+                        if (isSuperseded(fingerprint)) {
+                            superseded = true
+                            break
                         }
-                        val batchTranslations = if (uncached.size > 1) {
-                            val markedSource = uncached.joinToString("\n") { (index, block) ->
-                                "[[OCR_${index.toString().padStart(3, '0')}]] ${block.text}"
-                            }
-                            val context = "El texto contiene segmentos OCR. Cada línea comienza con una etiqueta ASCII [[OCR_NNN]]. " +
-                                "Conserva cada etiqueta exactamente, en el mismo orden, y traduce solo el texto que sigue. " +
-                                "Devuelve una línea marcada por segmento; no combines ni elimines segmentos."
-                            val batchBudget = TranslationCore.outputTokenBudget(markedSource)
-                            val batchStartedAt = SystemClock.elapsedRealtime()
-                            val translatedBatch = runCatching { withContext(Dispatchers.IO) {
+                        val cacheKey = sourceMode.toString() + "|" + block.text
+                        val cached = translationCache.get(cacheKey)
+                        val translated = try {
+                            cached ?: withContext(Dispatchers.IO) {
+                                val budget = TranslationCore.outputTokenBudget(block.text)
+                                val startedAt = SystemClock.elapsedRealtime()
                                 pipeline.translate(
                                     TranslationInput(
-                                        text = markedSource,
-                                        context = context,
-                                        maxTokens = batchBudget
+                                        text = block.text,
+                                        maxTokens = budget
                                     )
-                                ).translation
-                            } }.getOrDefault("")
-                            recordTranslationTiming("bloque de ${uncached.size} segmentos", batchStartedAt, batchBudget)
-                            parseMarkedTranslations(translatedBatch)
-                        } else {
-                            emptyMap()
-                        }
-
-                        batch.forEach { (index, block) ->
-                            val cacheKey = sourceMode.toString() + "|" + block.text
-                            val cached = translationCache.get(cacheKey)
-                            val translated = try {
-                                cached ?: batchTranslations[index]?.takeIf { it.isNotBlank() }
-                                ?: withContext(Dispatchers.IO) {
-                                    val budget = TranslationCore.outputTokenBudget(block.text)
-                                    val startedAt = SystemClock.elapsedRealtime()
-                                    pipeline.translate(
-                                        TranslationInput(
-                                            text = block.text,
-                                            maxTokens = budget
-                                        )
-                                    ).translation.also {
-                                        recordTranslationTiming("línea", startedAt, budget)
-                                    }
-                                }
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (error: Exception) {
-                                failedTranslations++
-                                recordTranslationDiagnostic(
-                                    "Error en un bloque: ${error.message ?: error.javaClass.simpleName}"
-                                )
-                                ""
-                            }
-                            if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
-                            if (translated.isNotBlank()) {
-                                renderedTranslations++
-                                block.backgroundPatch?.let { patch ->
-                                    val source = blocks[index].bounds
-                                    val nextTop = blocks.map { it.bounds }
-                                        .filter { it.top >= source.bottom - source.height() / 4 &&
-                                            it.left < source.right && it.right > source.left }
-                                        .minOfOrNull { it.top }
-                                    showTranslatedBlock(blocks[index], translated, patch, nextTop)
+                                ).translation.also {
+                                    recordTranslationTiming("línea", startedAt, budget)
                                 }
                             }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            failedTranslations++
+                            recordTranslationDiagnostic(
+                                "Error en un bloque: ${error.message ?: error.javaClass.simpleName}"
+                            )
+                            ""
                         }
+                        if (cached == null && translated.isNotBlank()) translationCache.put(cacheKey, translated)
+                        if (translated.isNotBlank() && !isSuperseded(fingerprint)) {
+                            renderedTranslations++
+                            block.backgroundPatch?.takeUnless { it.isRecycled }?.let { patch ->
+                                val source = blocks[index].bounds
+                                val nextTop = blocks.map { it.bounds }
+                                    .filter { it.top >= source.bottom - source.height() / 4 &&
+                                        it.left < source.right && it.right > source.left }
+                                    .minOfOrNull { it.top }
+                                showTranslatedBlock(blocks[index], translated, patch, nextTop)
+                            }
+                        }
+                    }
+                    if (superseded || isSuperseded(fingerprint)) {
+                        releaseUnrenderedPatches(blocks)
+                        continue
                     }
                     if (renderedTranslations > 0) {
                         recordTranslationDiagnostic(
@@ -1062,6 +1050,15 @@ class FloatingTranslatorService : Service() {
                 if (pendingTranslation != null) startPendingTranslation()
             }
         }
+    }
+
+    /** True when a different screen is waiting; a re-read of the same one is dropped. */
+    private fun isSuperseded(current: String): Boolean {
+        val next = pendingTranslation ?: return false
+        if (next.joinToString("\n") { overlayKey(it).toString() } != current) return true
+        pendingTranslation = null
+        releaseUnrenderedPatches(next)
+        return false
     }
 
     private fun releaseUnrenderedPatches(blocks: List<DetectedTextBlock>) {
@@ -1489,8 +1486,6 @@ class FloatingTranslatorService : Service() {
     private fun maxBlocksPerFrame(): Int =
         if (isLowMemoryDevice(this)) LOW_RAM_MAX_BLOCKS_PER_FRAME else MAX_BLOCKS_PER_FRAME
 
-    private fun translationBatchSize(): Int =
-        if (isLowMemoryDevice(this)) LOW_RAM_TRANSLATION_BATCH_SIZE else TRANSLATION_BATCH_SIZE
 
     companion object {
         const val ACTION_STOP = "com.sebinis2011.chaldeatranslator.STOP_FLOATING_TRANSLATOR"
@@ -1507,6 +1502,7 @@ class FloatingTranslatorService : Service() {
         private const val CLEAN_CAPTURE_ATTEMPTS = 3
         // While a translation is visible, the longest wait before a forced re-read.
         private const val SAFETY_PEEK_MS = 12_000L
+        private const val BUSY_READ_INTERVAL_MS = 1_500L
         private const val PROBE_PX = 32
         private const val PROBE_ATTEMPTS = 3
         private const val LANGUAGE_HINT_EN = "en"
@@ -1533,8 +1529,6 @@ class FloatingTranslatorService : Service() {
         private const val MIN_BLOCK_LENGTH = 1
         private const val MAX_BLOCKS_PER_FRAME = 64
         private const val LOW_RAM_MAX_BLOCKS_PER_FRAME = 20
-        private const val TRANSLATION_BATCH_SIZE = 6
-        private const val LOW_RAM_TRANSLATION_BATCH_SIZE = 2
         private const val BUBBLE_SIZE_DP = 42
         const val DIAGNOSTICS_PREFS = "chaldea_diagnostics"
         const val DIAGNOSTICS_LAST_STATUS = "last_status"
