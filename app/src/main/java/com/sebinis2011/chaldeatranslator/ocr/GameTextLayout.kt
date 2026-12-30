@@ -53,6 +53,8 @@ object GameTextLayout {
     private fun isTinyNoise(text: String): Boolean {
         val compact = text.replace(" ", "")
         if (compact.length <= 1 && compact.all { it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' }) return true
+        // Name-plate rules and dash runs read as text would widen the dialogue box.
+        if (compact.all { it in "ー一—―－\-‐_|｜=~〜" }) return true
         return compact.matches(Regex("""^[.·・,，:：;；!！?？]+$"""))
     }
 }

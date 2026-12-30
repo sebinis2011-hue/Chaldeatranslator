@@ -43,4 +43,11 @@ class GameTextLayoutTest {
             assertEquals(it, GameTextKind.UI, GameTextLayout.classify(button, 1608, 720))
         }
     }
+
+    @Test fun dashRunsFromDecorationsAreNoise() {
+        listOf("ーーーーー", "———", "一一").forEach {
+            val rule = TextRegion(it, TextBounds(190, 540, 500, 552))
+            assertEquals(it, GameTextKind.UI, GameTextLayout.classify(rule, 1608, 720))
+        }
+    }
 }

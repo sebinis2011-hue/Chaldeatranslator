@@ -14,6 +14,7 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.Image
@@ -32,7 +33,6 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.core.widget.TextViewCompat
 import dev.chaldea.ocr.OcrEngine
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
@@ -41,7 +41,6 @@ import com.sebinis2011.chaldeatranslator.overlay.GhostCompensation
 import com.sebinis2011.chaldeatranslator.overlay.PatchBackgroundDrawable
 import com.sebinis2011.chaldeatranslator.screen.IntBox
 import com.sebinis2011.chaldeatranslator.screen.LanguageHeuristics
-import com.sebinis2011.chaldeatranslator.screen.OverlayLayoutSolver
 import com.sebinis2011.chaldeatranslator.screen.OverlayPresence
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockIdentity
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockKey
@@ -125,6 +124,13 @@ class FloatingTranslatorService : Service() {
     private var imageReader: ImageReader? = null
     private var translationLayer: FrameLayout? = null
     private var overlayAlpha = 1f
+    // Single-app capture (Android 14+) never contains our windows, so nothing has
+    // to be hidden. There is no API for the user's choice: it is probed once.
+    @Volatile private var overlayInCapture: Boolean? = null
+    private var probeView: View? = null
+    private var probesMissed = 0
+    private var cleanStreamFrame: CaptureFrame? = null
+    private val underOverlayGate = FrameChangeGate()
     private val overlayPresence = OverlayPresence()
     private var controlBubble: TextView? = null
     // Translated overlays are keyed by their source text, not by the OCR block
@@ -264,8 +270,8 @@ class FloatingTranslatorService : Service() {
      *
      * A cheap luminance gate runs on the frame as the user sees it (overlay
      * visible) to avoid blinking the overlay on a still screen. While a
-     * translation is shown the game text under it cannot change that frame, so a
-     * clean capture is also forced every [PEEK_INTERVAL_MS].
+     * translation is shown only the pixels under it are watched, plus a rare
+     * forced capture every [SAFETY_PEEK_MS].
      */
     private fun runCaptureTick() {
         try {
@@ -275,6 +281,15 @@ class FloatingTranslatorService : Service() {
                 return
             }
             if (reader == null || translationBusy.get() || !ocrBusy.compareAndSet(false, true)) return
+            if (overlayInCapture == null) {
+                ocrBusy.set(false)
+                probeStream(reader)
+                return
+            }
+            if (overlayInCapture == false) {
+                runUnhiddenCapture(reader)
+                return
+            }
             var proceed = false
             try {
                 proceed = shouldCaptureCleanFrame(reader)
@@ -291,7 +306,10 @@ class FloatingTranslatorService : Service() {
 
     private fun shouldCaptureCleanFrame(reader: ImageReader): Boolean {
         val now = SystemClock.elapsedRealtime()
-        val peekDue = overlayActive && now - lastCleanCaptureAt >= peekIntervalMs()
+        // Hiding the layer is visible as a blink: while a translation is shown it
+        // happens only if the game pixels under it changed (they show through the
+        // 80 % window), plus a rare safety look.
+        val peekDue = overlayActive && now - lastCleanCaptureAt >= SAFETY_PEEK_MS
         val image = reader.acquireLatestImage()
             // A static screen produces no new frames: confirmations and peeks must
             // still run, and hiding the layer itself produces a fresh frame.
@@ -299,10 +317,86 @@ class FloatingTranslatorService : Service() {
         try {
             val roi = roiFor(image)
             val samples = sampleRoiLuminance(image, roi.left, roi.top, roi.width(), roi.height())
-            val changed = frameChangeGate.shouldProcess(roi.width(), roi.height(), samples)
+            val shown = overlayBoundsSnapshot.filter { it !in bubbleBoundsSnapshot }
+            val changed = if (shown.isEmpty()) {
+                frameChangeGate.shouldProcess(roi.width(), roi.height(), samples)
+            } else {
+                val area = Rect(shown.first()).apply { shown.forEach(::union) }
+                area.intersect(0, 0, image.width, image.height) && underOverlayGate.shouldProcess(
+                    area.width(), area.height(),
+                    sampleRoiLuminance(image, area.left, area.top, area.width(), area.height()),
+                )
+            }
             return changed || peekDue || claimStabilityConfirmation()
         } finally {
             image.close()
+        }
+    }
+
+    private fun probeStream(reader: ImageReader) {
+        val view = probeView
+        if (view == null) {
+            reader.acquireLatestImage()?.close()
+            mainHandler.post {
+                val layer = translationLayer ?: return@post
+                if (probeView != null) return@post
+                probeView = View(this).also {
+                    it.setBackgroundColor(0xFFFF00FF.toInt())
+                    layer.addView(it, FrameLayout.LayoutParams(PROBE_PX, PROBE_PX, Gravity.CENTER))
+                }
+            }
+            return
+        }
+        var seen = false
+        reader.acquireLatestImage()?.let { image ->
+            try {
+                val plane = image.planes[0]
+                val index = (image.height / 2) * plane.rowStride + (image.width / 2) * plane.pixelStride
+                val red = plane.buffer.get(index).toInt() and 0xFF
+                val green = plane.buffer.get(index + 1).toInt() and 0xFF
+                val blue = plane.buffer.get(index + 2).toInt() and 0xFF
+                seen = red > 150 && blue > 150 && green < 110
+            } finally {
+                image.close()
+            }
+        }
+        if (!seen && ++probesMissed < PROBE_ATTEMPTS) return
+        overlayInCapture = seen
+        frameChangeGate.reset()
+        mainHandler.post {
+            translationLayer?.removeView(view)
+            probeView = null
+        }
+        recordDiagnostic(
+            if (seen) "Captura de pantalla completa: la capa se oculta al releer."
+            else "Captura de una sola app: sin parpadeo."
+        )
+    }
+
+    /** The stream only holds the game: read it directly and keep the last frame. */
+    private fun runUnhiddenCapture(reader: ImageReader) {
+        var changed = false
+        reader.acquireLatestImage()?.let { image ->
+            try {
+                val roi = roiFor(image)
+                val samples = sampleRoiLuminance(image, roi.left, roi.top, roi.width(), roi.height())
+                changed = frameChangeGate.shouldProcess(roi.width(), roi.height(), samples)
+                // A static screen sends no new images, so the confirmation pass needs this copy.
+                if (changed || cleanStreamFrame == null) {
+                    cleanStreamFrame?.bitmap?.recycle()
+                    cleanStreamFrame = imageToRoiFrame(image, roi.left, roi.top, roi.width(), roi.height())
+                }
+            } finally {
+                image.close()
+            }
+        }
+        val last = cleanStreamFrame
+        if (last != null && (changed || claimStabilityConfirmation())) {
+            val copy = last.copy(bitmap = last.bitmap.copy(Bitmap.Config.ARGB_8888, false))
+            lastFrameAt = SystemClock.elapsedRealtime()
+            runOcr(copy)
+        } else {
+            ocrBusy.set(false)
         }
     }
 
@@ -451,6 +545,8 @@ class FloatingTranslatorService : Service() {
                 screenWidth = width
                 screenHeight = height
                 frameChangeGate.reset()
+                underOverlayGate.reset()
+                cleanStreamFrame = null
                 candidateFingerprint = ""
                 candidateCount = 0
                 stabilityConfirmationNeeded = false
@@ -993,48 +1089,55 @@ class FloatingTranslatorService : Service() {
         val key = overlayKey(sourceBlock)
         val view = translatedViews.getOrPut(key) {
             TextView(this).apply {
-                setTextColor(0xFFFFFFFF.toInt())
                 gravity = Gravity.TOP or Gravity.START
-                setPadding(dp(4), dp(2), dp(4), dp(2))
                 includeFontPadding = false
-                // Spanish runs longer than Japanese: 9 sp keeps it legible, 14 sp
-                // keeps the patch compact; the box grows with the text length.
-                TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                    this,
-                    AUTOSIZE_MIN_SP,
-                    AUTOSIZE_MAX_SP,
-                    AUTOSIZE_STEP_SP,
-                    TypedValue.COMPLEX_UNIT_SP,
-                )
             }.also { layer.addView(it) }
         }
 
         view.text = translated
-        val layout = OverlayLayoutSolver.compute(
-            limitBottom = nextTop,
-            source = IntBox(sourceBounds.left, sourceBounds.top, sourceBounds.right, sourceBounds.bottom),
-            textLength = translated.length,
-            params = OverlayLayoutSolver.Parameters(
-                screenW = screenWidth.coerceAtLeast(1),
-                screenH = screenHeight.coerceAtLeast(1),
-                densityScale = resources.displayMetrics.density.toDouble(),
-            ),
-        )
-        val left = layout.left
-        val top = layout.top
-        val width = layout.width
-        val height = layout.height
+        // Same place and letter size as the game's own lines.
+        val lines = sourceBlock.text.count { it == '\n' } + 1
+        val pitch = sourceBounds.height().toFloat() / lines
+        val glyph = pitch * if (lines == 1) 0.75f else 0.66f
+        val left = sourceBounds.left
+        val top = sourceBounds.top
+        val maxWidth = maxOf(sourceBounds.width(), screenWidth * 9 / 10 - left)
+        val maxHeight = maxOf(sourceBounds.height(), (nextTop ?: screenHeight) - top)
+        val minSize = AUTOSIZE_MIN_SP * resources.displayMetrics.scaledDensity
+        var size = maxOf(glyph, minSize)
+        var width: Int
+        var height: Int
+        while (true) {
+            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+            view.setLineSpacing(if (lines > 1) maxOf(0f, pitch - view.paint.fontSpacing) * size / glyph else 0f, 1f)
+            view.setPadding(dp(2), maxOf(0f, (pitch - size) / 2).toInt(), dp(2), 0)
+            val wanted = translated.lines().maxOf { view.paint.measureText(it) }.toInt() + dp(8)
+            width = wanted.coerceIn(sourceBounds.width(), maxWidth)
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            )
+            height = maxOf(sourceBounds.height(), view.measuredHeight)
+            if (height <= maxHeight || size <= minSize) break
+            size -= 2f
+        }
         val luminance = 0.2126 * android.graphics.Color.red(backgroundColor) +
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
         view.setTextColor(if (luminance < 145) 0xFFFFFFFF.toInt() else 0xFF171717.toInt())
+        view.setShadowLayer(dp(2).toFloat(), 0f, dp(1).toFloat(), if (luminance < 145) 0xFF000000.toInt() else 0x00000000)
         val previousPatch = translatedBackgrounds[key]
         // Draw the locally reconstructed game pixels of the source line beneath
         // the Spanish text; the room the longer translation needs is filled with
         // the sampled panel colour so nothing of the game shows through it.
-        view.background = sourceBlock.underlay
-            ?.let { compensatedBackground(it, sourceBounds, Rect(left, top, left + width, top + height), backgroundPatch, backgroundColor) }
+        val cover = sourceBlock.underlay
+            ?.let { compensatedBackground(it, sourceBounds, sourceBounds, backgroundPatch, backgroundColor) }
             ?: PatchBackgroundDrawable(backgroundPatch, backgroundColor)
+        // Paint only where the Japanese was; the rest of the panel stays untouched.
+        view.background = LayerDrawable(arrayOf(cover)).apply {
+            setLayerSize(0, sourceBounds.width(), sourceBounds.height())
+            setLayerGravity(0, Gravity.TOP or Gravity.START)
+        }
         translatedBackgrounds[key] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
             previousPatch.recycle()
@@ -1351,6 +1454,7 @@ class FloatingTranslatorService : Service() {
         projection?.stop()
         projection = null
         frameChangeGate.reset()
+        cleanStreamFrame = null
         // Cancel service work first, then release ONNX sessions off the main thread.
         scope.cancel()
         CoroutineScope(Dispatchers.IO).launch {
@@ -1382,9 +1486,6 @@ class FloatingTranslatorService : Service() {
     private fun captureIntervalMs(): Long =
         if (isLowMemoryDevice(this)) LOW_RAM_FRAME_INTERVAL_MS else FRAME_INTERVAL_MS
 
-    private fun peekIntervalMs(): Long =
-        if (isLowMemoryDevice(this)) LOW_RAM_PEEK_INTERVAL_MS else PEEK_INTERVAL_MS
-
     private fun maxBlocksPerFrame(): Int =
         if (isLowMemoryDevice(this)) LOW_RAM_MAX_BLOCKS_PER_FRAME else MAX_BLOCKS_PER_FRAME
 
@@ -1404,15 +1505,13 @@ class FloatingTranslatorService : Service() {
         // frame that is sent to OCR is read.
         private const val CAPTURE_SETTLE_MS = 120L
         private const val CLEAN_CAPTURE_ATTEMPTS = 3
-        // While a translation is visible, force a clean capture at this interval
-        // to notice that the dialogue underneath changed.
-        private const val PEEK_INTERVAL_MS = 1500L
-        private const val LOW_RAM_PEEK_INTERVAL_MS = 3500L
+        // While a translation is visible, the longest wait before a forced re-read.
+        private const val SAFETY_PEEK_MS = 12_000L
+        private const val PROBE_PX = 32
+        private const val PROBE_ATTEMPTS = 3
         private const val LANGUAGE_HINT_EN = "en"
         private const val LANGUAGE_HINT_JA = "ja"
         private const val AUTOSIZE_MIN_SP = 9
-        private const val AUTOSIZE_MAX_SP = 14
-        private const val AUTOSIZE_STEP_SP = 1
         // Lower 65% of the screen by default: covers the FGO dialogue box while
         // skipping most UI. Widened via the "roi_top_ratio" preference.
         const val DEFAULT_ROI_TOP_RATIO = 0.35f
