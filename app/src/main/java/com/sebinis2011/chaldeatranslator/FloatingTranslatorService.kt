@@ -9,10 +9,11 @@ import android.util.LruCache
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.PixelFormat
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.Image
@@ -36,6 +37,7 @@ import dev.chaldea.ocr.OcrEngine
 import dev.chaldea.ocr.OcrInput
 import dev.chaldea.ocr.OcrOptions
 import dev.chaldea.ocr.OcrResult
+import com.sebinis2011.chaldeatranslator.overlay.GhostCompensation
 import com.sebinis2011.chaldeatranslator.overlay.PatchBackgroundDrawable
 import com.sebinis2011.chaldeatranslator.screen.IntBox
 import com.sebinis2011.chaldeatranslator.screen.LanguageHeuristics
@@ -76,12 +78,15 @@ private data class CaptureFrame(
     val screenHeight: Int,
 )
 
+private class Underlay(val bitmap: Bitmap, val left: Int, val top: Int)
+
 private data class DetectedTextBlock(
     val text: String,
     val bounds: Rect,
     val backgroundColor: Int,
     val roiBounds: Rect,
     val backgroundPatch: Bitmap? = null,
+    val underlay: Underlay? = null,
 )
 
 private data class ScreenBlockExtraction(
@@ -118,6 +123,7 @@ class FloatingTranslatorService : Service() {
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
     private var translationLayer: FrameLayout? = null
+    private var overlayAlpha = 1f
     private var controlBubble: TextView? = null
     // Translated overlays are keyed by their source text, not by the OCR block
     // index: the block list composition can change between passes (a name plate
@@ -525,7 +531,7 @@ class FloatingTranslatorService : Service() {
                 withContext(Dispatchers.Main.immediate) {
                     // Empty OCR results are meaningful: after two stable frames they
                     // retire stale translations from the previous dialogue.
-                    acceptOcrBlocks(extraction, frame.bitmap)
+                    acceptOcrBlocks(extraction, frame)
                 }
             } catch (error: Exception) {
                 val detail = error.message ?: error.javaClass.simpleName
@@ -680,7 +686,8 @@ class FloatingTranslatorService : Service() {
         overlayActive = translatedViewBounds.isNotEmpty()
     }
 
-    private fun acceptOcrBlocks(extraction: ScreenBlockExtraction, sourceBitmap: Bitmap) {
+    private fun acceptOcrBlocks(extraction: ScreenBlockExtraction, frame: CaptureFrame) {
+        val sourceBitmap = frame.bitmap
         val blocks = extraction.blocks
         // Everything the OCR detected was already hidden under our own overlay.
         // That is not an empty dialogue: keep the current translation instead of
@@ -711,6 +718,14 @@ class FloatingTranslatorService : Service() {
             pendingTranslation?.forEach { block ->
                 block.backgroundPatch?.let { if (!it.isRecycled) it.recycle() }
             }
+            // What lies under the patches, to cancel the bleed-through of a
+            // translucent window. Shared by every block of this screen.
+            val underlay = if (overlayAlpha < 1f) {
+                sourceBitmap.copy(Bitmap.Config.ARGB_8888, false)
+                    ?.let { Underlay(it, frame.roiLeft, frame.roiTop) }
+            } else {
+                null
+            }
             pendingTranslation = candidateBlocks.map { block ->
                 DetectedTextBlock(
                     text = block.text,
@@ -721,6 +736,7 @@ class FloatingTranslatorService : Service() {
                     backgroundPatch = TextBackgroundRestorer.restore(
                         sourceBitmap, block.roiBounds, block.backgroundColor
                     ),
+                    underlay = underlay,
                 )
             }
             startPendingTranslation()
@@ -1007,7 +1023,9 @@ class FloatingTranslatorService : Service() {
         // Draw the locally reconstructed game pixels of the source line beneath
         // the Spanish text; the room the longer translation needs is filled with
         // the sampled panel colour so nothing of the game shows through it.
-        view.background = PatchBackgroundDrawable(backgroundPatch, backgroundColor)
+        view.background = sourceBlock.underlay
+            ?.let { compensatedBackground(it, sourceBounds, Rect(left, top, left + width, top + height), backgroundPatch, backgroundColor) }
+            ?: PatchBackgroundDrawable(backgroundPatch, backgroundColor)
         translatedBackgrounds[key] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {
             previousPatch.recycle()
@@ -1022,6 +1040,40 @@ class FloatingTranslatorService : Service() {
         // reading cannot tear it down while the underlying dialogue is still.
         translatedSeenAt[key] = SystemClock.elapsedRealtime()
         refreshOverlayBounds()
+    }
+
+    private fun compensatedBackground(
+        underlay: Underlay,
+        source: Rect,
+        area: Rect,
+        patch: Bitmap,
+        fillColor: Int,
+    ): BitmapDrawable {
+        val output = Bitmap.createBitmap(area.width(), area.height(), Bitmap.Config.ARGB_8888)
+        Canvas(output).apply {
+            drawColor(fillColor or (0xFF shl 24))
+            drawBitmap(patch, (source.left - area.left).toFloat(), (source.top - area.top).toFloat(), null)
+        }
+        val pixels = IntArray(output.width * output.height)
+        output.getPixels(pixels, 0, output.width, 0, 0, output.width, output.height)
+        val under = underlay.bitmap
+        val shared = Rect(area)
+        if (shared.intersect(underlay.left, underlay.top, underlay.left + under.width, underlay.top + under.height)) {
+            val below = IntArray(shared.width() * shared.height())
+            under.getPixels(
+                below, 0, shared.width(),
+                shared.left - underlay.left, shared.top - underlay.top,
+                shared.width(), shared.height(),
+            )
+            for (y in 0 until shared.height()) {
+                val row = (shared.top - area.top + y) * output.width + shared.left - area.left
+                for (x in 0 until shared.width()) {
+                    pixels[row + x] = GhostCompensation.pixel(pixels[row + x], below[y * shared.width() + x], overlayAlpha)
+                }
+            }
+        }
+        output.setPixels(pixels, 0, output.width, 0, 0, output.width, output.height)
+        return BitmapDrawable(resources, output)
     }
 
     private fun overlayKey(block: DetectedTextBlock): OverlayBlockKey =
@@ -1103,6 +1155,7 @@ class FloatingTranslatorService : Service() {
             translationParams.alpha = getSystemService(android.hardware.input.InputManager::class.java)
                 .maximumObscuringOpacityForTouch
         }
+        overlayAlpha = translationParams.alpha
         windowManager.addView(layer, translationParams)
 
         val bubble = TextView(this).apply {

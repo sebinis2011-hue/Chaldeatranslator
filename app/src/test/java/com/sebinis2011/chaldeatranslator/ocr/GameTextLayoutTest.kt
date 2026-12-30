@@ -36,4 +36,11 @@ class GameTextLayoutTest {
             GameTextLayout.group(OcrResult(1608, 720, listOf(dialogue), "test")).single().kind
         )
     }
+
+    @Test fun gameButtonsAreNotTranslated() {
+        listOf("LOG", "AUTO", "SKIP", "Auto").forEach {
+            val button = TextRegion(it, TextBounds(1300, 420, 1400, 460))
+            assertEquals(it, GameTextKind.UI, GameTextLayout.classify(button, 1608, 720))
+        }
+    }
 }
