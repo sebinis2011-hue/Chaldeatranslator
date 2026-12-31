@@ -44,7 +44,9 @@ data class TranslationOutput(
 class TranslationPipeline(
     private val engine: InferenceEngine,
     private val glossary: GlossaryDocument,
-    private val atlasNames: AtlasNamesDocument? = null
+    private val atlasNames: AtlasNamesDocument? = null,
+    /** Short prompt for on-device speed; drops style rules and story context. */
+    private val compactPrompt: Boolean = false
 ) {
     private val inferenceMutex = Mutex()
 
@@ -106,7 +108,9 @@ class TranslationPipeline(
                 glossary,
                 atlasMatches.filter { it.entry.type == "servant" }.take(AtlasNamesIndex.PROMPT_LIMIT),
             )
-            val prompt = TranslationCore.buildPrompt(
+            val prompt = if (compactPrompt) {
+                TranslationCore.buildCompactPrompt(modelText, glossary)
+            } else TranslationCore.buildPrompt(
                 text = modelText,
                 glossary = glossary,
                 profile = effectiveInput.profile,

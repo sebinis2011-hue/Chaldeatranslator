@@ -290,6 +290,11 @@ class FloatingTranslatorService : Service() {
                 if (isLowMemoryDevice(this)) return
                 if (SystemClock.elapsedRealtime() - lastFrameAt < BUSY_READ_INTERVAL_MS) return
             }
+            // Animated screens change on every frame: without a floor OCR runs
+            // non-stop, heating the phone and taking CPU from the model.
+            if (overlayInCapture != null && !stabilityConfirmationNeeded &&
+                SystemClock.elapsedRealtime() - lastFrameAt < MIN_OCR_GAP_MS
+            ) return
             if (!ocrBusy.compareAndSet(false, true)) return
             if (overlayInCapture == null) {
                 ocrBusy.set(false)
@@ -940,7 +945,7 @@ class FloatingTranslatorService : Service() {
                         val atlasNames = withContext(Dispatchers.IO) {
                             GlossaryLoader.loadAtlasNames(this@FloatingTranslatorService)
                         }
-                        TranslationPipeline(engine, glossary, atlasNames).also {
+                        TranslationPipeline(engine, glossary, atlasNames, compactPrompt = true).also {
                             cachedTranslationPipeline = it
                         }
                     }
@@ -1513,7 +1518,8 @@ class FloatingTranslatorService : Service() {
         private const val CLEAN_CAPTURE_ATTEMPTS = 3
         // While a translation is visible, the longest wait before a forced re-read.
         private const val SAFETY_PEEK_MS = 12_000L
-        private const val BUSY_READ_INTERVAL_MS = 1_500L
+        private const val BUSY_READ_INTERVAL_MS = 3_000L
+        private const val MIN_OCR_GAP_MS = 1_200L
         private const val PROBE_PX = 32
         private const val PROBE_ATTEMPTS = 3
         private const val LANGUAGE_HINT_EN = "en"

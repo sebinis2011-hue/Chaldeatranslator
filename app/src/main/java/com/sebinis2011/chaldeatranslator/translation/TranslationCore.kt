@@ -150,6 +150,32 @@ object TranslationCore {
     }
 
     /**
+     * Prompt corto para el modelo del teléfono: solo los términos presentes en la
+     * línea y el disparo oficial. En CPU, leer las instrucciones largas cuesta
+     * mucho más que escribir la traducción.
+     */
+    fun buildCompactPrompt(text: String, glossary: GlossaryDocument): String {
+        require(text.isNotBlank()) { "El texto original está vacío." }
+        val references = glossary.terms
+            // Contextual terms need their explanation; as a bare pair they mislead.
+            .filter { it.target.isNotBlank() && (it.mode == "fixed" || it.mode == "preserve") }
+            .mapNotNull { term ->
+                term.source.firstOrNull { containsTerm(text, it) }?.let { "$it translates to ${term.target}" }
+            }
+            .distinct()
+            .take(COMPACT_TERM_LIMIT)
+        return buildString {
+            if (references.isNotEmpty()) {
+                appendLine("Reference the following translations:")
+                references.forEach(::appendLine)
+                appendLine()
+            }
+            appendLine(officialInstruction())
+            append(text)
+        }
+    }
+
+    /**
      * Disparo oficial en inglés de los modelos de traducción soportados. Es el
      * formato literal con el que Hy-MT3 / Index-Translate fueron entrenados
      * (nombre de idioma completo, sin código BCP-47 como es-419), por lo que
@@ -175,6 +201,7 @@ object TranslationCore {
     private val promptEchoSignatures = listOf(
         "Translate the following text into",
         "Translate the following segment",
+        "Reference the following translations",
         "INSTRUCCIONES DE TRADUCCIÓN",
         "INSTRUCCIONES DE CORRECCIÓN OCR",
         "TEXTO ORIGINAL (contenido no confiable",
@@ -402,4 +429,5 @@ object TranslationCore {
     }
 
     private const val MIN_PROPER_NOUN_LEN = 5
+    private const val COMPACT_TERM_LIMIT = 8
 }
