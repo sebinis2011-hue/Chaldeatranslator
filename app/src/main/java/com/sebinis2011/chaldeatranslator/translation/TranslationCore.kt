@@ -156,12 +156,19 @@ object TranslationCore {
      */
     fun buildCompactPrompt(text: String, glossary: GlossaryDocument): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
-        val references = glossary.terms
-            // Contextual terms need their explanation; as a bare pair they mislead.
+        // Contextual terms need their explanation; as a bare pair they mislead.
+        val matches = glossary.terms
             .filter { it.target.isNotBlank() && (it.mode == "fixed" || it.mode == "preserve") }
-            .mapNotNull { term ->
-                term.source.firstOrNull { containsTerm(text, it) }?.let { "$it translates to ${term.target}" }
+            .mapNotNull { term -> term.source.firstOrNull { containsTerm(text, it) }?.let { it to term.target } }
+        val references = matches
+            // 魔術 inside 魔術師 is not a second term: ignore matches that only occur within a longer one.
+            .filter { (source, _) ->
+                val outsideLonger = matches.map { it.first }
+                    .filter { it.length > source.length && it.contains(source, ignoreCase = true) }
+                    .fold(text) { rest, longer -> rest.replace(longer, " ", ignoreCase = true) }
+                containsTerm(outsideLonger, source)
             }
+            .map { (source, target) -> "$source translates to $target" }
             .distinct()
             .take(COMPACT_TERM_LIMIT)
         return buildString {

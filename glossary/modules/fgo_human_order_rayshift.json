@@ -212,8 +212,8 @@
         "魔力",
         "Magical Energy"
       ],
-      "target": "Magical Energy",
-      "mode": "contextual",
+      "target": "energía mágica",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
       "notes": "Energía consumida para ejercer Magecraft. No traducir automáticamente como Mana: la fuente oficial distingue el Mana externo (大源) del Od interno (小源)."
@@ -293,7 +293,7 @@
         "Holy Grail"
       ],
       "target": "Santo Grial",
-      "mode": "contextual",
+      "mode": "fixed",
       "confidence": "high",
       "scope": "fgo",
       "notes": "Cuando designe el objeto buscado en las Singularidades, usar Santo Grial (coherente con Guerra del Santo Grial). Ante una referencia literal a una copa genérica, respetar el sentido literal."

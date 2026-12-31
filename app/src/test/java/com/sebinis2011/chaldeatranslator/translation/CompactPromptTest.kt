@@ -1,6 +1,7 @@
 package com.sebinis2011.chaldeatranslator.translation
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,5 +26,22 @@ class CompactPromptTest {
         val prompt = TranslationCore.buildCompactPrompt("足元に気をつけて", glossary)
         assertEquals(TranslationCore.buildFallbackPrompt("足元に気をつけて"), prompt)
         assertTrue(prompt.length < 200)
+    }
+
+    @Test
+    fun `a term inside a longer term is not repeated`() {
+        val nested = glossary.copy(
+            terms = listOf(
+                GlossaryTerm("magecraft", listOf("魔術"), "hechicería", "fixed"),
+                GlossaryTerm("magus", listOf("魔術師"), "hechicero", "fixed"),
+            )
+        )
+
+        val only = TranslationCore.buildCompactPrompt("魔術師だ。", nested)
+        val both = TranslationCore.buildCompactPrompt("魔術師の魔術だ。", nested)
+
+        assertTrue("魔術師 translates to hechicero" in only)
+        assertFalse("魔術 translates to" in only)
+        assertTrue("魔術 translates to hechicería" in both)
     }
 }

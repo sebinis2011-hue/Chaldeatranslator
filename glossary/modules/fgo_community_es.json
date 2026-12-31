@@ -212,7 +212,7 @@
       "source": [
         "Instant-Kill Rate Up"
       ],
-      "target": "Aumento de Muerte-Instantánea",
+      "target": "Aumento de probabilidad de muerte instantánea",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
@@ -224,7 +224,7 @@
       "source": [
         "Instant-Kill"
       ],
-      "target": "Muerte-Instantánea",
+      "target": "Muerte instantánea",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
@@ -236,7 +236,7 @@
       "source": [
         "Instant-Kill Resist Up"
       ],
-      "target": "Resistencia a Muerte-Instantánea",
+      "target": "Resistencia a muerte instantánea",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",
@@ -248,7 +248,7 @@
       "source": [
         "Instant-Kill Immunity"
       ],
-      "target": "Inmunidad a Muerte-Instantánea",
+      "target": "Inmunidad a muerte instantánea",
       "mode": "contextual",
       "confidence": "high",
       "scope": "fgo",

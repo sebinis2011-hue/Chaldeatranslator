@@ -28,7 +28,7 @@
    "note": "Los nombres propios y rótulos del juego se conservan en inglés tal como en el cliente oficial (NA). El glosario curado (fate.json) tiene prioridad y aporta las traducciones establecidas de capítulos y términos fijos."
   },
   "attribution": "Contains data from Atlas Academy API (https://api.atlasacademy.io/), licensed under ODC-BY 1.0.",
-  "generated": "2026-12-29T22:38:02.553952+00:00",
+  "generated": "2026-12-31T16:02:19.311546+00:00",
   "counts": {
    "total": 8735,
    "preserve": 8699,
@@ -122,7 +122,7 @@
     "First Singularity",
     "第一特異点"
    ],
-   "target": "Primera Singularidad - La Guerra de los Cien Años de los Dragones Malvados: Orleans",
+   "target": "Primera Singularidad - La Guerra de los Cien Años de los Dragones Malvados: Orléans",
    "mode": "translate"
   },
   {
@@ -152,7 +152,7 @@
     "Fourth Singularity",
     "第四特異点"
    ],
-   "target": "Cuarta Singularidad - La Ciudad de la Niebla Mortal: London",
+   "target": "Cuarta Singularidad - La Ciudad de la Niebla Mortal: Londres",
    "mode": "translate"
   },
   {
@@ -182,7 +182,7 @@
     "Seventh Singularity",
     "第七特異点"
    ],
-   "target": "Séptima Singularidad - El Frente Absoluto de las Bestias Demoníacas: Babylonia",
+   "target": "Séptima Singularidad - El Frente Absoluto de las Bestias Demoníacas: Babilonia",
    "mode": "translate"
   },
   {

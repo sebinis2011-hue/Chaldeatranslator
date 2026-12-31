@@ -43,6 +43,24 @@ Formas adoptadas (antes conservadas en inglés) según el parche y el wiki en es
 | Remnant Order | Orden Remanente |
 | Mobile Singularity | Singularidad Móvil |
 
+### Términos del lore según el wiki TYPE-MOON en español (2.3.0)
+
+Solo entran en el aviso corto del teléfono las entradas `fixed` o `preserve`.
+
+| Original | Traducción |
+| --- | --- |
+| 特異点 / Singularity | Singularidad |
+| 聖杯 / Holy Grail | Santo Grial |
+| 魔術 / Magecraft | hechicería |
+| 魔術師 / Magus | hechicero |
+| 魔力 / Magical Energy | energía mágica |
+| 魔眼 / Mystic Eyes | Ojos Místicos |
+| 神霊 / Divine Spirit | Espíritu Divino |
+| 根源 / the Root (contextual) | la Raíz |
+| Anti-Army, Anti-Fortress, Anti-Unit, Anti-World | Anti-Ejército, Anti-Fortaleza, Anti-Unidad, Anti-Mundo |
+
+`Command Spell`, `Noble Phantasm`, clases y habilidades se mantienen en inglés, como en el parche y el wiki de FGO en español.
+
 Se sigue conservando en inglés lo que el parche también deja en inglés (nombres propios de Servants, Craft Essences, Command/Mystic Codes, clases, habilidades, Noble Phantasms, objetos, materiales, eventos y rótulos del juego). El detalle vive en `modules/fgo_human_order_rayshift.json` (adopción directa, versión 1.1.0) y `modules/fgo_community_es.json` (convención de interfaz).
 
 ### Créditos
@@ -57,7 +75,7 @@ Estas fuentes son comunitarias: se usan como referencia de convención de locali
 
 ## Versionado
 
-- Glosario agregado curado: 2.2.0; capa de localización es-419: 1.0.0; catálogo Atlas: 3.0.0 (8.735 registros)
+- Glosario agregado curado: 2.3.0; capa de localización es-419: 1.0.0; catálogo Atlas: 3.0.0 (8.735 registros)
 - Total de entradas: 245 (209 previas de `main`, los 25 términos de `modules/fgo_community_es.json`, los 7 términos del parche en `modules/fgo_human_order_rayshift.json` 1.1.0 y los 4 rótulos del final de Ordeal Call en `modules/fgo_story_chapters.json` 1.2.0)
 - `modules/fgo_story_chapters.json`: rótulos de arco de los capítulos de la historia principal, con `canon_status: official_confirmed`, `spoiler_level: none`, `mode: contextual` y `confidence: medium`. Versión 1.2.0. Cubre la Parte 1.0 (Singularidades Fuyuki→Solomón, wars 100–108), la Parte 1.5 (Epic of Remnant, wars 201–204), la Parte 2.0 (Lostbelts, wars 300–311) y Ordeal Call, incluido el cierre del arco y el capítulo final (war-40401, war-40501, war-406/40601, war-407/40701, war-500 y war-501: «Prólogo del Capítulo Final», «Capítulo Final», «El comienzo de After Time» y «Capítulo ??? - Past Chaldea»). Los nombres de capítulo provienen del `originalName`/`name` de Atlas Academy y se traducen al español (es-419) preservando los nombres propios de lugar. Todos los rótulos de capítulo/arco del catálogo Atlas tienen ya forma española (el contraste no registra pendientes).
 - `modules/fgo_human_order_rayshift.json`: terminología de Orden Humano, Rayshift y fundamentos (`canon_status: official_confirmed`, versión 1.1.0). Adopta las formas del parche en español (Proyecto Grand Order / Rayshift Translate): Orden Humano, Fundamento/Valor del Fundamento del Orden Humano, Restauración/Revisión/Incineración del Orden Humano, Pseudo-Singularidad, Historia Humana, Orden Remanente, Gran Historia del Hombre, Profundidad Perdida, Dios Alienígena, Singularidad Móvil y Árbol de la Fantasía; conserva en inglés los rótulos oficiales de arco y las denominaciones institucionales sin forma española confirmada.
