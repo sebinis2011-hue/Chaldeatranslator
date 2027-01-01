@@ -50,6 +50,24 @@ object GameTextLayout {
         }
     }
 
+    /**
+     * Drops furigana: small kana printed right above a larger line. It repeats
+     * the reading of that line and the OCR garbles it differently every time.
+     */
+    fun withoutRuby(regions: List<TextRegion>): List<TextRegion> = regions.filterNot { ruby ->
+        val small = ruby.bounds
+        ruby.text.all { it in '\u3040'..'\u30ff' || it.isWhitespace() } &&
+            regions.any { base ->
+                val line = base.bounds
+                val shared = minOf(small.right, line.right) - maxOf(small.left, line.left)
+                small.height <= line.height * 0.65f &&
+                    shared >= small.width * 0.8f &&
+                    small.top < line.top &&
+                    small.bottom >= line.top - small.height / 2 &&
+                    small.bottom <= line.top + line.height * 0.35f
+            }
+    }
+
     private fun isTinyNoise(text: String): Boolean {
         val compact = text.replace(" ", "")
         if (compact.length <= 1 && compact.all { it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' }) return true

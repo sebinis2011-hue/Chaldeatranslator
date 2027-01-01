@@ -148,7 +148,7 @@ class TranslationPipeline(
             require(cleaned.isNotEmpty()) { "El motor devolvió una traducción vacía." }
             val translated = TranslationCore.keepLeadingDashes(
                 input.text,
-                TermEnforcer.enforce(cleaned, input.text, glossary),
+                TranslationCore.tidySpanish(TermEnforcer.enforce(cleaned, input.text, glossary)),
             )
 
             val validation = TranslationCore.validate(input.text, translated, glossary, properNouns)

@@ -51,4 +51,16 @@ class CompactPromptTest {
         assertEquals("———Secuencia", TranslationCore.keepLeadingDashes("———塩基配列", "- Secuencia"))
         assertEquals("Secuencia", TranslationCore.keepLeadingDashes("一人で来た", "Secuencia"))
     }
+
+    @Test
+    fun `spanish accents and opening marks are restored`() {
+        assertEquals(
+            "La organización tomó una decisión. ¿Estás listo? ¡Vamos!",
+            TranslationCore.tidySpanish("La organizacion tomó una decision. Estás listo? Vamos!"),
+        )
+        assertEquals(
+            "Passion Lip, ¿dónde estás? ———Misión.",
+            TranslationCore.tidySpanish("Passion Lip, ¿dónde estás? ———Misión."),
+        )
+    }
 }

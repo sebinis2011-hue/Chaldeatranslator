@@ -163,6 +163,32 @@ object TranslationCore {
         if (!LEADING_RULE.containsMatchIn(source)) translated
         else "———" + translated.replaceFirst(LEADING_DASHES, "")
 
+    private val MISSING_TILDE = Regex("""(?<![\p{L}])(\p{Ll}{2,}?)([cs])ion(?![\p{L}])""")
+    private val SENTENCE = Regex("""[^.!?…\n]+[.!?…]*""")
+
+    /**
+     * Repairs what a small model drops in Spanish and what has only one right
+     * form: the accent of -ción/-sión and the opening ¿ ¡.
+     */
+    fun tidySpanish(text: String): String {
+        val accented = MISSING_TILDE.replace(text) { match ->
+            val stem = match.groupValues[1]
+            // "ss", "k" and "w" mark English names such as Passion Lip.
+            if (stem.endsWith('s') || 'k' in stem || 'w' in stem) match.value
+            else stem + match.groupValues[2] + "ión"
+        }
+        return SENTENCE.replace(accented) { match ->
+            val sentence = match.value
+            val opening = when {
+                sentence.endsWith('?') && '¿' !in sentence -> "¿"
+                sentence.endsWith('!') && '¡' !in sentence -> "¡"
+                else -> return@replace sentence
+            }
+            val start = sentence.indexOfFirst { it.isLetterOrDigit() }
+            if (start < 0) sentence else sentence.substring(0, start) + opening + sentence.substring(start)
+        }
+    }
+
     fun buildCompactPrompt(text: String, glossary: GlossaryDocument): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
         // Contextual terms need their explanation; as a bare pair they mislead.

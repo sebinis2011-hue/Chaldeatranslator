@@ -57,4 +57,17 @@ class GameTextLayoutTest {
             org.junit.Assert.assertEquals(text, GameTextKind.UI, GameTextLayout.classify(region, 1608, 720))
         }
     }
+
+    @Test fun furiganaAboveALineIsDroppedButDialogueIsKept() {
+        fun region(text: String, left: Int, top: Int, right: Int, bottom: Int) =
+            dev.chaldea.ocr.TextRegion(text, dev.chaldea.ocr.TextBounds(left, top, right, bottom))
+        val first = region("ようこそ、人類の未来へ。", 260, 580, 890, 622)
+        val ruby = region("じんりけいぞくほしょうきかん", 405, 625, 615, 643)
+        val base = region("ここは人理継続保障機関", 260, 638, 655, 682)
+        val short = region("はい", 260, 520, 320, 562)
+        org.junit.Assert.assertEquals(
+            listOf(first, base, short),
+            GameTextLayout.withoutRuby(listOf(first, ruby, base, short)),
+        )
+    }
 }

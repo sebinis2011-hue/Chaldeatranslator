@@ -45,6 +45,7 @@ import com.sebinis2011.chaldeatranslator.screen.OverlayPresence
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockIdentity
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockKey
 import com.sebinis2011.chaldeatranslator.screen.ReadingOrderSorter
+import com.sebinis2011.chaldeatranslator.screen.ReadingStabilizer
 import com.sebinis2011.chaldeatranslator.capture.FrameChangeGate
 import com.sebinis2011.chaldeatranslator.ocr.DialogueBlockAssembler
 import com.sebinis2011.chaldeatranslator.ocr.GameTextKind
@@ -136,6 +137,7 @@ class FloatingTranslatorService : Service() {
     private var cleanStreamFrame: CaptureFrame? = null
     private val underOverlayGate = FrameChangeGate()
     private val overlayPresence = OverlayPresence()
+    private val readingStabilizer = ReadingStabilizer()
     private var controlBubble: TextView? = null
     // Translated overlays are keyed by their source text, not by the OCR block
     // index: the block list composition can change between passes (a name plate
@@ -682,7 +684,7 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): ScreenBlockExtraction {
-        val dialogueCandidates = result.regions.filter { region ->
+        val dialogueCandidates = GameTextLayout.withoutRuby(result.regions).filter { region ->
             region.text.trim().length >= MIN_BLOCK_LENGTH &&
                 GameTextLayout.classify(region, result.imageWidth, result.imageHeight) != GameTextKind.UI
         }
@@ -802,7 +804,18 @@ class FloatingTranslatorService : Service() {
 
     private fun acceptOcrBlocks(extraction: ScreenBlockExtraction, frame: CaptureFrame) {
         val sourceBitmap = frame.bitmap
-        val blocks = extraction.blocks
+        val readings = extraction.blocks.map { block ->
+            ReadingStabilizer.Reading(
+                block.text,
+                IntBox(block.bounds.left, block.bounds.top, block.bounds.right, block.bounds.bottom),
+            )
+        }
+        val blocks = extraction.blocks.zip(readingStabilizer.stabilize(readings)) { block, stable ->
+            block.copy(
+                text = stable.text,
+                bounds = Rect(stable.box.left, stable.box.top, stable.box.right, stable.box.bottom),
+            )
+        }
         // Everything the OCR detected was already hidden under our own overlay.
         // That is not an empty dialogue: keep the current translation instead of
         // wiping it (which used to make the Spanish text vanish and reappear).
@@ -1244,6 +1257,7 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun clearTranslatedViews() {
+        readingStabilizer.reset()
         translatedViews.values.forEach { translationLayer?.removeView(it) }
         translatedViews.clear()
         translatedViewBounds.clear()
