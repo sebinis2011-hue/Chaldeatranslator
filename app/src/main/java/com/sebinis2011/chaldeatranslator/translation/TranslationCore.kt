@@ -154,6 +154,15 @@ object TranslationCore {
      * línea y el disparo oficial. En CPU, leer las instrucciones largas cuesta
      * mucho más que escribir la traducción.
      */
+    // OCR reads the game's long dash as several dash, chouon or "one" glyphs.
+    private val LEADING_RULE = Regex("""^\s*[—―─－ー一-]{2,}""")
+    private val LEADING_DASHES = Regex("""^\s*[—–―-]+\s*""")
+
+    /** Keeps the "———" that opens FGO system announcements. */
+    fun keepLeadingDashes(source: String, translated: String): String =
+        if (!LEADING_RULE.containsMatchIn(source)) translated
+        else "———" + translated.replaceFirst(LEADING_DASHES, "")
+
     fun buildCompactPrompt(text: String, glossary: GlossaryDocument): String {
         require(text.isNotBlank()) { "El texto original está vacío." }
         // Contextual terms need their explanation; as a bare pair they mislead.

@@ -44,4 +44,11 @@ class CompactPromptTest {
         assertFalse("魔術 translates to" in only)
         assertTrue("魔術 translates to hechicería" in both)
     }
+
+    @Test
+    fun `leading dashes of announcements survive translation`() {
+        assertEquals("———Secuencia", TranslationCore.keepLeadingDashes("一一一塩基配列", "Secuencia"))
+        assertEquals("———Secuencia", TranslationCore.keepLeadingDashes("———塩基配列", "- Secuencia"))
+        assertEquals("Secuencia", TranslationCore.keepLeadingDashes("一人で来た", "Secuencia"))
+    }
 }

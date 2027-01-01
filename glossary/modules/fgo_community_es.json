@@ -313,6 +313,56 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Disable Gender se traduce como «Género deshabilitado»."
+    },
+    {
+      "id": "base_sequence",
+      "category": "gameplay",
+      "source": [
+        "塩基配列"
+      ],
+      "target": "secuencia de bases",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "saint_graph_attribute",
+      "category": "gameplay",
+      "source": [
+        "霊器属性"
+      ],
+      "target": "alineamiento",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "saint_graph_vessel",
+      "category": "gameplay",
+      "source": [
+        "霊器"
+      ],
+      "target": "Saint Graph",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "alignment_good",
+      "category": "gameplay",
+      "source": [
+        "善性"
+      ],
+      "target": "Bueno",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "alignment_neutral",
+      "category": "gameplay",
+      "source": [
+        "中立"
+      ],
+      "target": "Neutral",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
     }
   ]
 }

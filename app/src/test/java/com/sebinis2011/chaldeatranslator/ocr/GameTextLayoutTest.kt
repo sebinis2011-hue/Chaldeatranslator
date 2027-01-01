@@ -50,4 +50,11 @@ class GameTextLayoutTest {
             assertEquals(it, GameTextKind.UI, GameTextLayout.classify(rule, 1608, 720))
         }
     }
+
+    @Test fun skipButtonReadWithItsArrowsIsStillUi() {
+        listOf("SKIP", "SKIPY", "SKIP▶▶", "skip >>").forEach { text ->
+            val region = dev.chaldea.ocr.TextRegion(text, dev.chaldea.ocr.TextBounds(1300, 20, 1420, 60))
+            org.junit.Assert.assertEquals(text, GameTextKind.UI, GameTextLayout.classify(region, 1608, 720))
+        }
+    }
 }

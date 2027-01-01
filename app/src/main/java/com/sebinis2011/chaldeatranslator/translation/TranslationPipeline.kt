@@ -146,7 +146,10 @@ class TranslationPipeline(
             // en vez de mostrar basura en pantalla.
             val cleaned = TranslationCore.sanitizeTranslation(rawTranslated)
             require(cleaned.isNotEmpty()) { "El motor devolvió una traducción vacía." }
-            val translated = TermEnforcer.enforce(cleaned, input.text, glossary)
+            val translated = TranslationCore.keepLeadingDashes(
+                input.text,
+                TermEnforcer.enforce(cleaned, input.text, glossary),
+            )
 
             val validation = TranslationCore.validate(input.text, translated, glossary, properNouns)
             val review = if (input.requestReview) {

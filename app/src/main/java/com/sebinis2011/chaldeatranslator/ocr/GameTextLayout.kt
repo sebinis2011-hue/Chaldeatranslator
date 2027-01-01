@@ -10,7 +10,7 @@ data class GameTextGroup(val kind: GameTextKind, val regions: List<TextRegion>)
 
 object GameTextLayout {
     private val uiPattern = Regex(
-        pattern = """(?i)^(?:MENU|LOG|AUTO|SKIP|AP|BP|EXP|Lv\.?\s*\d*|HP|ATK|NP|CE|QP|\d{1,4}(?:/\d{1,4})?|残り\s*\d+日?|期間限定|ウィークリー|ミッション|フレンド|召喚|強化|編成|閉じる|ヘルプ)$"""
+        pattern = """(?i)^(?:MENU|LOG|AUTO|SKIP(?:\s*[Y▶►▸>»]){0,3}|AP|BP|EXP|Lv\.?\s*\d*|HP|ATK|NP|CE|QP|\d{1,4}(?:/\d{1,4})?|残り\s*\d+日?|期間限定|ウィークリー|ミッション|フレンド|召喚|強化|編成|閉じる|ヘルプ)$"""
     )
     private val menuLabels = listOf(
         "サーヴァント強化", "サーヴァントスキル強化", "概念礼装強化",

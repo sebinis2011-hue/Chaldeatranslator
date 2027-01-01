@@ -4,7 +4,7 @@
     "version": "2.3.0",
     "language": "es-419",
     "description": "Glosario modular canon de Fate y Fate/Grand Order. Incluye Orden Humano, Rayshift, combate avanzado, rótulos de arco de las Partes 1.0, 1.5, 2.0 y Ordeal Call, conceptos transversales, terminología contextual de Edmond Dantès y el evento Prison Tower, la capa de convención de la comunidad FGO hispana (Invocación, Ascensión, Puntos de amistad/vínculo, Habilidades anexables, Interludio y efectos de estado) y las formas adoptadas del parche en español (Proyecto Grand Order / Rayshift Translate); sin fanon ni spoilers argumentales. Los nombres propios del juego provienen del módulo Atlas Academy.",
-    "total_terms": 245
+    "total_terms": 250
   },
   "rules": {
     "preserve_fixed_terms": true,
@@ -3272,6 +3272,56 @@
       "confidence": "high",
       "scope": "fgo",
       "notes": "Convención de la comunidad FGO hispana (página «Efectos de estado»): Disable Gender se traduce como «Género deshabilitado»."
+    },
+    {
+      "id": "base_sequence",
+      "category": "gameplay",
+      "source": [
+        "塩基配列"
+      ],
+      "target": "secuencia de bases",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "saint_graph_attribute",
+      "category": "gameplay",
+      "source": [
+        "霊器属性"
+      ],
+      "target": "alineamiento",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "saint_graph_vessel",
+      "category": "gameplay",
+      "source": [
+        "霊器"
+      ],
+      "target": "Saint Graph",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "alignment_good",
+      "category": "gameplay",
+      "source": [
+        "善性"
+      ],
+      "target": "Bueno",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
+    },
+    {
+      "id": "alignment_neutral",
+      "category": "gameplay",
+      "source": [
+        "中立"
+      ],
+      "target": "Neutral",
+      "mode": "fixed",
+      "notes": "Anuncio de sistema de Chaldea (prólogo)."
     }
   ]
 }
