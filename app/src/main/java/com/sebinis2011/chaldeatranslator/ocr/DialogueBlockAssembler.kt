@@ -129,7 +129,10 @@ object DialogueBlockAssembler {
             val previousBounds = previous?.let { union(it.map(Column::bounds)) }
             val gap = previousBounds?.let { max(0, it.left - column.bounds.right) } ?: 0
             val allowedGap = previousBounds?.let { max(it.width, column.bounds.width) * 1.8f } ?: Float.MAX_VALUE
-            if (previous == null || gap.toFloat() > allowedGap) paragraphs += mutableListOf(column)
+            // Columns of one text share height; a column far above or below does not.
+            val sameBand = previousBounds == null ||
+                verticalGap(previousBounds, column.bounds) <= column.bounds.width
+            if (previous == null || !sameBand || gap.toFloat() > allowedGap) paragraphs += mutableListOf(column)
             else previous += column
         }
 
@@ -210,8 +213,12 @@ object DialogueBlockAssembler {
         val overlap = max(0, min(a.right, b.right) - max(a.left, b.left))
         val overlapRatio = overlap.toFloat() / min(a.width, b.width).coerceAtLeast(1)
         val centerDistance = kotlin.math.abs(centerX(a) - centerX(b))
-        return overlapRatio >= 0.30f || centerDistance <= max(a.width, b.width) * 0.55f
+        val aligned = overlapRatio >= 0.30f || centerDistance <= max(a.width, b.width) * 0.55f
+        return aligned && verticalGap(a, b) <= max(a.width, b.width) * 2
     }
+
+    private fun verticalGap(a: TextBounds, b: TextBounds): Int =
+        max(0, max(a.top, b.top) - min(a.bottom, b.bottom))
 
     private fun sameParagraph(a: TextBounds, b: TextBounds, imageWidth: Int): Boolean {
         val verticalGap = b.top - a.bottom

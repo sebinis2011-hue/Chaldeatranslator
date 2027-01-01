@@ -51,6 +51,7 @@ import com.sebinis2011.chaldeatranslator.ocr.GameTextKind
 import com.sebinis2011.chaldeatranslator.ocr.GameTextLayout
 import com.sebinis2011.chaldeatranslator.ocr.ScreenCoordinateMapper
 import com.sebinis2011.chaldeatranslator.ocr.TextBackgroundRestorer
+import com.sebinis2011.chaldeatranslator.screen.VerticalTextLayout
 import dev.chaldea.ocr.fusion.FusionOcrEngine
 import com.sebinis2011.chaldeatranslator.translation.UserGlossary
 import com.sebinis2011.chaldeatranslator.translation.TermCandidateExtractor
@@ -1111,10 +1112,12 @@ class FloatingTranslatorService : Service() {
         // Same place and letter size as the game's own lines.
         val lines = sourceBlock.text.count { it == '\n' } + 1
         val pitch = sourceBounds.height().toFloat() / lines
-        val glyph = pitch * if (lines == 1) 0.75f else 0.66f
-        val left = sourceBounds.left
+        val column = IntBox(sourceBounds.left, sourceBounds.top, sourceBounds.right, sourceBounds.bottom)
+        val vertical = VerticalTextLayout.isVertical(column, sourceBlock.text)
+        val glyph = if (vertical) VerticalTextLayout.glyphSize(column, sourceBlock.text)
+            else pitch * if (lines == 1) 0.75f else 0.66f
         val top = sourceBounds.top
-        val maxWidth = maxOf(sourceBounds.width(), screenWidth * 9 / 10 - left)
+        val maxWidth = maxOf(sourceBounds.width(), screenWidth * 9 / 10 - sourceBounds.left)
         val maxHeight = maxOf(sourceBounds.height(), (nextTop ?: screenHeight) - top)
         val minSize = AUTOSIZE_MIN_SP * resources.displayMetrics.scaledDensity
         var size = maxOf(glyph, minSize)
@@ -1123,9 +1126,10 @@ class FloatingTranslatorService : Service() {
         while (true) {
             view.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
             view.setLineSpacing(if (lines > 1) maxOf(0f, pitch - view.paint.fontSpacing) * size / glyph else 0f, 1f)
-            view.setPadding(dp(2), maxOf(0f, (pitch - size) / 2).toInt(), dp(2), 0)
+            view.setPadding(dp(2), if (vertical) 0 else maxOf(0f, (pitch - size) / 2).toInt(), dp(2), 0)
             val wanted = translated.lines().maxOf { view.paint.measureText(it) }.toInt() + dp(8)
-            width = wanted.coerceIn(sourceBounds.width(), maxWidth)
+            width = if (vertical) VerticalTextLayout.width(column, wanted, screenWidth)
+                else wanted.coerceIn(sourceBounds.width(), maxWidth)
             view.measure(
                 View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
@@ -1134,6 +1138,7 @@ class FloatingTranslatorService : Service() {
             if (height <= maxHeight || size <= minSize) break
             size -= 2f
         }
+        val left = if (vertical) VerticalTextLayout.left(column, width, screenWidth) else sourceBounds.left
         val luminance = 0.2126 * android.graphics.Color.red(backgroundColor) +
             0.7152 * android.graphics.Color.green(backgroundColor) +
             0.0722 * android.graphics.Color.blue(backgroundColor)
@@ -1150,6 +1155,7 @@ class FloatingTranslatorService : Service() {
         view.background = LayerDrawable(arrayOf(cover)).apply {
             setLayerSize(0, sourceBounds.width(), sourceBounds.height())
             setLayerGravity(0, Gravity.TOP or Gravity.START)
+            setLayerInsetLeft(0, sourceBounds.left - left)
         }
         translatedBackgrounds[key] = backgroundPatch
         if (previousPatch !== backgroundPatch && previousPatch?.isRecycled == false) {

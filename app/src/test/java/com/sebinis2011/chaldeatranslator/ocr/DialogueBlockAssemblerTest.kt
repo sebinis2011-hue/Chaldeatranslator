@@ -61,6 +61,16 @@ class DialogueBlockAssemblerTest {
         assertEquals("左列", blocks[1].region.text)
     }
 
+    @Test fun keepsColumnsFarApartVerticallyAsSeparateTexts() {
+        val regions = listOf(
+            TextRegion("上の文章", TextBounds(100, 10, 124, 110), 0.9f, "ja"),
+            TextRegion("下の文章", TextBounds(100, 300, 124, 400), 0.9f, "ja"),
+            TextRegion("隣の下段", TextBounds(60, 300, 84, 400), 0.9f, "ja"),
+        )
+        val blocks = DialogueBlockAssembler.assemble(regions, 240, 500)
+        assertEquals(listOf("上の文章", "下の文章隣の下段"), blocks.map { it.region.text })
+    }
+
     @Test fun ignoresBlankRegions() {
         assertTrue(DialogueBlockAssembler.assemble(
             listOf(TextRegion("  ", TextBounds(1, 1, 5, 8))), 100, 100
