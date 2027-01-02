@@ -58,6 +58,9 @@ class TranslationPipeline(
         atlasNames?.let { AtlasNamesIndex.from(it.entries) }
     }
 
+    /** Translation that needs no inference, or null when the model has to run. */
+    fun instant(text: String): String? = InstantTranslator.translate(text, glossary, atlasIndex)
+
     /**
      * Limpia artefactos de OCR antes de traducir. Aplica la misma barrera de
      * seguridad que la API: si la corrección no es fiable, devuelve el texto
@@ -104,7 +107,7 @@ class TranslationPipeline(
                 }
                 .toList()
             val modelText = TermEnforcer.protect(
-                effectiveInput.text,
+                TranslationCore.joinWrappedLines(effectiveInput.text),
                 glossary,
                 atlasMatches.filter { it.entry.type == "servant" }.take(AtlasNamesIndex.PROMPT_LIMIT),
             )

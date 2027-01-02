@@ -7,6 +7,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class GameTextLayoutTest {
+    @Test
+    fun fullScreenKeepsMenusAndDropsCounters() {
+        listOf("サーヴァント強化", "召喚", "Close").forEach { org.junit.Assert.assertTrue(it, GameTextLayout.isScreenText(it)) }
+        listOf("AP", "123/140", "Lv. 90", "SKIP▶▶", "・・・").forEach { org.junit.Assert.assertFalse(it, GameTextLayout.isScreenText(it)) }
+    }
+
     @Test fun classifiesFgoUiAndLocation() {
         val ui = TextRegion("MENU", TextBounds(1400, 630, 1500, 670))
         val place = TextRegion("ウルク市街", TextBounds(500, 300, 680, 340))

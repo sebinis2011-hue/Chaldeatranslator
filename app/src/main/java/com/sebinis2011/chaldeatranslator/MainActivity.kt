@@ -1147,7 +1147,7 @@ private fun SettingsScreen(modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("ÁREA DE CAPTURA OCR", color = ChaldeaGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 Text(
-                    "Si solo se traduce una parte del diálogo, amplía la zona capturada.",
+                    "Pantalla completa traduce también menús. Diálogo inferior es más rápido y calienta menos.",
                     color = ChaldeaMuted,
                     style = MaterialTheme.typography.bodySmall
                 )

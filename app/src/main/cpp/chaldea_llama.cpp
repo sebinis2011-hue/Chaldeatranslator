@@ -386,6 +386,12 @@ Java_com_sebinis2011_chaldeatranslator_inference_LlamaCppEngine_nativeGenerate(
             const size_t at = output.find(marker);
             if (at != std::string::npos && at < stop_at) stop_at = at;
         }
+        // A translation never needs a blank line: after one, a small model is
+        // only adding notes or a second version, which costs seconds.
+        const size_t first_text = output.find_first_not_of(" \r\n\t");
+        if (first_text != std::string::npos) {
+            stop_at = std::min(stop_at, output.find("\n\n", first_text));
+        }
         if (stop_at != std::string::npos) {
             output.resize(stop_at);
             break;

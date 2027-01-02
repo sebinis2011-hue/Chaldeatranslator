@@ -177,7 +177,15 @@ object TranslationCore {
             if (stem.endsWith('s') || 'k' in stem || 'w' in stem) match.value
             else stem + match.groupValues[2] + "ión"
         }
-        return SENTENCE.replace(accented) { match ->
+        val words = UNACCENTED_WORD.replace(accented) { match ->
+            val fixed = ACCENTED_WORDS.getValue(match.value.lowercase())
+            when {
+                match.value.all { it.isUpperCase() } -> fixed.uppercase()
+                match.value.first().isUpperCase() -> fixed.replaceFirstChar { it.uppercase() }
+                else -> fixed
+            }
+        }
+        return SENTENCE.replace(words) { match ->
             val sentence = match.value
             val opening = when {
                 sentence.endsWith('?') && '¿' !in sentence -> "¿"
@@ -188,6 +196,47 @@ object TranslationCore {
             if (start < 0) sentence else sentence.substring(0, start) + opening + sentence.substring(start)
         }
     }
+
+    /**
+     * Only words whose unaccented spelling is not Spanish, so the repair cannot
+     * change the meaning ("esta", "mas" or "si" are left alone).
+     */
+    private val ACCENTED_WORDS = listOf(
+        "también", "además", "después", "aquí", "allí", "así", "todavía", "día", "días",
+        "energía", "jamás", "quizás", "detrás", "atrás", "fácil", "difícil", "adiós",
+        "corazón", "razón", "héroe", "héroes", "según", "ningún", "algún", "rápido", "último",
+    ).associateBy { word ->
+        word.replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')
+    }
+
+    private val UNACCENTED_WORD = Regex(
+        "(?<![\\p{L}\\p{N}])(?:" + ACCENTED_WORDS.keys.joinToString("|") + ")(?![\\p{L}\\p{N}])",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * Glues back a sentence that the dialogue box wrapped. A short line (name
+     * plate, button) or one that already ends a sentence keeps its break.
+     */
+    fun joinWrappedLines(text: String): String {
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.size < 2) return text.trim()
+        val joined = StringBuilder(lines.first())
+        for (index in 1 until lines.size) {
+            val previous = lines[index - 1]
+            val next = lines[index]
+            val japanese = previous.any { it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff' }
+            val wraps = previous.length >= (if (japanese) MIN_WRAPPED_JA else MIN_WRAPPED_LATIN) &&
+                previous.last() !in SENTENCE_END
+            if (!wraps) joined.append('\n') else if (!japanese) joined.append(' ')
+            joined.append(next)
+        }
+        return joined.toString()
+    }
+
+    private const val MIN_WRAPPED_JA = 10
+    private const val MIN_WRAPPED_LATIN = 24
+    private const val SENTENCE_END = "。！？!?.…」』）)―—"
 
     fun buildCompactPrompt(text: String, glossary: GlossaryDocument): String {
         require(text.isNotBlank()) { "El texto original está vacío." }

@@ -46,6 +46,7 @@ import com.sebinis2011.chaldeatranslator.screen.OverlayPresence
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockIdentity
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockKey
 import com.sebinis2011.chaldeatranslator.screen.ReadPacer
+import com.sebinis2011.chaldeatranslator.screen.StableSubset
 import com.sebinis2011.chaldeatranslator.screen.ReadingOrderSorter
 import com.sebinis2011.chaldeatranslator.screen.ReadingStabilizer
 import com.sebinis2011.chaldeatranslator.capture.FrameChangeGate
@@ -109,7 +110,8 @@ class FloatingTranslatorService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val ocrBusy = AtomicBoolean(false)
     private val translationBusy = AtomicBoolean(false)
-    private val translationCache = object : LruCache<String, String>(48) {}
+    private val stableSubset = StableSubset()
+    private val translationCache = object : LruCache<String, String>(500) {}
     private val captureEnabled = AtomicBoolean(false)
     private val frameChangeGate = FrameChangeGate()
     @Volatile private var ocrEngine: OcrEngine? = null
@@ -425,7 +427,8 @@ class FloatingTranslatorService : Service() {
     }
 
     private fun roiFor(image: Image): Rect {
-        val left = image.width / 10
+        // "Pantalla completa" reads edge to edge; dialogue modes trim the sides.
+        val left = if (roiTopRatio == 0f) 0 else image.width / 10
         val top = (image.height * roiTopRatio).toInt().coerceIn(0, image.height - 1)
         return Rect(left, top, (image.width - left).coerceAtLeast(left + 1), image.height)
     }
@@ -692,7 +695,8 @@ class FloatingTranslatorService : Service() {
     private fun extractScreenBlocks(result: OcrResult, frame: CaptureFrame): ScreenBlockExtraction {
         val dialogueCandidates = GameTextLayout.withoutRuby(result.regions).filter { region ->
             region.text.trim().length >= MIN_BLOCK_LENGTH &&
-                GameTextLayout.classify(region, result.imageWidth, result.imageHeight) != GameTextKind.UI
+                if (roiTopRatio == 0f) GameTextLayout.isScreenText(region.text)
+                else GameTextLayout.classify(region, result.imageWidth, result.imageHeight) != GameTextKind.UI
         }
         val assembled = DialogueBlockAssembler.assemble(
             dialogueCandidates,
@@ -840,14 +844,23 @@ class FloatingTranslatorService : Service() {
             lastTranslatedFingerprint = ""
             refreshOverlayBounds()
         }
-        val fingerprint = blocks.joinToString("\n") { overlayKey(it).toString() }
-        if (fingerprint == candidateFingerprint) {
+        var fingerprint = blocks.joinToString("\n") { overlayKey(it).toString() }
+        val repeated = fingerprint == candidateFingerprint
+        val steadyKeys = stableSubset.onReading(blocks.map(::overlayKey), repeated)
+        if (repeated) {
             candidateCount++
             candidateBlocks = blocks
         } else {
             candidateFingerprint = fingerprint
             candidateBlocks = blocks
             candidateCount = 1
+        }
+
+        // Full screen only: do not let one restless fragment hold back the rest.
+        if (roiTopRatio == 0f && !repeated && steadyKeys.isNotEmpty()) {
+            candidateBlocks = blocks.filter { overlayKey(it) in steadyKeys }
+            fingerprint = candidateBlocks.joinToString("\n") { overlayKey(it).toString() }
+            candidateCount = STABLE_FRAMES
         }
 
         readPacer.onReading(
@@ -995,7 +1008,22 @@ class FloatingTranslatorService : Service() {
                     var renderedTranslations = 0
                     var failedTranslations = 0
                     var superseded = false
-                    for ((index, block) in translationBlocks.withIndex()) {
+                    // Known labels and cached lines show at once; then the dialogue
+                    // (lower screen, longest first), and menus last.
+                    val known = withContext(Dispatchers.Default) {
+                        translationBlocks.map { block ->
+                            translationCache.get(sourceMode.toString() + "|" + block.text)
+                                ?: pipeline.instant(block.text)
+                        }
+                    }
+                    val order = translationBlocks.indices.sortedWith(
+                        compareBy<Int>(
+                            { known[it] == null },
+                            { blocks[it].bounds.centerY() < screenHeight / 2 },
+                        ).thenByDescending { translationBlocks[it].text.length }
+                    )
+                    for (index in order) {
+                        val block = translationBlocks[index]
                         // The player moved on: finish with this screen and take the new one.
                         if (isSuperseded(fingerprint)) {
                             superseded = true
@@ -1005,7 +1033,7 @@ class FloatingTranslatorService : Service() {
                         inFlightTexts = blocks.mapTo(HashSet()) { it.text }
                         generationAborted = false
                         engine.resume()
-                        val cached = translationCache.get(cacheKey)
+                        val cached = known[index]
                         val translated = try {
                             cached ?: withContext(Dispatchers.IO) {
                                 val budget = TranslationCore.outputTokenBudget(block.text)
@@ -1569,7 +1597,7 @@ class FloatingTranslatorService : Service() {
         private const val AUTOSIZE_MIN_SP = 9
         // Lower 65% of the screen by default: covers the FGO dialogue box while
         // skipping most UI. Widened via the "roi_top_ratio" preference.
-        const val DEFAULT_ROI_TOP_RATIO = 0.35f
+        const val DEFAULT_ROI_TOP_RATIO = 0f
         const val PREF_ROI_TOP_RATIO = "roi_top_ratio"
         private const val SAMPLE_COLUMNS = 32
         private const val SAMPLE_ROWS = 24

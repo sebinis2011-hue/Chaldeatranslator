@@ -40,6 +40,19 @@ object GameTextLayout {
         return GameTextKind.OTHER
     }
 
+    /** Counters and HUD abbreviations: nothing to translate even on a full screen. */
+    private val hudPattern = Regex(
+        """(?i)^(?:MENU|LOG|AUTO|SKIP(?:\s*[Y▶►▸>»]){0,3}|AP|BP|EXP|Lv\.?\s*\d*|HP|ATK|NP|CE|QP|[\d\s/:.,%+×x-]+)$"""
+    )
+
+    /** Full-screen mode: keep menus and labels, drop numbers and icon noise. */
+    fun isScreenText(text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty() || hudPattern.matches(trimmed) || isTinyNoise(trimmed)) return false
+        if (trimmed.any { it in '\u3040'..'\u30ff' || it in '\u3400'..'\u9fff' }) return true
+        return trimmed.count { it.isLetter() } >= 3
+    }
+
     fun group(result: OcrResult): List<GameTextGroup> {
         val grouped = result.regions.groupBy { classify(it, result.imageWidth, result.imageHeight) }
         return GameTextKind.values().mapNotNull { kind ->
