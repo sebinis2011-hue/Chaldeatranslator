@@ -29,6 +29,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -44,6 +45,7 @@ import com.sebinis2011.chaldeatranslator.screen.LanguageHeuristics
 import com.sebinis2011.chaldeatranslator.screen.OverlayPresence
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockIdentity
 import com.sebinis2011.chaldeatranslator.screen.OverlayBlockKey
+import com.sebinis2011.chaldeatranslator.screen.ReadPacer
 import com.sebinis2011.chaldeatranslator.screen.ReadingOrderSorter
 import com.sebinis2011.chaldeatranslator.screen.ReadingStabilizer
 import com.sebinis2011.chaldeatranslator.capture.FrameChangeGate
@@ -138,6 +140,7 @@ class FloatingTranslatorService : Service() {
     private val underOverlayGate = FrameChangeGate()
     private val overlayPresence = OverlayPresence()
     private val readingStabilizer = ReadingStabilizer()
+    private val readPacer = ReadPacer()
     private var controlBubble: TextView? = null
     // Translated overlays are keyed by their source text, not by the OCR block
     // index: the block list composition can change between passes (a name plate
@@ -291,12 +294,15 @@ class FloatingTranslatorService : Service() {
                 // Keep reading so the next dialogue is noticed, but sparingly: OCR
                 // competes with the model for the CPU. Low-RAM phones never overlap them.
                 if (isLowMemoryDevice(this)) return
-                if (SystemClock.elapsedRealtime() - lastFrameAt < BUSY_READ_INTERVAL_MS) return
+                if (!readPacer.tapPending &&
+                    SystemClock.elapsedRealtime() - lastFrameAt < BUSY_READ_INTERVAL_MS
+                ) return
             }
-            // Animated screens change on every frame: without a floor OCR runs
+            // Animated screens change on every frame: without pauses OCR runs
             // non-stop, heating the phone and taking CPU from the model.
-            if (overlayInCapture != null && !stabilityConfirmationNeeded &&
-                SystemClock.elapsedRealtime() - lastFrameAt < MIN_OCR_GAP_MS
+            if (overlayInCapture != null && !readPacer.mayRead(
+                    SystemClock.elapsedRealtime(), lastFrameAt, stabilityConfirmationNeeded
+                )
             ) return
             if (!ocrBusy.compareAndSet(false, true)) return
             if (overlayInCapture == null) {
@@ -824,6 +830,7 @@ class FloatingTranslatorService : Service() {
             candidateCount = 0
             candidateBlocks = emptyList()
             stabilityConfirmationNeeded = false
+            readPacer.onReading(ReadPacer.Reading.SAME)
             return
         }
         val gone = overlayPresence.update(translatedViews.keys, blocks.map(::overlayKey))
@@ -842,6 +849,14 @@ class FloatingTranslatorService : Service() {
             candidateBlocks = blocks
             candidateCount = 1
         }
+
+        readPacer.onReading(
+            when {
+                fingerprint == lastTranslatedFingerprint -> ReadPacer.Reading.SAME
+                candidateCount < STABLE_FRAMES -> ReadPacer.Reading.UNSTABLE
+                else -> ReadPacer.Reading.NEW
+            }
+        )
 
         if (candidateCount >= STABLE_FRAMES && fingerprint != lastTranslatedFingerprint) {
             stabilityConfirmationNeeded = false
@@ -1325,6 +1340,13 @@ class FloatingTranslatorService : Service() {
                 true
             }
             contentDescription = "Tocar para pausar o reanudar; mantener pulsado para cerrar ChaldeaTranslator"
+            // Taps on the game arrive here as "outside" events, without coordinates.
+            setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                    readPacer.onTap(SystemClock.elapsedRealtime())
+                }
+                false
+            }
         }
         controlBubble = bubble
         val bubbleParams = WindowManager.LayoutParams(
@@ -1332,6 +1354,7 @@ class FloatingTranslatorService : Service() {
             dp(BUBBLE_SIZE_DP),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -1537,9 +1560,8 @@ class FloatingTranslatorService : Service() {
         private const val CAPTURE_SETTLE_MS = 120L
         private const val CLEAN_CAPTURE_ATTEMPTS = 3
         // While a translation is visible, the longest wait before a forced re-read.
-        private const val SAFETY_PEEK_MS = 12_000L
+        private const val SAFETY_PEEK_MS = 30_000L
         private const val BUSY_READ_INTERVAL_MS = 3_000L
-        private const val MIN_OCR_GAP_MS = 1_200L
         private const val PROBE_PX = 32
         private const val PROBE_ATTEMPTS = 3
         private const val LANGUAGE_HINT_EN = "en"
